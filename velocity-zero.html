@@ -18004,9 +18004,11 @@ function buildTrack(seedNum, seedStr) {
 /* ---------------- deck surfaces ----------------
    Every circuit lays one to five deck surfaces along its segments on top of a
    solid-road base; the finish stretch always runs on the base. Clear surfaces
-   show what's under the ribbon and draw without depth writes. Planets stay
-   see-through (glass base, plus crystal / honeycomb), fractal zones lean on
-   the clear family so the set reads through the deck.
+   show what's under the ribbon. The deck still depth-writes, so a nearer
+   span occludes a farther one; glass, hex and prism stay see-through only
+   to what was already in the colour buffer. Planets stay see-through (glass
+   base, plus crystal / honeycomb), fractal zones lean on the clear family
+   so the set reads through the deck.
    Picks come from a private hash stream: consuming rng() would reshuffle the
    circuit. */
 const SURF = { SOLID: 0, GLASS: 1, HEX: 2, CIRCUIT: 3, PRISM: 4 };
@@ -18658,7 +18660,7 @@ function buildTrackMesh(tr) {
   }
   /* Surface ids are interpolated across a quad, so both rows of a quad must
      carry the same (from, to) pair; only the blend may differ. Quads touching
-     a clear surface go to bClear (no depth writes), the rest to bSolid. */
+     a clear surface go to bClear, the rest to bSolid. Both write depth. */
   const emitSpan = (bClear, bSolid, i0, i1, ox, oy, oz, stride) => {
     stride = stride || 1;
     for (let i = i0; i < i1; i += stride) {
@@ -18695,6 +18697,11 @@ function buildTrackMesh(tr) {
     side: THREE.DoubleSide,
     transparent: true,
     depthTest: true,
+    depthWrite: true,
+    // one depth step toward the camera so the colour pass matches the prepass
+    polygonOffset: true,
+    polygonOffsetFactor: 0,
+    polygonOffsetUnits: -1,
     uniforms: {
       uBase: { value: new THREE.Color(th.road) },
       uAccent: { value: new THREE.Color(th.accent) },
@@ -18724,6 +18731,7 @@ function buildTrackMesh(tr) {
       attribute vec3 aInfo;
       attribute vec3 aSurf;
       varying vec2 vUv; varying vec3 vN; varying vec3 vW; varying vec3 vI; varying vec3 vS; varying float vD;
+      invariant gl_Position;
       void main(){
         vUv = uv; vI = aInfo; vS = aSurf;
         vN = normalize(mat3(modelMatrix) * normal);
@@ -19065,9 +19073,34 @@ function buildTrackMesh(tr) {
         gl_FragColor = vec4(col, alpha);
       }`,
   };
-  const mat = new THREE.ShaderMaterial({ ...trackMatDef, depthWrite: true });
-  const matClear = new THREE.ShaderMaterial({ ...trackMatDef, depthWrite: false });
+  const mat = new THREE.ShaderMaterial({ ...trackMatDef });
+  const matClear = new THREE.ShaderMaterial({ ...trackMatDef });
   if (bulbShade) mat.userData.bulbShadeTex = bulbShade;
+  /* Painter's sort uses each chunk's origin, and clear glass used to skip
+     depth writes, so a farther span drawn later replaced the deck under the
+     camera. This pass writes the nearest deck depth after lower-order
+     scenery is already in the colour buffer, and before the colour meshes. */
+  const trackDepthMat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthTest: true,
+    depthWrite: true,
+    colorWrite: false,
+    blending: THREE.NoBlending,
+    fog: false,
+    lights: false,
+    vertexShader: trackMatDef.vertexShader,
+    fragmentShader: 'precision highp float; void main(){ gl_FragColor = vec4(0.0); }',
+  });
+  function attachTrackDepth(colorMesh) {
+    const depth = new THREE.Mesh(colorMesh.geometry, trackDepthMat);
+    depth.name = 'trackDepth';
+    depth.userData.trackDepth = true;
+    depth.frustumCulled = colorMesh.frustumCulled;
+    depth.renderOrder = 2;
+    depth.raycast = function () {};
+    colorMesh.add(depth);
+  }
   let mesh;
   const trackLods = [];
   if (tr.planet) {
@@ -19087,6 +19120,7 @@ function buildTrackMesh(tr) {
       const hi = new THREE.Mesh(bHi.geom(), matClear);
       hi.position.set(ox, oy, oz);
       hi.frustumCulled = true;
+      attachTrackDepth(hi);
       group.add(hi);
       let lo = null;
       if (bLo.p.length) {
@@ -19094,6 +19128,7 @@ function buildTrackMesh(tr) {
         lo.position.set(ox, oy, oz);
         lo.frustumCulled = true;
         lo.visible = false;
+        attachTrackDepth(lo);
         group.add(lo);
       }
       const span = (c1 >= N ? tr.length : tr.cum[c1]) - tr.cum[c0];
@@ -19109,10 +19144,14 @@ function buildTrackMesh(tr) {
       if (!b.p.length) continue;
       const part = new THREE.Mesh(b.geom(), m);
       part.frustumCulled = false;
+      attachTrackDepth(part);
       mesh.add(part);
     }
   }
-  mesh.traverse(o => { if (o.isMesh) o.renderOrder = 3; });
+  mesh.traverse(o => {
+    if (!o.isMesh || o.userData.trackDepth) return;
+    o.renderOrder = 3;
+  });
   mesh.renderOrder = 3;
 
   /* --- guard rails on road sections --- */

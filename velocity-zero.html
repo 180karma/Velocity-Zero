@@ -3095,19 +3095,24 @@ body.touch-device #hud-pause-btn:active {
 .nav-item.is-on .nav-sub{color:#dcecff}
 .nav-item.guide-pulse{animation:shopGuidePulse 1.4s ease-in-out infinite}
 
-.hub-view{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px}
-.hub-show{display:flex;flex-direction:column;gap:8px;padding:14px;min-height:0;min-width:0;overflow:hidden}
-.hub-show-art{position:relative;flex:1 1 auto;min-height:60px;border-radius:10px;overflow:hidden;
-  border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;background:#070a1c}
-.hub-show-art::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
-.hub-show-stage{position:absolute;inset:0;display:flex}
+.hub-view{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px}
+.hub-view .nav-list{perspective:780px;perspective-origin:left center}
+.hub-view .nav-item{transform:rotateY(-16deg);transform-origin:left center;
+  background:linear-gradient(100deg,rgba(18,26,56,.94) 0%,rgba(8,12,30,.78) 46%,rgba(6,8,20,.42) 100%);
+  box-shadow:16px 10px 24px rgba(0,0,0,.32),inset 1px 0 0 rgba(255,255,255,.16),inset -18px 0 24px rgba(0,0,0,.18)}
+.hub-view .nav-item.is-on,.hub-view .nav-item:focus-visible{transform:rotateY(-16deg) translateX(8px)}
+.hub-show{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:0 4px 2px;min-height:0;min-width:0;
+  overflow:visible;pointer-events:none;background:none;border:none;box-shadow:none;backdrop-filter:none}
+#hubCraftLayer{position:absolute;z-index:1;top:4%;right:1%;bottom:2%;width:58%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%);mask-image:linear-gradient(90deg,transparent,#000 16%)}
+#hubCraftLayer .hub-show-stage{position:absolute;inset:0;display:flex}
 .hub-show-stage[hidden],.hub-show-empty[hidden]{display:none}
-.hub-show-stage .craft-stage{flex:1;height:auto;min-height:0;border:none;border-radius:0}
-.hub-show-stage .craft-stage-meta{display:none}
+#hubCraftLayer .craft-stage{flex:1;height:auto;min-height:0;border:none;border-radius:0;background:transparent;box-shadow:none}
+#hubCraftLayer .craft-stage::before,#hubCraftLayer .craft-stage-meta,#hubCraftLayer .pvhint{display:none}
 .hub-show-empty{font-size:10px;letter-spacing:.24em;color:var(--mist);text-transform:uppercase}
 .hub-show-name{font-size:clamp(16px,2.2vw,24px);font-weight:700;letter-spacing:.14em;color:#fff;flex-shrink:0;
-  text-shadow:0 0 18px rgba(77,226,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  text-shadow:0 2px 16px #05060f,0 0 18px rgba(77,226,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-show-meta,.hub-show-foot span,.hub-show-empty{text-shadow:0 2px 12px #05060f}
 .hub-show-meta{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--mist);
   text-transform:uppercase;line-height:1.5;flex-shrink:0}
 .hub-show-meta b{color:var(--ion);font-weight:700}
@@ -3203,6 +3208,9 @@ body.touch-device #hud-pause-btn:active {
   .nav-list{gap:5px}
   .nav-item{padding:6px 12px 6px 10px;gap:10px;border-radius:9px}
   .nav-item.is-on,.nav-item:focus-visible{transform:translateX(3px)}
+  .hub-view .nav-item{transform:rotateY(-12deg)}
+  .hub-view .nav-item.is-on,.hub-view .nav-item:focus-visible{transform:rotateY(-12deg) translateX(4px)}
+  #hubCraftLayer{width:58%;top:0}
   .nav-ico{width:26px;height:26px;flex-basis:26px;border-radius:7px}
   .nav-ico svg{width:15px;height:15px}
   .nav-name{font-size:12px;letter-spacing:.2em}
@@ -3764,6 +3772,7 @@ body.touch-device #hud-pause-btn:active {
 
 <div id="menu">
   <canvas id="menuBg" aria-hidden="true"></canvas>
+  <div id="hubCraftLayer" aria-hidden="true"><div class="hub-show-stage" id="hubShowSlot" hidden></div></div>
   <div class="shell" id="menuShell" data-view="hub">
     <header class="menu-top">
       <div class="brand-left">
@@ -3854,9 +3863,8 @@ body.touch-device #hud-pause-btn:active {
           <span class="nav-num">05</span>
         </button>
       </nav>
-      <aside class="hub-show panel" aria-label="Active machine">
-        <div class="lbl">Active machine</div>
-        <div class="hub-show-art"><div class="hub-show-stage" id="hubShowSlot" hidden></div><span class="hub-show-empty" id="hubShowEmpty">No machine yet</span></div>
+      <aside class="hub-show" aria-label="Active machine">
+        <span class="hub-show-empty" id="hubShowEmpty">No machine yet</span>
         <div class="hub-show-name" id="hubShowName">—</div>
         <div class="hub-show-meta" id="hubShowMeta">Visit the Shop to buy your first machine</div>
         <div class="hub-show-foot" id="hubShowFoot"></div>
@@ -49339,25 +49347,47 @@ const MenuBackdrop = {
     '  p -= vec2(clamp(p.x, -k.z * r, k.z * r), r);',
     '  return length(p) * sign(p.y);',
     '}',
+    'float hexGrid(vec2 p){',
+    '  const vec2 s = vec2(1.0, 1.7320508);',
+    '  vec2 h = s * 0.5;',
+    '  vec2 a = mod(p, s) - h;',
+    '  vec2 b = mod(p + h, s) - h;',
+    '  vec2 g = dot(a, a) < dot(b, b) ? a : b;',
+    '  return abs(max(dot(abs(g), vec2(0.8660254, 0.5)), abs(g.x)) - 0.44);',
+    '}',
+    'float glow(float d, float w){ return w / (abs(d) + w); }',
     'void main(){',
     '  vec2 uv = gl_FragCoord.xy / uRes;',
     '  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;',
     '  float t = uTime;',
-    '  float n = perlin(p * 1.7 + vec2(t * 0.045, -t * 0.03)) + 0.5 * perlin(p * 3.4 - vec2(t * 0.07, t * 0.05));',
-    '  vec3 ion = vec3(0.302, 0.886, 1.0), plasma = vec3(1.0, 0.184, 0.427);',
-    '  float haze = smoothstep(-0.15, 0.65, n) * (0.55 + 0.45 * uv.y);',
-    '  vec3 col = mix(ion, plasma, smoothstep(-0.35, 0.45, n + p.x * 0.35)) * haze * 0.22;',
-    '  vec2 w = p + 0.04 * vec2(n, -n);',
-    '  float ring = abs(length(w - vec2(0.18, -0.02)) - (0.58 + 0.02 * sin(t * 0.9)));',
-    '  col += ion * (0.0035 / (ring + 0.006)) * 0.22;',
-    '  float a = t * 0.12, c = cos(a), s = sin(a);',
-    '  vec2 hp = mat2(c, -s, s, c) * (w + vec2(0.62, -0.2));',
-    '  float hex = abs(sdHex(hp, 0.3 + 0.025 * sin(t * 0.7 + 1.3)));',
-    '  col += plasma * (0.003 / (hex + 0.006)) * 0.2;',
-    '  float sweep = exp(-pow((uv.y - fract(t * 0.06)) * 18.0, 2.0)) * 0.05;',
-    '  col += ion * sweep * (0.4 + 0.6 * haze);',
-    '  col *= 1.0 - 0.35 * length(p * vec2(0.6, 0.9));',
-    '  float al = clamp(max(col.r, max(col.g, col.b)) * 1.4, 0.0, 0.55);',
+    '  float n = perlin(p * 1.6 + vec2(t * 0.05, -t * 0.035)) + 0.5 * perlin(p * 3.3 - vec2(t * 0.08, t * 0.05));',
+    '  vec3 ion = vec3(0.302, 0.886, 1.0), plasma = vec3(1.0, 0.184, 0.427), gold = vec3(0.91, 0.75, 0.32);',
+    '  float haze = smoothstep(-0.2, 0.7, n) * (0.5 + 0.5 * uv.y);',
+    '  vec3 col = mix(ion, plasma, smoothstep(-0.4, 0.5, n + p.x * 0.4)) * haze * 0.2;',
+    '  vec2 w = p + 0.09 * vec2(n, -n * 0.7);',
+    '  vec2 c0 = w - vec2(0.16, 0.0);',
+    '  float ang = atan(c0.y, c0.x);',
+    '  float rad = 0.6 + 0.02 * sin(t * 0.85) + 0.028 * sin(ang * 6.0 + t * 1.5) + 0.012 * sin(ang * 14.0 - t * 2.2);',
+    '  float ring = length(c0) - rad;',
+    '  float ringB = length(c0 - vec2(0.012, -0.008)) - rad;',
+    '  col += vec3(glow(ring, 0.004) * 0.16, glow(ring, 0.0032) * 0.2, glow(ringB, 0.004) * 0.26) * ion;',
+    '  float rad2 = 0.3 + 0.035 * sin(ang * 5.0 - t * 1.2) + 0.01 * sin(ang * 11.0 + t);',
+    '  float ring2 = length(w + vec2(0.42, 0.16)) - rad2;',
+    '  col += plasma * glow(ring2, 0.0035) * 0.16;',
+    '  float a = t * 0.1, ca = cos(a), sa = sin(a);',
+    '  vec2 hp = mat2(ca, -sa, sa, ca) * (w + vec2(0.5, -0.16));',
+    '  float pulse = 0.02 * sin(t * 0.7 + 1.3);',
+    '  col += plasma * glow(sdHex(hp, 0.32 + pulse), 0.004) * 0.15;',
+    '  col += ion * glow(sdHex(hp, 0.2 + pulse), 0.0035) * 0.1;',
+    '  col += gold * glow(sdHex(hp, 0.1), 0.003) * 0.07;',
+    '  vec2 gp = w * 3.1 + vec2(t * 0.05, -t * 0.04) + n * 0.35;',
+    '  col += mix(ion, gold, 0.4) * glow(hexGrid(gp) * 0.34, 0.003) * 0.1;',
+    '  float trace = abs(fract(dot(w, vec2(1.65, 0.42)) * 2.6 + n * 1.1 + t * 0.1) - 0.5) - 0.47;',
+    '  col += ion * glow(trace, 0.004) * 0.045;',
+    '  float sweep = exp(-pow((uv.y - fract(t * 0.05)) * 16.0, 2.0)) * 0.045;',
+    '  col += ion * sweep * (0.35 + 0.65 * haze);',
+    '  col *= 1.0 - 0.32 * length(p * vec2(0.55, 0.85));',
+    '  float al = clamp(max(col.r, max(col.g, col.b)) * 1.35, 0.0, 0.55);',
     '  gl_FragColor = vec4(col, al);',
     '}'
   ].join('\n'),
@@ -49611,6 +49641,11 @@ const MenuNav = {
     const stageSlot = slots[0] && document.getElementById(slots[0]);
     const detailSlot = slots[1] && document.getElementById(slots[1]);
     if (stage && stageSlot && stage.parentElement !== stageSlot) stageSlot.appendChild(stage);
+    if (where !== 'hub' && typeof CraftPreview !== 'undefined' && CraftPreview.zoom > 1.05) {
+      CraftPreview.zoom = 1;
+      CraftPreview.dist = CraftPreview.baseDist || CraftPreview.dist;
+      if (CraftPreview.renderer) CraftPreview.render();
+    }
     if (detailSlot) {
       if (stats && stats.parentElement !== detailSlot) detailSlot.appendChild(stats);
       if (rec && rec.parentElement !== detailSlot) detailSlot.appendChild(rec);
@@ -49670,6 +49705,11 @@ const MenuNav = {
       this.mountCraft('hub');
       if (typeof CraftPreview !== 'undefined' && CraftPreview.renderer) {
         if (CraftPreview.machine !== m) CraftPreview.show(m, { skipStill: true });
+        if (CraftPreview.zoom < 1.17) {
+          CraftPreview.zoom = 1.15;
+          CraftPreview.dist = CraftPreview.baseDist / CraftPreview.zoom;
+          CraftPreview.render();
+        }
         const cv = CraftPreview.renderer.domElement;
         const pr = CraftPreview.renderer.getPixelRatio();
         if (Math.abs(cv.width - Math.round(cv.clientWidth * pr)) > 2 || Math.abs(cv.height - Math.round(cv.clientHeight * pr)) > 2) {

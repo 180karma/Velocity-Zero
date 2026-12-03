@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>VELOCITY ZERO — procedural circuit racer</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Audiowide&family=Black+Ops+One&family=Bungee&family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Exo+2:wght@600;700&family=JetBrains+Mono:wght@400;700&family=Meow+Script&family=Molle:ital@1&family=Orbitron:wght@500;700&family=Oxanium:wght@700&family=Permanent+Marker&family=Racing+Sans+One&family=Rajdhani:wght@600;700&family=Rubik+80s+Fade&family=Russo+One&family=Share+Tech+Mono&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
@@ -3037,6 +3038,196 @@ body.touch-device #hud-pause-btn:active {
     padding: 6px 10px !important;
   }
 }
+
+/* ---------- menu navigation: hub · race · single · cup · garage ---------- */
+#menu .shell{display:flex;flex-direction:column;gap:10px}
+#menu .menu-top,#menu .menu-guide{flex-shrink:0}
+.menu-crumbs{display:flex;align-items:center;gap:12px;flex-shrink:0;min-width:0}
+.shell[data-view="hub"] .menu-crumbs{display:none}
+.menu-back{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px;font-size:10px;letter-spacing:.2em;flex-shrink:0}
+.menu-back svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.menu-path{min-width:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(159,176,216,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-path i{font-style:normal;margin:0 9px;color:var(--ion);opacity:.55}
+.menu-path b{color:#fff;font-weight:600;text-shadow:0 0 14px rgba(77,226,255,.35)}
+.menu-view{display:none;flex:1 1 auto;min-height:0;min-width:0}
+.shell[data-view="hub"] .hub-view,.shell[data-view="race"] .race-view,.shell[data-view="single"] .single-view,
+.shell[data-view="cup"] .cup-view,.shell[data-view="garage"] .garage-view{display:grid}
+@keyframes menuViewIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.menu-view{animation:menuViewIn .28s cubic-bezier(.19,1,.22,1) both}
+
+.nav-list{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.3vh,12px);min-height:0;min-width:0}
+.nav-item{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-width:0;text-align:left;
+  padding:clamp(9px,1.9vh,16px) 18px clamp(9px,1.9vh,16px) 16px;border:1px solid rgba(255,255,255,.08);border-radius:12px;
+  background:linear-gradient(96deg,rgba(10,14,34,.88),rgba(7,10,28,.6));color:#c8d6f0;overflow:hidden;
+  transition:border-color .18s,background .18s,box-shadow .18s,transform .18s}
+.nav-item::before{content:'';position:absolute;left:0;top:16%;bottom:16%;width:3px;border-radius:2px;background:var(--ion);
+  opacity:0;box-shadow:0 0 12px var(--ion);transition:opacity .18s}
+.nav-item.is-on,.nav-item:focus-visible{outline:none;border-color:var(--ion);transform:translateX(6px);
+  background:linear-gradient(96deg,rgba(77,226,255,.17),rgba(123,141,255,.06) 60%,rgba(7,10,28,.6));
+  box-shadow:0 0 22px rgba(77,226,255,.16),inset 0 0 0 1px rgba(77,226,255,.2)}
+.nav-item.is-on::before,.nav-item:focus-visible::before{opacity:1}
+.nav-ico{width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-radius:10px;
+  background:rgba(77,226,255,.08);border:1px solid rgba(77,226,255,.22);color:var(--ion);transition:all .18s}
+.nav-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.is-on .nav-ico,.nav-item:focus-visible .nav-ico{background:var(--ion);color:#04121a;border-color:var(--ion)}
+.nav-txt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.nav-name{font-size:clamp(14px,1.9vw,20px);font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-sub{font-size:9px;letter-spacing:.12em;color:var(--mist);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.nav-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;color:rgba(159,176,216,.38);flex-shrink:0}
+.nav-item.is-on .nav-num{color:var(--ion)}
+.nav-live{display:none;flex-shrink:0;padding:2px 6px;border-radius:4px;font-size:8px;font-weight:700;letter-spacing:.2em;
+  color:#1a1204;background:var(--sulphur);animation:cupLivePulse 1.6s ease-in-out infinite}
+.nav-item.live .nav-live{display:block}
+.nav-item.shop .nav-ico,.nav-item.trophies .nav-ico,.nav-item.cup .nav-ico{background:rgba(255,216,77,.08);
+  border-color:rgba(255,216,77,.26);color:var(--sulphur)}
+.nav-item.shop.is-on,.nav-item.trophies.is-on,.nav-item.cup.is-on,
+.nav-item.shop:focus-visible,.nav-item.trophies:focus-visible,.nav-item.cup:focus-visible{border-color:var(--sulphur);
+  background:linear-gradient(96deg,rgba(255,216,77,.16),rgba(255,140,40,.05) 60%,rgba(7,10,28,.6));
+  box-shadow:0 0 22px rgba(255,216,77,.14),inset 0 0 0 1px rgba(255,216,77,.2)}
+.nav-item.shop::before,.nav-item.trophies::before,.nav-item.cup::before{background:var(--sulphur);box-shadow:0 0 12px var(--sulphur)}
+.nav-item.shop.is-on .nav-ico,.nav-item.trophies.is-on .nav-ico,.nav-item.cup.is-on .nav-ico,
+.nav-item.shop:focus-visible .nav-ico,.nav-item.trophies:focus-visible .nav-ico,.nav-item.cup:focus-visible .nav-ico{
+  background:var(--sulphur);color:#1a1204;border-color:var(--sulphur)}
+.nav-item.is-on .nav-sub{color:#dcecff}
+.nav-item.guide-pulse{animation:shopGuidePulse 1.4s ease-in-out infinite}
+
+.hub-view{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px}
+.hub-show{display:flex;flex-direction:column;gap:8px;padding:14px;min-height:0;min-width:0;overflow:hidden}
+.hub-show-art{position:relative;flex:1 1 auto;min-height:60px;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;background:#070a1c}
+.hub-show-art::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.hub-show-art img{width:100%;height:100%;object-fit:cover;display:block}
+.hub-show-art img[hidden]{display:none}
+.hub-show-empty{font-size:10px;letter-spacing:.24em;color:var(--mist);text-transform:uppercase}
+.hub-show-name{font-size:clamp(16px,2.2vw,24px);font-weight:700;letter-spacing:.14em;color:#fff;flex-shrink:0;
+  text-shadow:0 0 18px rgba(77,226,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-show-meta{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--mist);
+  text-transform:uppercase;line-height:1.5;flex-shrink:0}
+.hub-show-meta b{color:var(--ion);font-weight:700}
+.hub-show-foot{display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0}
+.hub-show-foot span{padding:3px 8px;border-radius:5px;border:1px solid rgba(255,255,255,.1);background:rgba(7,10,28,.55);
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;color:#d8e4ff;text-transform:uppercase}
+.hub-show-foot b{color:var(--sulphur)}
+
+.race-view{place-items:center}
+.race-menu{width:min(640px,100%)}
+.race-menu .nav-item{padding-top:clamp(14px,3.2vh,26px);padding-bottom:clamp(14px,3.2vh,26px)}
+.race-menu .nav-name{font-size:clamp(16px,2.4vw,24px)}
+.race-menu .nav-sub{font-size:10px}
+
+.single-view{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:10px}
+.single-view .circuit-card,.vehicle-card,.cup-view .cup-card,.garage-view .card{height:100%;min-height:0;min-width:0}
+.single-view .circuit-card{padding:10px 12px}
+.vehicle-card{gap:6px;padding:10px 12px}
+.veh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.veh-count{font-family:'JetBrains Mono',monospace;letter-spacing:.2em}
+.veh-carousel{position:relative;flex:1 1 auto;min-height:130px;overflow:hidden;border-radius:10px}
+.veh-center{position:absolute;top:0;bottom:0;left:17%;right:17%;z-index:2;display:flex}
+.veh-center .craft-stage{flex:1;height:100%;min-height:0;box-shadow:0 0 0 1px rgba(77,226,255,.35),0 0 26px rgba(77,226,255,.14)}
+.veh-center .craft-stage-meta #craftArch{display:none}
+.veh-center .craft-stage-meta #craftName{font-size:16px}
+.veh-side{position:absolute;top:13%;bottom:13%;width:30%;z-index:1;padding:0;overflow:hidden;border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);background:#070a1c;opacity:.42;filter:saturate(.55) brightness(.8);
+  transition:opacity .2s,filter .2s,border-color .2s}
+.veh-side[hidden]{display:none}
+.veh-side.prev{left:-14%}
+.veh-side.next{right:-14%}
+.veh-side img{width:100%;height:100%;object-fit:cover;display:block}
+.veh-side-name{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:8px;letter-spacing:.14em;
+  color:#dcecff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(180deg,transparent,rgba(5,8,20,.9))}
+.veh-side.prev .veh-side-name{text-align:right}
+.veh-side:hover{opacity:.7;filter:none;border-color:var(--line)}
+.veh-arrow{position:absolute;top:50%;z-index:3;width:34px;height:34px;margin-top:-17px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:rgba(7,10,28,.88);
+  color:var(--ion);transition:all .16s}
+.veh-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.veh-arrow.prev{left:4px}
+.veh-arrow.next{right:4px}
+.veh-arrow:hover:not(:disabled){background:var(--ion);color:#04121a;box-shadow:0 0 14px rgba(77,226,255,.45)}
+.veh-arrow:disabled{opacity:.25;cursor:not-allowed}
+.veh-empty{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  font-size:10px;letter-spacing:.2em;color:var(--mist);text-transform:uppercase;background:rgba(5,8,20,.9)}
+.veh-empty[hidden]{display:none}
+@keyframes vehInNext{0%{opacity:0;transform:translateX(18%) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes vehInPrev{0%{opacity:0;transform:translateX(-18%) scale(.9)}100%{opacity:1;transform:none}}
+.veh-center.in-next{animation:vehInNext .32s cubic-bezier(.19,1,.22,1)}
+.veh-center.in-prev{animation:vehInPrev .32s cubic-bezier(.19,1,.22,1)}
+.veh-dots{display:flex;justify-content:center;gap:5px;flex-shrink:0;min-height:4px}
+.veh-dots i{width:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.14)}
+.veh-dots i.on{background:var(--ion);box-shadow:0 0 8px rgba(77,226,255,.6)}
+.veh-info{flex-shrink:0;min-width:0}
+.veh-info-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:700;letter-spacing:.14em;color:#fff}
+.veh-info-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.veh-info-name .class-badge{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ion);border:1px solid var(--line);
+  border-radius:4px;padding:1px 6px;flex-shrink:0}
+.veh-facts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.veh-facts span{padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,.08);background:rgba(7,10,28,.6);
+  font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;color:#cfdcf5;text-transform:uppercase}
+.veh-facts b{color:var(--sulphur);font-weight:700}
+.veh-detail-slot,.garage-detail-slot{display:flex;flex-direction:column;gap:5px;flex-shrink:0;min-width:0}
+.veh-actions{display:flex;justify-content:flex-end;flex-shrink:0}
+.veh-actions .btn{padding:6px 10px}
+
+.cup-view{grid-template-columns:minmax(0,1fr)}
+.cup-view .cup-card{padding:10px 12px}
+
+.garage-view{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px}
+.garage-stage-card{gap:6px;padding:10px 12px}
+.garage-stage-slot{flex:1 1 auto;min-height:120px;display:flex}
+.garage-stage-slot .craft-stage{flex:1;height:auto;min-height:0}
+.garage-view .machine-card{gap:6px;padding:10px 12px}
+.garage-fleet-lbl{flex-shrink:0;margin-top:2px}
+.garage-view .garage-lower{flex:1 1 auto}
+.garage-view .garage-list{max-height:none}
+@media(max-height:780px){
+  .garage-view .keys{display:none}
+}
+@media(max-height:640px){
+  .nav-ico{width:32px;height:32px;flex-basis:32px}
+  .nav-sub{font-size:8px}
+  .hub-show{padding:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #menu .shell{gap:6px}
+  .menu-crumbs{gap:8px}
+  .menu-back{padding:4px 8px 4px 6px;font-size:8px}
+  .menu-path{font-size:8px}
+  .nav-list{gap:5px}
+  .nav-item{padding:6px 12px 6px 10px;gap:10px;border-radius:9px}
+  .nav-item.is-on,.nav-item:focus-visible{transform:translateX(3px)}
+  .nav-ico{width:26px;height:26px;flex-basis:26px;border-radius:7px}
+  .nav-ico svg{width:15px;height:15px}
+  .nav-name{font-size:12px;letter-spacing:.2em}
+  .nav-sub{font-size:7px}
+  .race-menu .nav-item{padding-top:12px;padding-bottom:12px}
+  .race-menu .nav-name{font-size:14px}
+  .hub-view{gap:8px}
+  .hub-show{padding:8px;gap:4px}
+  .hub-show-name{font-size:13px}
+  .hub-show-meta{font-size:7px}
+  .hub-show-foot span{font-size:7px;padding:2px 5px}
+  .single-view,.garage-view{gap:6px}
+  .vehicle-card,.garage-stage-card,.garage-view .machine-card,.single-view .circuit-card,.cup-view .cup-card{padding:6px 8px !important;gap:4px !important}
+  .veh-carousel{min-height:70px}
+  .veh-arrow{width:26px;height:26px;margin-top:-13px}
+  .veh-info-name{font-size:11px}
+  .veh-facts{margin-top:3px}
+  .veh-facts span{font-size:7px;padding:1px 4px}
+  .veh-actions{display:none}
+  .veh-detail-slot #craftRecord{display:none}
+  .garage-stage-slot{min-height:70px}
+  .garage-view .garage-list{max-height:none !important}
+  .garage-view .keys{display:none}
+  .garage-view .shop-launch{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu-view,.veh-center.in-next,.veh-center.in-prev,.nav-live{animation:none}
+}
 </style>
 </head>
 <body>
@@ -3452,7 +3643,7 @@ body.touch-device #hud-pause-btn:active {
 </div>
 
 <div id="menu">
-  <div class="shell">
+  <div class="shell" id="menuShell" data-view="hub">
     <header class="menu-top">
       <div class="brand-left">
         <h1>VELOCITY ZERO</h1>
@@ -3490,19 +3681,68 @@ body.touch-device #hud-pause-btn:active {
       </div>
     </div>
 
+    <div class="menu-crumbs" id="menuCrumbs">
+      <button class="btn ghost menu-back" type="button" id="menuBackBtn" title="Back (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg><span>Back</span>
+      </button>
+      <div class="menu-path" id="menuPath" aria-live="polite"></div>
+    </div>
+
+    <section class="menu-view hub-view" data-menu-view="hub" aria-label="Main menu">
+      <nav class="nav-list hub-menu" id="hubMenu" aria-label="Main menu">
+        <button class="nav-item shop" type="button" data-nav="shop">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1.5 11h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Shop</span><span class="nav-sub" id="hubShopSub">Buy new machines</span></span>
+          <span class="nav-num">01</span>
+        </button>
+        <button class="nav-item race" type="button" data-nav="race">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Race</span><span class="nav-sub" id="hubRaceSub">Cup race or single race</span></span>
+          <span class="nav-live">LIVE</span>
+          <span class="nav-num">02</span>
+        </button>
+        <button class="nav-item garage" type="button" data-nav="garage">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Garage</span><span class="nav-sub" id="hubGarageSub">Modify and upgrade your machines</span></span>
+          <span class="nav-num">03</span>
+        </button>
+        <button class="nav-item history" type="button" data-nav="history">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">History</span><span class="nav-sub" id="hubHistorySub">Placements, wins and race log</span></span>
+          <span class="nav-num">04</span>
+        </button>
+        <button class="nav-item trophies" type="button" data-nav="trophies">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M8 20h8"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Trophy Cabinet</span><span class="nav-sub" id="hubTrophySub">Cup trophies you have won</span></span>
+          <span class="nav-num">05</span>
+        </button>
+      </nav>
+      <aside class="hub-show panel" aria-label="Active machine">
+        <div class="lbl">Active machine</div>
+        <div class="hub-show-art"><img id="hubShowImg" alt="" hidden><span class="hub-show-empty" id="hubShowEmpty">No machine yet</span></div>
+        <div class="hub-show-name" id="hubShowName">—</div>
+        <div class="hub-show-meta" id="hubShowMeta">Visit the Shop to buy your first machine</div>
+        <div class="hub-show-foot" id="hubShowFoot"></div>
+      </aside>
+    </section>
+
+    <section class="menu-view race-view" data-menu-view="race" aria-label="Race">
+      <nav class="nav-list race-menu" id="raceMenu" aria-label="Race mode">
+        <button class="nav-item race-mode cup" type="button" id="modeCupBtn" data-nav="cup">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M8 20h8"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Cup Race</span><span class="nav-sub" id="modeCupSub">Multi-round series · win a trophy</span></span>
+          <span class="nav-live">LIVE</span>
+        </button>
+        <button class="nav-item race-mode quick" type="button" id="modeQuickBtn" data-nav="single">
+          <span class="nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18c3-9 13-3 16-12"/><path d="M15 6h5v5"/><circle cx="4" cy="18" r="1.6"/></svg></span>
+          <span class="nav-txt"><span class="nav-name">Single Race</span><span class="nav-sub" id="modeQuickSub">Pick a circuit and a machine · pick a stake</span></span>
+        </button>
+      </nav>
+    </section>
+
+    <section class="menu-view single-view" data-menu-view="single" aria-label="Single race">
     <div class="card panel circuit-card">
-      <div class="mode-switch" role="tablist" aria-label="Race mode">
-        <button class="mode-tab on" type="button" id="modeQuickBtn" data-mode="quick" role="tab" aria-selected="true" aria-controls="quickPane">
-          <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18c3-9 13-3 16-12"/><path d="M15 6h5v5"/><circle cx="4" cy="18" r="1.6"/></svg></span>
-          <span class="mode-txt"><span class="mode-name">Single race</span><span class="mode-sub" id="modeQuickSub">Random circuit · pick a stake</span></span>
-        </button>
-        <button class="mode-tab cup" type="button" id="modeCupBtn" data-mode="cup" role="tab" aria-selected="false" aria-controls="cupPane">
-          <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/><path d="M12 14v4M8 20h8"/></svg></span>
-          <span class="mode-txt"><span class="mode-name">Cup</span><span class="mode-sub" id="modeCupSub">Multi-round series · win a trophy</span></span>
-          <span class="mode-live">LIVE</span>
-        </button>
-      </div>
-      <div class="mode-pane quick-pane" id="quickPane" role="tabpanel">
+      <div class="mode-pane quick-pane" id="quickPane">
       <div class="card-head">
         <div class="lbl">Circuit scan</div>
         <div class="seedrow">
@@ -3539,7 +3779,41 @@ body.touch-device #hud-pause-btn:active {
         <span><i style="background:#ffffff"></i>Finish</span>
       </div>
       </div>
-      <div class="mode-pane cup-pane" id="cupPane" role="tabpanel" hidden>
+    </div>
+    <div class="card panel vehicle-card">
+      <div class="veh-head">
+        <div class="lbl">Vehicle</div>
+        <span class="lbl veh-count" id="vehCount">0 / 0</span>
+      </div>
+      <div class="veh-carousel" id="vehCarousel">
+        <button class="veh-side prev" type="button" id="vehPrevCard" aria-label="Previous vehicle" hidden>
+          <img alt=""><span class="veh-side-name"></span>
+        </button>
+        <div class="veh-center" id="vehCenterSlot"></div>
+        <button class="veh-side next" type="button" id="vehNextCard" aria-label="Next vehicle" hidden>
+          <img alt=""><span class="veh-side-name"></span>
+        </button>
+        <button class="veh-arrow prev" type="button" id="vehPrevBtn" aria-label="Previous vehicle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg></button>
+        <button class="veh-arrow next" type="button" id="vehNextBtn" aria-label="Next vehicle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="veh-empty" id="vehEmpty" hidden>
+          <span>No machines in your garage</span>
+          <button class="btn" type="button" data-nav="shop">Open shop</button>
+        </div>
+      </div>
+      <div class="veh-dots" id="vehDots" aria-hidden="true"></div>
+      <div class="veh-info" id="vehInfo"></div>
+      <div class="veh-detail-slot" id="vehDetailSlot"></div>
+      <div class="veh-actions">
+        <button class="btn ghost" type="button" data-nav="garage">Garage · upgrade</button>
+      </div>
+    </div>
+    </section>
+
+    <section class="menu-view cup-view" data-menu-view="cup" aria-label="Cup race">
+    <div class="card panel circuit-card cup-card">
+      <div class="mode-pane cup-pane" id="cupPane" hidden>
         <div class="cup-layout">
           <div class="cup-show" id="cupShow">
             <div class="cup-show-tag" id="cupShowTag">Trophy on offer</div>
@@ -3549,41 +3823,47 @@ body.touch-device #hud-pause-btn:active {
         </div>
       </div>
     </div>
+    </section>
 
-    <div class="right-col">
-      <div class="shop-launch panel">
-        <div class="sl-meta">
-          <div class="sl-name">Machine shop</div>
-          <div class="sl-sub" id="shopSummarySub">Generate, favorites, or build your own</div>
-        </div>
-        <button class="btn" id="shopOpenBtn" type="button">Shop</button>
-      </div>
-
-      <div class="card panel machine-card">
+    <section class="menu-view garage-view" data-menu-view="garage" aria-label="Garage">
+      <div class="card panel garage-stage-card">
         <div class="mach-bay-head">
-          <div class="lbl">Garage</div>
-          <button class="btn ghost" id="historyBtn" type="button" title="Callsign, placements, wins, and race log">History</button>
+          <div class="lbl">Selected machine</div>
           <span class="lbl" id="garageCount">0 / 8</span>
         </div>
-        <div class="craft-stage">
-          <canvas id="craftPreview" width="520" height="140"></canvas>
-          <div class="craft-stage-meta">
-            <div id="craftName">—</div>
-            <div id="craftArch">Buy a machine in the shop</div>
+        <div class="garage-stage-slot" id="garageStageSlot">
+          <div class="craft-stage" id="craftStage">
+            <canvas id="craftPreview" width="520" height="140"></canvas>
+            <div class="craft-stage-meta">
+              <div id="craftName">—</div>
+              <div id="craftArch">Buy a machine in the shop</div>
+            </div>
+            <div class="pvhint">Drag orbit · Right-drag pan · Scroll zoom · Double-click reset</div>
           </div>
-          <div class="pvhint">Drag orbit · Right-drag pan · Scroll zoom · Double-click reset</div>
         </div>
+        <div class="garage-detail-slot" id="garageDetailSlot">
+          <div id="craftStats"></div>
+          <div id="craftRecord"></div>
+        </div>
+      </div>
+      <div class="card panel machine-card">
         <div class="garage-actions">
           <button class="btn" id="upgradeOpenBtn" type="button" disabled>Upgrade</button>
           <button class="btn ghost" id="modifyOpenBtn" type="button" disabled title="Modify hull — each part is priced">Modify</button>
           <button class="btn ghost" id="sellMachBtn" type="button" disabled>Sell ½</button>
         </div>
-        <div id="craftStats"></div>
-        <div id="craftRecord"></div>
+        <div class="lbl garage-fleet-lbl">Your fleet</div>
         <div class="garage-lower">
           <div class="garage-fleet">
             <div class="garage-list" id="garageList"></div>
           </div>
+        </div>
+        <div class="shop-launch panel">
+          <div class="sl-meta">
+            <div class="sl-name">Machine shop</div>
+            <div class="sl-sub" id="shopSummarySub">Generate, favorites, or build your own</div>
+          </div>
+          <button class="btn" id="shopOpenBtn" type="button">Shop</button>
         </div>
         <div class="keys" id="controlsHint">
           <b>W</b>/<b>&uarr;</b> thrust &nbsp; <b>S</b> brake &nbsp; <b>A</b><b>D</b> steer &nbsp;
@@ -3591,7 +3871,7 @@ body.touch-device #hud-pause-btn:active {
           <b>E</b> item &nbsp; <b>C</b> cam &nbsp; Esc pause
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -3916,7 +4196,7 @@ body.touch-device #hud-pause-btn:active {
       <li>
         <span class="n">2</span>
         <div class="t"><b>Scan a circuit</b>
-          <span>Use New for a fresh seed, or keep the current one</span>
+          <span>Race → Single Race, then New for a fresh seed or keep the current one</span>
         </div>
       </li>
       <li>
@@ -4593,11 +4873,12 @@ function trophySurfMat(hex, maps, kind, extra) {
     porcelain: { bump: maps.castBump, norm: maps.castNorm, emit: 0.09, spec: 0xfff6ea, shine: 118, bs: 0.05, ns: 0.38 },
   };
   const p = presets[kind] || presets.brushed;
+  const { shine, ...props } = extra;
   return new THREE.MeshPhongMaterial(Object.assign({
     color: col,
     emissive: col.clone().multiplyScalar(p.emit),
     specular: p.spec,
-    shininess: extra.shine != null ? extra.shine : p.shine,
+    shininess: shine != null ? shine : p.shine,
     bumpMap: p.bump,
     bumpScale: p.bs,
     normalMap: p.norm,
@@ -4605,7 +4886,7 @@ function trophySurfMat(hex, maps, kind, extra) {
     transparent: !!p.transparent,
     opacity: p.opacity != null ? p.opacity : 1,
     side: THREE.DoubleSide,
-  }, extra));
+  }, props));
 }
 function trophyCollectHosts(root) {
   const hosts = [];
@@ -48350,6 +48631,8 @@ const CareerHistory = {
   },
   setView(view) {
     this.view = view === 'wins' || view === 'log' || view === 'cups' ? view : 'places';
+    const title = document.getElementById('historyTitle');
+    if (title) title.textContent = this.view === 'cups' ? 'TROPHY CABINET' : 'CAREER HISTORY';
     document.querySelectorAll('.hist-tab').forEach(btn => {
       const on = btn.dataset.hist === this.view;
       btn.classList.toggle('on', on);
@@ -48784,34 +49067,359 @@ function cupPtsLegend() {
   return CHAMP_PTS.slice(1).map((p, i) => fmtPlaceOrdinal(i + 1) + ' ' + p).join(' · ');
 }
 
+/** Last race mode picked (quick | cup); the Race submenu opens on it. */
 const MenuMode = {
   mode: 'quick',
   init() {
     let saved = '';
     try { saved = localStorage.getItem(MENU_MODE_KEY) || ''; } catch (e) { /* ignore */ }
     if (Career.data && Career.data.activeChampionship) saved = 'cup';
-    document.querySelectorAll('.mode-tab').forEach(btn => {
-      btn.addEventListener('click', () => this.set(btn.dataset.mode));
-    });
-    this.set(saved, { silent: true });
+    this.mode = saved === 'cup' ? 'cup' : 'quick';
+  },
+  remember(mode) {
+    this.mode = mode === 'cup' ? 'cup' : 'quick';
+    try { localStorage.setItem(MENU_MODE_KEY, this.mode); } catch (e) { /* ignore */ }
   },
   set(mode, opts) {
-    const next = mode === 'cup' ? 'cup' : 'quick';
-    const changed = next !== this.mode;
-    this.mode = next;
-    try { localStorage.setItem(MENU_MODE_KEY, next); } catch (e) { /* ignore */ }
-    document.querySelectorAll('.mode-tab').forEach(btn => {
-      const on = btn.dataset.mode === next;
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    MenuNav.go(mode === 'cup' ? 'cup' : 'single', opts);
+  }
+};
+
+const MENU_VIEWS = {
+  hub: { parent: null, title: 'Main menu' },
+  race: { parent: 'hub', title: 'Race' },
+  single: { parent: 'race', title: 'Single race' },
+  cup: { parent: 'race', title: 'Cup race' },
+  garage: { parent: 'hub', title: 'Garage' },
+};
+const MENU_OVERLAYS = '#loadScreen.show, #startScreen.show, #welcomeGuide.show, #shopModal.open, #historyModal.show, ' +
+  '#histPeekModal.show, #upgradeModal.show, #controlsModal.show, #howToModal.show, #aboutModal.show, #confirmModal.show, ' +
+  '#stakePick.show, #feePay.show, #celebrate.show, #cupStage.show, #jukeboxModal.show, #trophyLabModal.show, #devOptions.show';
+
+const MenuNav = {
+  view: 'hub',
+  focusKey: {},
+  shell() { return document.getElementById('menuShell'); },
+  init() {
+    const menu = ui.menu;
+    if (!menu || menu._navBound) return;
+    menu._navBound = true;
+    menu.addEventListener('click', e => {
+      const el = e.target.closest('[data-nav]');
+      if (!el || el.disabled || !menu.contains(el)) return;
+      e.preventDefault();
+      this.activate(el.getAttribute('data-nav'), el);
     });
+    menu.querySelectorAll('.nav-item').forEach(el => {
+      el.addEventListener('pointerenter', () => {
+        if (!el.classList.contains('is-on')) SFX.play('hover');
+        this.highlight(el);
+      });
+      el.addEventListener('focus', () => this.highlight(el));
+    });
+    const back = document.getElementById('menuBackBtn');
+    if (back) back.addEventListener('click', () => this.back());
+    VehCarousel.bind();
+    addEventListener('keydown', e => this.onKey(e));
+    this.go('hub', { silent: true, focus: false });
+  },
+  activate(key, el) {
+    if (el && el.classList.contains('nav-item')) this.focusKey[this.view] = key;
+    if (key === 'shop') { openShop(); return; }
+    if (key === 'history') { CareerHistory.setView('places'); CareerHistory.open(); return; }
+    if (key === 'trophies') { CareerHistory.setView('cups'); CareerHistory.open(); return; }
+    if (key === 'back') { this.back(); return; }
+    this.go(key);
+  },
+  /** True when the menu itself (no modal, title or loading screen) has the player's attention. */
+  active() {
+    if (G.state !== 'menu' || !ui.menu || ui.menu.style.display === 'none') return false;
+    return !document.querySelector(MENU_OVERLAYS);
+  },
+  items() {
+    const sec = document.querySelector('#menu .menu-view[data-menu-view="' + this.view + '"]');
+    return sec ? [...sec.querySelectorAll('.nav-item')] : [];
+  },
+  highlight(el) {
+    this.items().forEach(it => it.classList.toggle('is-on', it === el));
+  },
+  focusItem(el) {
+    if (!el) return;
+    this.highlight(el);
+    try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  },
+  go(view, opts) {
+    opts = opts || {};
+    if (!MENU_VIEWS[view]) view = 'hub';
+    const prev = this.view;
+    this.view = view;
+    const shell = this.shell();
+    if (shell) shell.dataset.view = view;
     const quick = document.getElementById('quickPane');
     const cup = document.getElementById('cupPane');
-    if (quick) quick.hidden = next !== 'quick';
-    if (cup) cup.hidden = next !== 'cup';
-    if (next === 'cup') CupPane.render();
+    if (quick) quick.hidden = view !== 'single';
+    if (cup) cup.hidden = view !== 'cup';
+    if (view === 'single' || view === 'cup') MenuMode.remember(view === 'cup' ? 'cup' : 'quick');
+    if (view === 'cup') CupPane.render();
     else if (!CupStage.isOpen()) CupTrophy.sleep();
-    if (changed && !(opts && opts.silent)) SFX.play('ui');
+    if (view === 'single') this.mountCraft('veh');
+    else if (view === 'garage') this.mountCraft('garage');
+    this.renderPath();
+    this.refresh();
+    if (view === 'single' || view === 'garage') {
+      requestAnimationFrame(() => {
+        if (typeof CraftPreview === 'undefined') return;
+        CraftPreview.resize();
+        CraftPreview.render();
+      });
+    }
+    if (opts.focus !== false) {
+      const items = this.items();
+      let key = this.focusKey[view];
+      if (view === 'race' && !key) key = MenuMode.mode === 'cup' ? 'cup' : 'single';
+      if (opts.back && prev && MENU_VIEWS[prev] && MENU_VIEWS[prev].parent === view) key = this.focusKey[view] || key;
+      const pick = items.find(it => it.getAttribute('data-nav') === key) || items[0];
+      if (pick) this.focusItem(pick);
+      else if (document.activeElement && ui.menu.contains(document.activeElement)) document.activeElement.blur();
+    }
+    if (!opts.silent && prev !== view) SFX.play(opts.back ? 'menu' : 'ui');
+  },
+  back() {
+    const node = MENU_VIEWS[this.view];
+    if (!node || !node.parent) return false;
+    this.go(node.parent, { back: true });
+    return true;
+  },
+  renderPath() {
+    const el = document.getElementById('menuPath');
+    if (!el) return;
+    const chain = [];
+    for (let v = this.view; v; v = MENU_VIEWS[v] && MENU_VIEWS[v].parent) chain.unshift(v);
+    el.innerHTML = chain.map((v, i) => i === chain.length - 1
+      ? '<b>' + escHtml(MENU_VIEWS[v].title) + '</b>'
+      : '<span>' + escHtml(MENU_VIEWS[v].title) + '</span>').join('<i>/</i>');
+  },
+  /** The bay 3D preview and its stat rows are shared by the Garage and the Single race carousel. */
+  mountCraft(where) {
+    const stage = document.getElementById('craftStage');
+    const stats = ui.craftStats, rec = ui.craftRecord;
+    const stageSlot = document.getElementById(where === 'veh' ? 'vehCenterSlot' : 'garageStageSlot');
+    const detailSlot = document.getElementById(where === 'veh' ? 'vehDetailSlot' : 'garageDetailSlot');
+    if (stage && stageSlot && stage.parentElement !== stageSlot) stageSlot.appendChild(stage);
+    if (detailSlot) {
+      if (stats && stats.parentElement !== detailSlot) detailSlot.appendChild(stats);
+      if (rec && rec.parentElement !== detailSlot) detailSlot.appendChild(rec);
+    }
+  },
+  refresh() {
+    if (!Career.data) return;
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const d = Career.data;
+    const garage = (d.garage || []).filter(e => e && e.machine);
+    const stock = (d.shop && d.shop.offers) ? d.shop.offers.filter(o => !o.sold).length : 0;
+    const stats = d.stats || {};
+    const cups = d.championships || [];
+    const cupWins = cups.filter(c => c && !c.forfeited && c.place === 1).length;
+    const trophies = cups.filter(c => c && !c.forfeited && c.place >= 1 && c.place <= 3).length;
+    const live = d.activeChampionship;
+    const active = Career.getActiveEntry();
+    set('hubShopSub', (stock ? stock + ' machine' + (stock === 1 ? '' : 's') + ' in stock' : 'Generate new stock') +
+      ' · ' + fmtCredits(d.credits) + ' CR');
+    set('hubRaceSub', live
+      ? 'Cup live · round ' + Math.min((live.round | 0) + 1, (live.rounds || []).length) + '/' + (live.rounds || []).length + ' · ' + live.name
+      : 'Cup race or single race');
+    set('hubGarageSub', garage.length + ' / ' + GARAGE_CAP + ' machines' +
+      (active ? ' · ' + active.machine.id : '') + ' · modify and upgrade');
+    set('hubHistorySub', (stats.races | 0) + ' races · ' + (stats.wins | 0) + ' wins · race log');
+    set('hubTrophySub', trophies
+      ? trophies + ' troph' + (trophies === 1 ? 'y' : 'ies') + ' · ' + cupWins + ' cup' + (cupWins === 1 ? '' : 's') + ' won'
+      : (cups.length ? cups.length + ' cup' + (cups.length === 1 ? '' : 's') + ' raced · no trophy yet' : 'Win a cup to fill the shelf'));
+    const raceItem = document.querySelector('#hubMenu .nav-item.race');
+    if (raceItem) raceItem.classList.toggle('live', !!live);
+    const guide = guideNeedsTip();
+    const shopItem = document.querySelector('#hubMenu .nav-item.shop');
+    if (shopItem) shopItem.classList.toggle('guide-pulse', guide && !active);
+    if (raceItem) raceItem.classList.toggle('guide-pulse', guide && !!active);
+    if (G.state !== 'menu') return;
+    if (this.view === 'hub') this.renderShowcase(active, garage.length, live);
+    if (this.view === 'single') VehCarousel.render();
+  },
+  renderShowcase(active, count, live) {
+    const img = document.getElementById('hubShowImg');
+    const empty = document.getElementById('hubShowEmpty');
+    const name = document.getElementById('hubShowName');
+    const meta = document.getElementById('hubShowMeta');
+    const foot = document.getElementById('hubShowFoot');
+    if (!active) {
+      if (img) { img.hidden = true; img.removeAttribute('src'); }
+      if (empty) empty.hidden = false;
+      if (name) name.textContent = 'NO MACHINE';
+      if (meta) meta.textContent = 'Open the Shop to buy your first machine';
+      if (foot) foot.innerHTML = '';
+      return;
+    }
+    const m = active.machine;
+    const rec = normalizeRecord(active.record);
+    const url = VehCarousel.still(m, 'hero');
+    if (img) {
+      if (url && img.getAttribute('src') !== url) img.src = url;
+      img.hidden = !url;
+    }
+    if (empty) empty.hidden = !!url;
+    if (name) name.textContent = m.id;
+    if (meta) {
+      meta.innerHTML = escHtml(formatMachineArch(m)) + ' · Class <b>' + escHtml(entryLiveGrade(active)) + '</b> · ' +
+        escHtml(formatMachineLivery(m));
+    }
+    if (foot) {
+      foot.innerHTML = '<span><b>' + rec.wins + '</b> W / ' + rec.races + ' R</span>' +
+        '<span>Garage <b>' + count + '</b>/' + GARAGE_CAP + '</span>' +
+        (live ? '<span>Cup <b>live</b></span>' : '');
+    }
+  },
+  onKey(e) {
+    if (!this.active() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTextEntryTarget(e.target)) return;
+    const k = e.key;
+    if (this.view === 'hub' || this.view === 'race') {
+      const items = this.items();
+      if (!items.length) return;
+      const vert = k === 'ArrowDown' || k === 'ArrowUp';
+      if (vert || k === 'ArrowLeft' || k === 'ArrowRight') {
+        e.preventDefault();
+        let i = items.findIndex(it => it.classList.contains('is-on'));
+        if (i < 0) i = 0;
+        else i = (i + ((k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1) + items.length) % items.length;
+        SFX.play('ui');
+        this.focusItem(items[i]);
+        return;
+      }
+      if (k === 'Enter' || k === ' ') {
+        const on = items.find(it => it.classList.contains('is-on'));
+        if (on && document.activeElement !== on) {
+          e.preventDefault();
+          this.activate(on.getAttribute('data-nav'), on);
+        }
+        return;
+      }
+    }
+    if (this.view === 'single' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
+      e.preventDefault();
+      VehCarousel.step(k === 'ArrowLeft' ? -1 : 1);
+      return;
+    }
+    if (k === 'Backspace' && this.back()) e.preventDefault();
+  }
+};
+
+/** Single race vehicle picker: selected machine in full, its two neighbours trimmed at the edges. */
+const VehCarousel = {
+  stills: new WeakMap(),
+  dir: 0,
+  bind() {
+    const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+    on('vehPrevBtn', () => this.step(-1));
+    on('vehNextBtn', () => this.step(1));
+    on('vehPrevCard', () => this.step(-1));
+    on('vehNextCard', () => this.step(1));
+    const car = document.getElementById('vehCarousel');
+    if (car) {
+      let sx = 0, sy = 0, live = false;
+      car.addEventListener('touchstart', e => {
+        if (e.target.closest('#craftPreview')) { live = false; return; }
+        const t = e.touches[0]; sx = t.clientX; sy = t.clientY; live = true;
+      }, { passive: true });
+      car.addEventListener('touchend', e => {
+        if (!live) return;
+        live = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) this.step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+  },
+  list() {
+    return ((Career.data && Career.data.garage) || []).filter(e => e && e.machine);
+  },
+  index(list) {
+    const i = list.findIndex(e => e.uid === Career.data.activeUid);
+    return i < 0 ? 0 : i;
+  },
+  still(machine, kind) {
+    if (!machine) return '';
+    let hit = this.stills.get(machine);
+    if (!hit) { hit = {}; this.stills.set(machine, hit); }
+    if (hit[kind] == null) {
+      const size = kind === 'hero' ? { w: 640, h: 400 } : { w: 360, h: 300 };
+      hit[kind] = CraftPortrait.studio(machine, size) || '';
+    }
+    return hit[kind];
+  },
+  step(d) {
+    const list = this.list();
+    if (list.length < 2) { SFX.play('deny'); return; }
+    const i = (this.index(list) + d + list.length) % list.length;
+    this.dir = d;
+    pendingUpgradeKey = null;
+    Career.selectMachine(list[i].uid);
+    refreshMachineBay(true);
+    refreshCareerUI();
+  },
+  side(btn, entry) {
+    if (!btn) return;
+    btn.hidden = !entry;
+    if (!entry) return;
+    const img = btn.querySelector('img');
+    const url = this.still(entry.machine, 'side');
+    if (img && img.getAttribute('src') !== url) {
+      if (url) img.src = url; else img.removeAttribute('src');
+    }
+    const lab = btn.querySelector('.veh-side-name');
+    if (lab) lab.textContent = entry.machine.id;
+    btn.title = entry.machine.id;
+  },
+  render() {
+    if (!Career.data) return;
+    const list = this.list();
+    const n = list.length;
+    const i = this.index(list);
+    const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+    set('vehCount', el => { el.textContent = n ? (i + 1) + ' / ' + n : '0 / 0'; });
+    set('vehEmpty', el => { el.hidden = n > 0; });
+    this.side(document.getElementById('vehPrevCard'), n >= 3 ? list[(i - 1 + n) % n] : null);
+    this.side(document.getElementById('vehNextCard'), n >= 2 ? list[(i + 1) % n] : null);
+    set('vehPrevBtn', el => { el.disabled = n < 2; });
+    set('vehNextBtn', el => { el.disabled = n < 2; });
+    set('vehDots', el => {
+      el.innerHTML = n > 1 ? list.map((e, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join('') : '';
+    });
+    set('vehInfo', el => {
+      const entry = list[i];
+      if (!entry) { el.innerHTML = ''; return; }
+      const m = entry.machine;
+      const ups = normalizeUpgrades(entry.upgrades);
+      const rec = normalizeRecord(entry.record);
+      const hp = 100 + (ups.hull | 0) * 20;
+      el.innerHTML = '<div class="veh-info-name"><span>' + escHtml(m.id) + '</span>' +
+        '<em class="class-badge">' + escHtml(entryLiveGrade(entry)) + '</em></div>' +
+        '<div class="veh-facts">' +
+          '<span>' + escHtml(formatMachineArch(m)) + '</span>' +
+          '<span>' + escHtml(formatMachineLivery(m)) + '</span>' +
+          '<span>HP <b>' + hp + '</b></span>' +
+          (ups.shield ? '<span>Shield <b>' + (ups.shield * 25) + '</b></span>' : '') +
+          '<span><b>' + rec.wins + '</b> W / ' + rec.races + ' R</span>' +
+          '<span>Worth <b>' + fmtCredits(machineWorth(entry)) + '</b></span>' +
+        '</div>';
+    });
+    if (this.dir) {
+      const center = document.getElementById('vehCenterSlot');
+      if (center) {
+        center.classList.remove('in-next', 'in-prev');
+        void center.offsetWidth;
+        center.classList.add(this.dir > 0 ? 'in-next' : 'in-prev');
+      }
+      this.dir = 0;
+    }
   }
 };
 
@@ -50470,6 +51078,7 @@ function refreshCareerUI() {
     ui.retryBtn.classList.toggle('cup-go', champLive || champDone);
   }
   CupPane.render();
+  MenuNav.refresh();
 }
 
 function guideNeedsTip() {
@@ -52293,79 +52902,7 @@ function makeOrbitPreview(getCanvas) {
         lz + Math.cos(this.az) * ce * this.dist
       );
       this.camera.lookAt(lx, ly, lz);
-      // #region agent log
-      if (!window.__vzElHook && typeof THREE !== 'undefined') {
-        window.__vzElHook = 1;
-        const MAP_SLOTS = ['map','bumpMap','normalMap','specularMap','alphaMap','emissiveMap','aoMap','lightMap','displacementMap','roughnessMap','metalnessMap'];
-        window.__vzBadMaps = function (root) {
-          const bad = [];
-          if (!root || !root.traverse) return bad;
-          root.traverse(o => {
-            if (!o.material || bad.length > 10) return;
-            const mats = Array.isArray(o.material) ? o.material : [o.material];
-            for (let mi = 0; mi < mats.length; mi++) {
-              const mat = mats[mi];
-              if (!mat) continue;
-              for (let si = 0; si < MAP_SLOTS.length; si++) {
-                const slot = MAP_SLOTS[si];
-                const t = mat[slot];
-                if (!t) continue;
-                const mx = t.matrix;
-                if (mx && mx.elements) continue;
-                bad.push({
-                  mesh: o.name || (o.userData && (o.userData.liveryPlate ? 'liveryPlate' : o.userData.part || o.userData.decalHost)) || '',
-                  type: o.type,
-                  mat: mat.type,
-                  slot: slot,
-                  isTexture: !!t.isTexture,
-                  ctor: (t.constructor && t.constructor.name) || typeof t,
-                  hasMatrix: !!mx,
-                  auto: t.matrixAutoUpdate,
-                  hasUpdate: typeof t.updateMatrix === 'function'
-                });
-                if (bad.length > 10) return;
-              }
-            }
-          });
-          return bad;
-        };
-        const wrapCopy = (proto, kind) => {
-          const orig = proto.copy;
-          let n = 0;
-          proto.copy = function (src) {
-            if (n < 3 && (!src || !src.elements)) {
-              n++;
-              const bad = window.__vzBadMaps(window.__vzDbgRoot);
-              fetch('http://127.0.0.1:7382/ingest/04a07afd-2dcb-4658-b8c8-79f8bf058c71',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'4f2831'},body:JSON.stringify({sessionId:'4f2831',hypothesisId:'A',location:'velocity-zero.html:preview-copy',message:'matrix copy missing elements',data:{kind:kind,hasSrc:!!src,srcCtor:src&&src.constructor&&src.constructor.name,bad:bad},timestamp:Date.now()})}).catch(()=>{});
-            }
-            return orig.call(this, src);
-          };
-        };
-        wrapCopy(THREE.Matrix3.prototype, 'Matrix3');
-        wrapCopy(THREE.Matrix4.prototype, 'Matrix4');
-      }
-      window.__vzDbgRoot = this.scene;
-      if (!window.__vzLoggedScan && window.__vzBadMaps) {
-        window.__vzLoggedScan = 1;
-        const bad = window.__vzBadMaps(this.scene);
-        const bumpOnly = bad.filter(b => b.slot === 'bumpMap');
-        const nonTex = bad.filter(b => !b.isTexture);
-        const uv2 = bad.filter(b => b.slot === 'aoMap' || b.slot === 'lightMap');
-        fetch('http://127.0.0.1:7382/ingest/04a07afd-2dcb-4658-b8c8-79f8bf058c71',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'4f2831'},body:JSON.stringify({sessionId:'4f2831',hypothesisId:'A',location:'velocity-zero.html:preview-scan',message:'preview map matrix scan',data:{craft:!!this.craft,badCount:bad.length,bumpCount:bumpOnly.length,nonTexCount:nonTex.length,uv2Count:uv2.length,bad:bad},timestamp:Date.now()})}).catch(()=>{});
-      }
-      // #endregion
-      try {
-        this.renderer.render(this.scene, this.camera);
-      } catch (err) {
-        // #region agent log
-        if (!window.__vzLoggedThrow) {
-          window.__vzLoggedThrow = 1;
-          const badNow = window.__vzBadMaps ? window.__vzBadMaps(this.scene) : [];
-          fetch('http://127.0.0.1:7382/ingest/04a07afd-2dcb-4658-b8c8-79f8bf058c71',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'4f2831'},body:JSON.stringify({sessionId:'4f2831',hypothesisId:'E',location:'velocity-zero.html:preview-throw',message:'preview render threw',data:{err:String(err&&err.message||err),badNow:badNow},timestamp:Date.now()})}).catch(()=>{});
-        }
-        // #endregion
-        throw err;
-      }
+      this.renderer.render(this.scene, this.camera);
     }
   };
 }
@@ -52425,10 +52962,16 @@ const CraftPortrait = {
       }
     });
   },
-  studio(machine) {
+  studio(machine, dims) {
     if (!machine || !this.ensure()) return '';
     let craft = null;
+    const w = (dims && dims.w) || HISTORY_PHOTO_W, h = (dims && dims.h) || HISTORY_PHOTO_H;
     try {
+      if (dims) {
+        this.renderer.setSize(w, h, false);
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+      }
       craft = makeCraft(machine);
       for (const key of ['plume', 'shadow']) {
         const extra = craft.userData[key];
@@ -52465,6 +53008,7 @@ const CraftPortrait = {
       previewHullCoat(craft, 0.8);
       tickHullCoat(craft, 0.72, 1);
       this.renderer.render(this.scene, this.camera);
+      if (dims) return this.canvas.toDataURL('image/jpeg', 0.86);
       const url = this.canvas.toDataURL('image/jpeg', 0.62);
       return sanitizeHistoryPhoto(url);
     } catch (e) {
@@ -52473,6 +53017,11 @@ const CraftPortrait = {
       if (craft) {
         this.scene.remove(craft);
         this.dumpCraft(craft);
+      }
+      if (dims) {
+        this.renderer.setSize(HISTORY_PHOTO_W, HISTORY_PHOTO_H, false);
+        this.camera.aspect = HISTORY_PHOTO_W / HISTORY_PHOTO_H;
+        this.camera.updateProjectionMatrix();
       }
     }
   }
@@ -55176,6 +55725,10 @@ async function boot() {
       closeShop();
       return;
     }
+    if (MenuNav.active() && MenuNav.back()) {
+      e.preventDefault();
+      return;
+    }
     // race / countdown — toggle pause menu
     if (G.state === 'race' || G.state === 'countdown') {
       e.preventDefault();
@@ -55265,6 +55818,7 @@ async function boot() {
   ui.menuBtn.addEventListener('click', () => returnToMenu());
 
   MenuMode.init();
+  MenuNav.init();
   refreshCareerUI();
 
   if (ui.guideActionBtn) {

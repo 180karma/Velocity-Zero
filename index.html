@@ -3273,14 +3273,14 @@ body.touch-device #hud-pause-btn:active {
   .gear-menu{min-width:150px;padding:4px}
   .gear-item{padding:7px 10px;font-size:9px}
 }
-.crumb-scan{display:none;align-items:center;gap:10px;margin-left:auto;min-width:0;flex:0 1 auto}
-.shell[data-view="single"] .crumb-scan{display:flex}
-.crumb-scan .lbl{white-space:nowrap;flex-shrink:0}
-.crumb-scan .seedrow{flex-wrap:nowrap;min-width:0}
-.crumb-scan .seedrow .btn{padding:6px 9px}
-.crumb-scan #randBtn{padding:7px 16px;font-size:11px}
+.circuit-stage .seedrow{position:absolute;top:8px;right:8px;z-index:4;flex-wrap:nowrap;gap:4px;
+  padding:4px;border-radius:8px;background:rgba(5,8,20,.72);border:1px solid rgba(77,226,255,.16);
+  box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.circuit-stage .seedrow .btn{padding:6px 9px}
+.circuit-stage #randBtn{padding:7px 16px;font-size:11px}
+.circuit-stage #trackFavsBtn{height:28px;width:28px}
 .circ-head{position:absolute;top:8px;left:8px;z-index:4;display:flex;align-items:center;gap:8px;
-  max-width:calc(100% - 16px);padding:6px 8px 6px 6px;border-radius:10px;
+  max-width:calc(100% - 200px);padding:6px 8px 6px 6px;border-radius:10px;
   background:rgba(5,8,20,.66);border:1px solid rgba(77,226,255,.14);backdrop-filter:blur(4px)}
 .circ-head .class-badge{flex-shrink:0;pointer-events:none;
   font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--ion);
@@ -3305,7 +3305,6 @@ body.touch-device #hud-pause-btn:active {
   box-shadow:0 0 14px rgba(232,193,90,.45);transform:none}
 .star-btn:disabled{opacity:.4;color:var(--mist);border-color:var(--line);box-shadow:none}
 #trackFavBtn.on{background:var(--sulphur);color:#04121a;border-color:#fff4c4;box-shadow:0 0 12px rgba(232,193,90,.35)}
-.crumb-scan #trackFavsBtn{height:28px;width:28px}
 .track-details{position:absolute;top:calc(100% + 6px);left:0;z-index:5;width:max-content;
   max-width:min(380px,calc(100vw - 40px));padding:10px 12px;border-radius:10px;
   background:rgba(7,10,28,.96);box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 18px rgba(77,226,255,.14);
@@ -3329,16 +3328,12 @@ body.touch-device #hud-pause-btn:active {
 .single-view .veh-side{width:22%}
 .single-view .veh-side.prev{left:-12%}
 .single-view .veh-side.next{right:-12%}
-@media(max-width:1180px){
-  .crumb-scan .lbl{display:none}
-}
 @media(max-height:520px) and (orientation:landscape){
-  .crumb-scan{gap:6px}
-  .crumb-scan .seedrow{gap:4px}
-  .crumb-scan .seedrow .btn{padding:4px 7px;font-size:8px}
-  .crumb-scan #randBtn{padding:5px 12px;font-size:9px}
-  .crumb-scan #trackFavsBtn{height:22px;width:22px;font-size:11px}
-  .circ-head{top:5px;left:5px;gap:6px;padding:4px 6px 4px 4px;border-radius:8px}
+  .circuit-stage .seedrow{top:5px;right:5px;padding:3px;gap:3px}
+  .circuit-stage .seedrow .btn{padding:4px 7px;font-size:8px}
+  .circuit-stage #randBtn{padding:5px 12px;font-size:9px}
+  .circuit-stage #trackFavsBtn{height:22px;width:22px;font-size:11px}
+  .circ-head{top:5px;left:5px;gap:6px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 150px)}
   .circ-head .class-badge{min-width:26px;height:26px;font-size:12px;padding:0 6px;border-radius:6px}
   .circ-head-main{gap:3px}
   .circ-name-btn{font-size:11px;letter-spacing:.14em}
@@ -3824,14 +3819,6 @@ body.touch-device #hud-pause-btn:active {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg><span>Back</span>
       </button>
       <div class="menu-path" id="menuPath" aria-live="polite"></div>
-      <div class="crumb-scan" id="crumbScan">
-        <div class="lbl">Circuit scan</div>
-        <div class="seedrow">
-          <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
-          <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
-          <button class="btn ghost star-btn" id="trackFavsBtn" type="button" title="Cycle favorite circuits" aria-label="Cycle favorite circuits">★</button>
-        </div>
-      </div>
     </div>
 
     <section class="menu-view hub-view" data-menu-view="hub" aria-label="Main menu">
@@ -3891,6 +3878,11 @@ body.touch-device #hud-pause-btn:active {
       <div class="wager-meta" id="wagerMeta" hidden>Fee <b class="cr-stake">200</b> · Stake picked at launch<br>1st / 2nd / 3rd scale with stake</div>
       <div class="circuit-stage">
         <canvas id="preview" width="620" height="280"></canvas>
+        <div class="seedrow">
+          <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
+          <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
+          <button class="btn ghost star-btn" id="trackFavsBtn" type="button" title="Cycle favorite circuits" aria-label="Cycle favorite circuits">★</button>
+        </div>
         <div class="circ-head" id="circHead">
           <div class="class-badge" id="circuitClassBadge" title="Circuit class">D</div>
           <div class="circ-head-main">

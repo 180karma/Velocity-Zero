@@ -3228,6 +3228,44 @@ body.touch-device #hud-pause-btn:active {
 @media(prefers-reduced-motion:reduce){
   .menu-view,.veh-center.in-next,.veh-center.in-prev,.nav-live{animation:none}
 }
+#menu .menu-top{position:relative;z-index:30}
+.brand-left .career-hud{flex-wrap:nowrap}
+.gear-wrap{position:relative;flex-shrink:0}
+.gear-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:8px;background:rgba(7,10,28,.85);color:var(--ion);
+  box-shadow:inset 0 0 6px rgba(77,226,255,.06);transition:all .18s cubic-bezier(.25,.8,.25,1)}
+.gear-btn svg{transition:transform .35s cubic-bezier(.25,.8,.25,1)}
+.gear-btn:hover,.gear-btn:focus-visible,.gear-btn[aria-expanded="true"]{border-color:var(--ion);color:#fff;
+  box-shadow:0 0 14px rgba(77,226,255,.4),inset 0 0 4px rgba(255,255,255,.18);outline:none}
+.gear-btn[aria-expanded="true"] svg{transform:rotate(60deg)}
+.gear-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:168px;padding:6px;
+  display:flex;flex-direction:column;gap:2px;z-index:40;border-radius:10px;
+  background:rgba(7,10,28,.96);box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 18px rgba(77,226,255,.14);
+  animation:gearIn .16s ease-out}
+.gear-menu[hidden]{display:none}
+@keyframes gearIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gear-item{text-align:left;padding:9px 12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:#dcecff;border:1px solid transparent;border-radius:6px;white-space:nowrap;transition:all .14s}
+.gear-item:hover,.gear-item:focus-visible{background:rgba(77,226,255,.12);border-color:rgba(77,226,255,.55);
+  color:#fff;outline:none;box-shadow:0 0 10px rgba(77,226,255,.2)}
+.gear-item.danger{color:#ffb3c2}
+.gear-item.danger:hover,.gear-item.danger:focus-visible{background:rgba(255,47,109,.18);border-color:rgba(255,47,109,.6);
+  color:#fff;box-shadow:0 0 10px rgba(255,47,109,.25)}
+@media(max-width:840px){
+  #menu .menu-top{flex-wrap:nowrap}
+  #menu .menu-top-actions{width:auto;margin-left:auto}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .brand-left{gap:8px}
+  .gear-btn{width:28px;height:28px}
+  .gear-btn svg{width:15px;height:15px}
+  .gear-menu{min-width:150px;padding:4px}
+  .gear-item{padding:7px 10px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gear-menu{animation:none}
+  .gear-btn svg{transition:none}
+}
 </style>
 </head>
 <body>
@@ -3656,18 +3694,26 @@ body.touch-device #hud-pause-btn:active {
           </div>
           <button class="btn jk-open" type="button" id="jukeboxOpenBtn">Open</button>
         </div>
-        <p>Career · seed circuits · buy to race</p>
-      </div>
-      <div class="menu-top-actions">
         <div class="career-hud">
           <span class="cred-pill" id="credPill">CR <b id="credDisplay">10,000</b></span>
           <span class="cred-pill xp-pill" id="xpPill" title="Career XP">LV <b id="xpLevel">1</b><span class="xp-frac" id="xpFrac">0/55</span></span>
-          <button class="btn ghost" id="saveProgressBtn" type="button" title="Download progress to a file">Save</button>
-          <button class="btn ghost" id="loadProgressBtn" type="button" title="Open a progress file">Load</button>
-          <input type="file" id="loadProgressFile" accept=".json,application/json" hidden>
-          <button class="btn ghost" id="wipeDataBtn" type="button" title="Clear local save data">Wipe</button>
-          <button class="btn ghost" id="controlsBtn" type="button" title="Remap race controls">Controls</button>
-          <button class="btn ghost" id="howToBtn" type="button" title="How to play">How to Play</button>
+        </div>
+        <p>Career · seed circuits · buy to race</p>
+      </div>
+      <div class="menu-top-actions">
+        <div class="gear-wrap" id="gearWrap">
+          <button class="gear-btn" id="gearBtn" type="button" title="Settings" aria-label="Settings"
+            aria-haspopup="menu" aria-expanded="false" aria-controls="gearMenu">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z"/></svg>
+          </button>
+          <div class="gear-menu panel" id="gearMenu" role="menu" aria-labelledby="gearBtn" hidden>
+            <button class="gear-item" id="saveProgressBtn" type="button" role="menuitem" tabindex="-1" title="Download progress to a file">Save</button>
+            <button class="gear-item" id="loadProgressBtn" type="button" role="menuitem" tabindex="-1" title="Open a progress file">Load</button>
+            <input type="file" id="loadProgressFile" accept=".json,application/json" hidden>
+            <button class="gear-item danger" id="wipeDataBtn" type="button" role="menuitem" tabindex="-1" title="Clear local save data">Wipe</button>
+            <button class="gear-item" id="controlsBtn" type="button" role="menuitem" tabindex="-1" title="Remap race controls">Controls</button>
+            <button class="gear-item" id="howToBtn" type="button" role="menuitem" tabindex="-1" title="How to play">How to Play</button>
+          </div>
         </div>
       </div>
     </header>
@@ -49085,6 +49131,95 @@ const MenuMode = {
   }
 };
 
+const GearMenu = {
+  btn: null,
+  menu: null,
+  init() {
+    this.btn = document.getElementById('gearBtn');
+    this.menu = document.getElementById('gearMenu');
+    if (!this.btn || !this.menu) return;
+    this.btn.addEventListener('click', () => {
+      if (this.isOpen()) this.close(true);
+      else this.open(false);
+    });
+    this.btn.addEventListener('keydown', e => {
+      if (this.isOpen()) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.open(e.key === 'ArrowUp' ? -1 : 0);
+      }
+    });
+    // Space activates buttons on keyup; swallow it so the menu opened on keydown stays open
+    this.btn.addEventListener('keyup', e => {
+      if (e.key === ' ') e.preventDefault();
+    });
+    this.menu.addEventListener('click', e => {
+      if (e.target.closest('.gear-item')) this.close(false);
+    });
+    this.menu.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const item = e.target.closest('.gear-item');
+      if (item && document.activeElement !== item) item.focus({ preventScroll: true });
+    });
+    document.addEventListener('pointerdown', e => {
+      if (this.isOpen() && !e.target.closest('#gearWrap')) this.close(false);
+    }, true);
+    document.addEventListener('keydown', e => this.onKey(e), true);
+  },
+  isOpen() {
+    return !!this.menu && !this.menu.hidden;
+  },
+  items() {
+    return this.menu ? [...this.menu.querySelectorAll('.gear-item')] : [];
+  },
+  open(focusIdx) {
+    if (!this.menu) return;
+    this.menu.hidden = false;
+    this.btn.setAttribute('aria-expanded', 'true');
+    SFX.play('menu');
+    if (focusIdx !== false) this.focusItem(focusIdx);
+  },
+  close(refocus) {
+    if (!this.isOpen()) return;
+    this.menu.hidden = true;
+    this.btn.setAttribute('aria-expanded', 'false');
+    if (refocus) this.btn.focus({ preventScroll: true });
+  },
+  focusItem(i) {
+    const items = this.items();
+    if (!items.length) return;
+    items[(i + items.length) % items.length].focus({ preventScroll: true });
+  },
+  onKey(e) {
+    if (!this.isOpen()) return;
+    const items = this.items();
+    const cur = items.indexOf(document.activeElement);
+    let handled = true;
+    if (e.key === 'Escape') this.close(true);
+    else if (e.key === 'ArrowDown') this.focusItem(cur < 0 ? 0 : cur + 1);
+    else if (e.key === 'ArrowUp') this.focusItem(cur < 0 ? -1 : cur - 1);
+    else if (e.key === 'Home') this.focusItem(0);
+    else if (e.key === 'End') this.focusItem(-1);
+    else if (e.key === 'Tab') { this.close(false); handled = false; }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      if (document.activeElement === this.btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.close(true);
+        return;
+      }
+      // let the focused item fire natively, but keep game/menu shortcuts out of it
+      e.stopPropagation();
+      return;
+    } else handled = false;
+    if (handled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+};
+
 const MENU_VIEWS = {
   hub: { parent: null, title: 'Main menu' },
   race: { parent: 'hub', title: 'Race' },
@@ -55510,6 +55645,7 @@ async function boot() {
     });
   }
   if (ui.howToBtn) ui.howToBtn.addEventListener('click', () => HowTo.open());
+  GearMenu.init();
   if (ui.howToCloseBtn) ui.howToCloseBtn.addEventListener('click', () => { HowTo.close(); SFX.play('menu'); });
   if (ui.howToModal) {
     ui.howToModal.addEventListener('click', e => {

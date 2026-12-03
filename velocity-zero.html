@@ -3100,8 +3100,10 @@ body.touch-device #hud-pause-btn:active {
   border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;background:#070a1c}
 .hub-show-art::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
-.hub-show-art img{width:100%;height:100%;object-fit:cover;display:block}
-.hub-show-art img[hidden]{display:none}
+.hub-show-stage{position:absolute;inset:0;display:flex}
+.hub-show-stage[hidden],.hub-show-empty[hidden]{display:none}
+.hub-show-stage .craft-stage{flex:1;height:auto;min-height:0;border:none;border-radius:0}
+.hub-show-stage .craft-stage-meta{display:none}
 .hub-show-empty{font-size:10px;letter-spacing:.24em;color:var(--mist);text-transform:uppercase}
 .hub-show-name{font-size:clamp(16px,2.2vw,24px);font-weight:700;letter-spacing:.14em;color:#fff;flex-shrink:0;
   text-shadow:0 0 18px rgba(77,226,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3765,7 +3767,7 @@ body.touch-device #hud-pause-btn:active {
       </nav>
       <aside class="hub-show panel" aria-label="Active machine">
         <div class="lbl">Active machine</div>
-        <div class="hub-show-art"><img id="hubShowImg" alt="" hidden><span class="hub-show-empty" id="hubShowEmpty">No machine yet</span></div>
+        <div class="hub-show-art"><div class="hub-show-stage" id="hubShowSlot" hidden></div><span class="hub-show-empty" id="hubShowEmpty">No machine yet</span></div>
         <div class="hub-show-name" id="hubShowName">—</div>
         <div class="hub-show-meta" id="hubShowMeta">Visit the Shop to buy your first machine</div>
         <div class="hub-show-foot" id="hubShowFoot"></div>
@@ -49301,7 +49303,7 @@ const MenuNav = {
     else if (view === 'garage') this.mountCraft('garage');
     this.renderPath();
     this.refresh();
-    if (view === 'single' || view === 'garage') {
+    if (view === 'single' || view === 'garage' || view === 'hub') {
       requestAnimationFrame(() => {
         if (typeof CraftPreview === 'undefined') return;
         CraftPreview.resize();
@@ -49334,12 +49336,17 @@ const MenuNav = {
       ? '<b>' + escHtml(MENU_VIEWS[v].title) + '</b>'
       : '<span>' + escHtml(MENU_VIEWS[v].title) + '</span>').join('<i>/</i>');
   },
-  /** The bay 3D preview and its stat rows are shared by the Garage and the Single race carousel. */
+  /** The bay 3D preview is shared by the hub showcase, the Garage and the Single race carousel; its stat rows by the last two. */
   mountCraft(where) {
     const stage = document.getElementById('craftStage');
     const stats = ui.craftStats, rec = ui.craftRecord;
-    const stageSlot = document.getElementById(where === 'veh' ? 'vehCenterSlot' : 'garageStageSlot');
-    const detailSlot = document.getElementById(where === 'veh' ? 'vehDetailSlot' : 'garageDetailSlot');
+    const slots = {
+      veh: ['vehCenterSlot', 'vehDetailSlot'],
+      garage: ['garageStageSlot', 'garageDetailSlot'],
+      hub: ['hubShowSlot', null]
+    }[where] || [];
+    const stageSlot = slots[0] && document.getElementById(slots[0]);
+    const detailSlot = slots[1] && document.getElementById(slots[1]);
     if (stage && stageSlot && stage.parentElement !== stageSlot) stageSlot.appendChild(stage);
     if (detailSlot) {
       if (stats && stats.parentElement !== detailSlot) detailSlot.appendChild(stats);
@@ -49380,13 +49387,13 @@ const MenuNav = {
     if (this.view === 'single') VehCarousel.render();
   },
   renderShowcase(active, count, live) {
-    const img = document.getElementById('hubShowImg');
+    const slot = document.getElementById('hubShowSlot');
     const empty = document.getElementById('hubShowEmpty');
     const name = document.getElementById('hubShowName');
     const meta = document.getElementById('hubShowMeta');
     const foot = document.getElementById('hubShowFoot');
     if (!active) {
-      if (img) { img.hidden = true; img.removeAttribute('src'); }
+      if (slot) slot.hidden = true;
       if (empty) empty.hidden = false;
       if (name) name.textContent = 'NO MACHINE';
       if (meta) meta.textContent = 'Open the Shop to buy your first machine';
@@ -49395,12 +49402,20 @@ const MenuNav = {
     }
     const m = active.machine;
     const rec = normalizeRecord(active.record);
-    const url = VehCarousel.still(m, 'hero');
-    if (img) {
-      if (url && img.getAttribute('src') !== url) img.src = url;
-      img.hidden = !url;
+    if (slot) {
+      slot.hidden = false;
+      this.mountCraft('hub');
+      if (typeof CraftPreview !== 'undefined' && CraftPreview.renderer) {
+        if (CraftPreview.machine !== m) CraftPreview.show(m, { skipStill: true });
+        const cv = CraftPreview.renderer.domElement;
+        const pr = CraftPreview.renderer.getPixelRatio();
+        if (Math.abs(cv.width - Math.round(cv.clientWidth * pr)) > 2 || Math.abs(cv.height - Math.round(cv.clientHeight * pr)) > 2) {
+          CraftPreview.resize();
+          CraftPreview.render();
+        }
+      }
     }
-    if (empty) empty.hidden = !!url;
+    if (empty) empty.hidden = true;
     if (name) name.textContent = m.id;
     if (meta) {
       meta.innerHTML = escHtml(formatMachineArch(m)) + ' · Class <b>' + escHtml(entryLiveGrade(active)) + '</b> · ' +
@@ -49480,15 +49495,14 @@ const VehCarousel = {
     const i = list.findIndex(e => e.uid === Career.data.activeUid);
     return i < 0 ? 0 : i;
   },
-  still(machine, kind) {
+  still(machine) {
     if (!machine) return '';
-    let hit = this.stills.get(machine);
-    if (!hit) { hit = {}; this.stills.set(machine, hit); }
-    if (hit[kind] == null) {
-      const size = kind === 'hero' ? { w: 640, h: 400 } : { w: 360, h: 300 };
-      hit[kind] = CraftPortrait.studio(machine, size) || '';
+    let url = this.stills.get(machine);
+    if (url == null) {
+      url = CraftPortrait.studio(machine, { w: 360, h: 300 }) || '';
+      this.stills.set(machine, url);
     }
-    return hit[kind];
+    return url;
   },
   step(d) {
     const list = this.list();
@@ -49505,7 +49519,7 @@ const VehCarousel = {
     btn.hidden = !entry;
     if (!entry) return;
     const img = btn.querySelector('img');
-    const url = this.still(entry.machine, 'side');
+    const url = this.still(entry.machine);
     if (img && img.getAttribute('src') !== url) {
       if (url) img.src = url; else img.removeAttribute('src');
     }
@@ -52897,6 +52911,7 @@ function makeOrbitPreview(getCanvas) {
     show(machine, opts) {
       if (!this.scene) return;
       this.clearCraft();
+      this.machine = machine || null;
       if (!machine) { this.render(); return; }
       this.craft = makeCraft(machine);
       // Drop race-only extras so they don't inflate framing / distract in the bay
@@ -52932,6 +52947,7 @@ function makeOrbitPreview(getCanvas) {
     showObject(obj, opts) {
       if (!this.scene) return;
       this.clearCraft();
+      this.machine = null;
       if (!obj) { this.render(); return; }
       this.craft = obj;
       this.scene.add(obj);

@@ -3275,14 +3275,14 @@ body.touch-device #hud-pause-btn:active {
 }
 .circ-head{position:absolute;top:8px;left:8px;z-index:4;display:grid;
   grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;row-gap:5px;
-  max-width:calc(100% - 200px);padding:6px 8px 6px 6px;border-radius:10px;
+  max-width:calc(100% - 300px);padding:6px 8px 6px 6px;border-radius:10px;
   background:rgba(5,8,20,.66);border:1px solid rgba(77,226,255,.14);backdrop-filter:blur(4px)}
 .circ-head .class-badge{flex-shrink:0;pointer-events:none;
   font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--ion);
   min-width:34px;height:34px;padding:0 8px;display:flex;align-items:center;justify-content:center;
   border:1px solid var(--line);border-radius:8px;background:rgba(7,10,28,.82);
   box-shadow:0 0 14px rgba(77,226,255,.18);text-shadow:0 0 10px rgba(77,226,255,.45)}
-.circ-head-main{display:flex;flex-direction:column;gap:4px;min-width:0}
+.circ-head-main{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 .circ-name-btn{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;padding:0;text-align:left;
   font-size:14px;font-weight:700;letter-spacing:.16em;line-height:1.15;cursor:pointer;border-radius:4px}
 .circ-name-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -3291,8 +3291,6 @@ body.touch-device #hud-pause-btn:active {
   stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
 .circ-name-btn:hover,.circ-name-btn:focus-visible,.circ-name-btn[aria-expanded="true"]{filter:drop-shadow(0 0 8px rgba(77,226,255,.55));outline:none}
 .circ-name-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.circ-head-seed{display:flex;align-items:center;gap:4px}
-.circ-head #seed{flex:0 1 auto;width:150px;padding:4px 8px;font-size:11px;height:26px}
 .circ-head-meta{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;
   min-width:0;padding-top:4px;border-top:1px solid rgba(77,226,255,.12);
   font-size:9px;letter-spacing:.12em;line-height:1.2;text-transform:uppercase}
@@ -3329,12 +3327,11 @@ body.touch-device #hud-pause-btn:active {
 .single-view .veh-side.prev{left:-12%}
 .single-view .veh-side.next{right:-12%}
 @media(max-height:520px) and (orientation:landscape){
-  .circ-head{top:5px;left:5px;column-gap:6px;row-gap:3px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 150px)}
+  .circ-head{top:5px;left:5px;column-gap:6px;row-gap:3px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 226px)}
   .circ-head .class-badge{min-width:26px;height:26px;font-size:12px;padding:0 6px;border-radius:6px}
-  .circ-head-main{gap:3px}
+  .circ-head-main{gap:4px}
   .circ-name-btn{font-size:11px;letter-spacing:.14em}
   .circ-name-btn svg{width:11px;height:11px}
-  .circ-head #seed{width:112px;height:22px;padding:2px 6px;font-size:9px}
   .circ-head-meta{gap:8px;padding-top:3px;font-size:7.5px;letter-spacing:.1em}
   .star-btn{width:22px;height:22px;font-size:11px}
   .track-details{padding:7px 9px;max-width:min(330px,calc(100vw - 40px));max-height:196px;overflow-y:auto}
@@ -3877,6 +3874,7 @@ body.touch-device #hud-pause-btn:active {
         <canvas id="preview" width="620" height="280">
           <div class="seedrow">
             <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
+            <input id="seed" spellcheck="false" autocomplete="off" aria-label="Circuit seed">
             <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
             <button class="btn ghost star-btn" id="trackFavsBtn" type="button" title="Cycle favorite circuits" aria-label="Cycle favorite circuits">★</button>
           </div>
@@ -3888,10 +3886,7 @@ body.touch-device #hud-pause-btn:active {
               aria-haspopup="dialog" aria-expanded="false" aria-controls="trackDetails">
               <span id="trackNameText">—</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <div class="circ-head-seed">
-              <input id="seed" spellcheck="false" autocomplete="off" aria-label="Circuit seed">
-              <button class="btn star-btn" id="trackFavBtn" type="button" disabled title="Favorite this circuit" aria-label="Favorite this circuit" aria-pressed="false">★</button>
-            </div>
+            <button class="btn star-btn" id="trackFavBtn" type="button" disabled title="Favorite this circuit" aria-label="Favorite this circuit" aria-pressed="false">★</button>
           </div>
           <div class="circ-head-meta" id="circHeadMeta">
             <span class="circ-zone" id="trackZoneText">—</span>
@@ -50748,24 +50743,64 @@ function pvProject(x, y, z) {
     depth: -(z1 * ce + y * se),          // larger = nearer the camera
   };
 }
-/* Back / New / ★ are real <button>s inside <canvas id="preview"> (fallback
+/* Back / seed / New / ★ are real controls inside <canvas id="preview"> (fallback
    content: focusable and announced, never rendered). The canvas paints them,
-   routes pointer hits to button.click(), and repaints when their disabled /
-   favorite / focus / hover state changes. */
+   routes pointer hits to click() / focus(), and repaints when their value /
+   selection / disabled / favorite / focus / hover state changes. */
 const PvButtons = {
-  ids: ['seedBackBtn', 'randBtn', 'trackFavsBtn'],
+  ids: ['seedBackBtn', 'seed', 'randBtn', 'trackFavsBtn'],
   rects: [], hover: null, press: null, painted: '', raf: 0, font: '',
+  caretOn: true, caretTimer: 0, seedScroll: 0, seedFont: '', seedPad: 7,
   els() { return this.ids.map(id => document.getElementById(id)).filter(Boolean); },
   signature() {
     const f = document.activeElement;
-    return this.els().map(b => (b.disabled ? 'd' : 'e') + (b.classList.contains('on') ? 'o' : '') +
-      (f === b ? 'f' : '') + (this.hover === b ? 'h' : '') + (this.press === b ? 'p' : '')).join('|');
+    return this.els().map(b => {
+      if (b.tagName === 'INPUT') {
+        const foc = f === b;
+        return 'i:' + b.value + ':' + (foc ? (b.selectionStart + ',' + b.selectionEnd + ',' + (this.caretOn ? 1 : 0)) : '') + (this.hover === b ? 'h' : '');
+      }
+      return (b.disabled ? 'd' : 'e') + (b.classList.contains('on') ? 'o' : '') +
+        (f === b ? 'f' : '') + (this.hover === b ? 'h' : '') + (this.press === b ? 'p' : '');
+    }).join('|');
   },
   hit(e) {
     const c = ui.preview, r = c.getBoundingClientRect();
     const x = e.clientX - r.left - c.clientLeft, y = e.clientY - r.top - c.clientTop;
     for (const b of this.rects) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.el;
     return null;
+  },
+  caretIndexAt(e) {
+    const inp = ui.seed, rec = this.rects.find(r => r.el === inp);
+    if (!inp || !rec) return 0;
+    const c = ui.preview, r = c.getBoundingClientRect(), ctx = c.getContext('2d');
+    const localX = (e.clientX - r.left - c.clientLeft) - (rec.x + this.seedPad) + this.seedScroll;
+    const val = inp.value || '';
+    if (localX <= 0) return 0;
+    ctx.save();
+    ctx.font = this.seedFont || "11px 'JetBrains Mono',monospace";
+    let prev = 0;
+    for (let i = 1; i <= val.length; i++) {
+      const w = ctx.measureText(val.slice(0, i)).width;
+      if (localX < (prev + w) * 0.5) { ctx.restore(); return i - 1; }
+      prev = w;
+    }
+    ctx.restore();
+    return val.length;
+  },
+  stopCaret() {
+    if (this.caretTimer) { clearInterval(this.caretTimer); this.caretTimer = 0; }
+  },
+  pokeCaret() {
+    this.caretOn = true;
+    this.stopCaret();
+    if (document.activeElement === ui.seed && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      this.caretTimer = setInterval(() => {
+        if (document.activeElement !== ui.seed) { this.stopCaret(); return; }
+        this.caretOn = !this.caretOn;
+        this.repaint();
+      }, 530);
+    }
+    this.repaint();
   },
   repaint(force) {
     if (this.raf) { if (force) this.force = true; return; }
@@ -50778,8 +50813,77 @@ const PvButtons = {
   },
   bind() {
     for (const b of this.els()) {
-      b.addEventListener('focus', () => this.repaint());
-      b.addEventListener('blur', () => this.repaint());
+      if (b.tagName === 'INPUT') {
+        const editVal = (text, s0, s1, caret) => {
+          const v = b.value || '';
+          b.value = v.slice(0, s0) + text + v.slice(s1);
+          const c = caret != null ? caret : (s0 + text.length);
+          try { b.setSelectionRange(c, c); } catch (_) {}
+          b.dispatchEvent(new Event('input', { bubbles: true }));
+          this.pokeCaret();
+        };
+        b.addEventListener('focus', () => this.pokeCaret());
+        b.addEventListener('blur', () => { this.stopCaret(); this.repaint(); });
+        b.addEventListener('input', () => this.pokeCaret());
+        b.addEventListener('select', () => this.pokeCaret());
+        b.addEventListener('keyup', () => this.pokeCaret());
+        b.addEventListener('paste', e => {
+          if (b.getClientRects().length > 0) return;
+          const txt = (e.clipboardData && e.clipboardData.getData('text')) || '';
+          if (!txt) return;
+          e.preventDefault();
+          const s0 = b.selectionStart != null ? b.selectionStart : b.value.length;
+          const s1 = b.selectionEnd != null ? b.selectionEnd : s0;
+          editVal(txt.replace(/[\r\n]+/g, ''), s0, s1);
+        });
+        b.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); drawPreview(b.value); this.pokeCaret(); return; }
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); b.blur(); return; }
+          if (b.getClientRects().length === 0) {
+            const v = b.value || '';
+            const s0 = b.selectionStart != null ? b.selectionStart : v.length;
+            const s1 = b.selectionEnd != null ? b.selectionEnd : s0;
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a') {
+              e.preventDefault(); b.select(); this.pokeCaret(); return;
+            }
+            if (e.key === 'Backspace') {
+              e.preventDefault();
+              if (s1 > s0) editVal('', s0, s1, s0);
+              else if (s0 > 0) editVal('', s0 - 1, s0, s0 - 1);
+              return;
+            }
+            if (e.key === 'Delete') {
+              e.preventDefault();
+              if (s1 > s0) editVal('', s0, s1, s0);
+              else if (s0 < v.length) editVal('', s0, s0 + 1, s0);
+              return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+              e.preventDefault();
+              let next = s1;
+              if (e.key === 'ArrowLeft') next = (!e.shiftKey && s1 > s0) ? s0 : Math.max(0, (e.shiftKey ? s1 : s0) - 1);
+              else if (e.key === 'ArrowRight') next = (!e.shiftKey && s1 > s0) ? s1 : Math.min(v.length, s1 + 1);
+              else if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = v.length;
+              try {
+                if (e.shiftKey) b.setSelectionRange(Math.min(s0, next), Math.max(s0, next));
+                else b.setSelectionRange(next, next);
+              } catch (_) {}
+              this.pokeCaret();
+              return;
+            }
+            if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              e.preventDefault();
+              editVal(e.key, s0, s1);
+              return;
+            }
+          }
+          this.pokeCaret();
+        });
+      } else {
+        b.addEventListener('focus', () => this.repaint());
+        b.addEventListener('blur', () => this.repaint());
+      }
     }
   },
   paint(ctx, W, H) {
@@ -50787,9 +50891,10 @@ const PvButtons = {
     if (!this.font) this.font = getComputedStyle(document.body).fontFamily || 'sans-serif';
     const fam = this.font;
     const h = compact ? 22 : 28, pad = compact ? 3 : 4, gap = compact ? 3 : 4, m = compact ? 5 : 8;
-    const back = ui.seedBackBtn, roll = ui.randBtn, star = ui.trackFavsBtn;
+    const back = ui.seedBackBtn, seed = ui.seed, roll = ui.randBtn, star = ui.trackFavsBtn;
     const spec = [
       back && { el: back, label: 'BACK', font: '600 ' + (compact ? 8 : 9) + 'px ' + fam, ls: compact ? 1 : 1.2, px: compact ? 7 : 9, kind: 'back' },
+      seed && { el: seed, font: (compact ? 9 : 11) + "px 'JetBrains Mono',monospace", ls: 0, px: compact ? 5 : 7, w: compact ? 88 : 116, kind: 'seed' },
       roll && { el: roll, label: 'NEW', font: '700 ' + (compact ? 9 : 11) + 'px ' + fam, ls: compact ? 2.4 : 3, px: compact ? 12 : 16, kind: 'new' },
       star && { el: star, label: '★', font: (compact ? 11 : 14) + 'px ' + fam, ls: 0, px: 0, w: h, kind: 'star' },
     ].filter(Boolean);
@@ -50814,7 +50919,68 @@ const PvButtons = {
     let x = bx + pad;
     const y = by + pad;
     for (const s of spec) {
-      const b = s.el, off = b.disabled, hov = !off && (this.hover === b), down = !off && this.press === b;
+      const b = s.el;
+      if (s.kind === 'seed') {
+        const foc = focused === b, hov = this.hover === b;
+        pvRoundRect(ctx, x, y, s.w, h, 5);
+        ctx.fillStyle = '#070a1c'; ctx.fill();
+        if (foc) {
+          ctx.shadowColor = 'rgba(77,226,255,.35)'; ctx.shadowBlur = 10;
+          ctx.strokeStyle = '#4de2ff'; ctx.lineWidth = 1.25; ctx.stroke();
+          ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+        } else {
+          ctx.strokeStyle = hov ? 'rgba(77,226,255,.45)' : 'rgba(77,226,255,.28)';
+          ctx.lineWidth = 1; ctx.stroke();
+        }
+        const padX = s.px, innerW = Math.max(8, s.w - padX * 2);
+        const val = b.value || '';
+        const sStart = foc && b.selectionStart != null ? b.selectionStart : val.length;
+        const sEnd = foc && b.selectionEnd != null ? b.selectionEnd : sStart;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x + padX, y + 1, innerW, h - 2); ctx.clip();
+        ctx.font = s.font;
+        if (hasLS) ctx.letterSpacing = '0px';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        const caretX = ctx.measureText(val.slice(0, sEnd)).width;
+        let scrollX = this.seedScroll || 0;
+        if (!foc) scrollX = 0;
+        else {
+          if (caretX - scrollX > innerW - 2) scrollX = caretX - innerW + 2;
+          if (caretX - scrollX < 0) scrollX = Math.max(0, caretX - 8);
+        }
+        this.seedScroll = scrollX;
+        this.seedFont = s.font;
+        this.seedPad = padX;
+        const tx = x + padX - scrollX, ty = y + h / 2 + 0.5;
+        if (foc && sEnd > sStart) {
+          const sx0 = ctx.measureText(val.slice(0, sStart)).width;
+          const sx1 = ctx.measureText(val.slice(0, sEnd)).width;
+          ctx.fillStyle = 'rgba(77,226,255,.32)';
+          ctx.fillRect(tx + sx0, y + 4, Math.max(2, sx1 - sx0), h - 8);
+        }
+        if (val) {
+          ctx.fillStyle = '#4de2ff';
+          ctx.fillText(val, tx, ty);
+        } else if (!foc) {
+          ctx.fillStyle = 'rgba(159,176,216,.45)';
+          ctx.fillText('SEED', tx, ty);
+        }
+        if (foc && this.caretOn && sStart === sEnd) {
+          ctx.fillStyle = '#4de2ff';
+          ctx.fillRect(tx + caretX, y + 4, 1.5, h - 8);
+        }
+        ctx.restore();
+        if (foc) {
+          pvRoundRect(ctx, x, y, s.w, h, 5);
+          ctx.shadowColor = 'rgba(77,226,255,.45)'; ctx.shadowBlur = 10;
+          ctx.strokeStyle = '#4de2ff'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+        }
+        rects.push({ el: b, x, y, w: s.w, h });
+        x += s.w + gap;
+        continue;
+      }
+      const off = b.disabled, hov = !off && (this.hover === b), down = !off && this.press === b;
       const yy = y + (down ? 1 : hov ? -1 : 0);
       ctx.globalAlpha = off ? 0.38 : 1;
       pvRoundRect(ctx, x, yy, s.w, h, s.kind === 'star' ? 6 : 5);
@@ -50870,14 +51036,24 @@ function pvBindInteraction() {
   c.style.touchAction = 'none';
   c.style.cursor = 'grab';
   const redraw = () => drawPreview(shownPreviewSeed());
+  const cursorFor = (b) => !b ? 'grab' : b === ui.seed ? 'text' : (b.disabled ? 'not-allowed' : 'pointer');
   const setHover = (b) => {
     if (b === PvButtons.hover) return;
     PvButtons.hover = b;
-    c.style.cursor = b ? (b.disabled ? 'not-allowed' : 'pointer') : 'grab';
+    c.style.cursor = cursorFor(b);
     PvButtons.repaint();
   };
   c.addEventListener('pointerdown', e => {
     const b = PvButtons.hit(e);
+    if (b === ui.seed) {
+      e.preventDefault();
+      b.focus({ preventScroll: true });
+      const idx = PvButtons.caretIndexAt(e);
+      try { b.setSelectionRange(idx, idx); } catch (_) {}
+      PvButtons.pokeCaret();
+      return;
+    }
+    if (document.activeElement === ui.seed) ui.seed.blur();
     if (b) {
       e.preventDefault();
       if (!b.disabled) { PvButtons.press = b; c.setPointerCapture(e.pointerId); PvButtons.repaint(); }
@@ -50899,7 +51075,7 @@ function pvBindInteraction() {
   });
   const release = () => {
     PV.dragging = false;
-    c.style.cursor = PvButtons.hover ? (PvButtons.hover.disabled ? 'not-allowed' : 'pointer') : 'grab';
+    c.style.cursor = cursorFor(PvButtons.hover);
   };
   c.addEventListener('pointerup', e => {
     const p = PvButtons.press;
@@ -50922,7 +51098,14 @@ function pvBindInteraction() {
     redraw();
   }, { passive: false });
   c.addEventListener('dblclick', e => {
-    if (PvButtons.hit(e)) return;
+    const b = PvButtons.hit(e);
+    if (b === ui.seed) {
+      b.focus({ preventScroll: true });
+      b.select();
+      PvButtons.pokeCaret();
+      return;
+    }
+    if (b) return;
     PV.az = PV_DEFAULT.az; PV.el = PV_DEFAULT.el; PV.zoom = PV_DEFAULT.zoom;
     redraw();
   });
@@ -50977,7 +51160,7 @@ function drawPreview(seedStr) {
   const floorY = minY - 60;
   // keep the circuit clear of the name/buttons strip on top and Launch below
   const tight = H < 300;
-  const mX = tight ? 18 : 28, mT = tight ? 68 : 86, mB = tight ? 50 : 76;
+  const mX = tight ? 18 : 28, mT = tight ? 58 : 74, mB = tight ? 50 : 76;
   const s = Math.min((W - mX * 2) / Math.max(1, maxSX - minSX), Math.max(40, H - mT - mB) / Math.max(1, maxSY - minSY)) * PV.zoom;
   const ox = (W - (maxSX - minSX) * s) / 2 - minSX * s;
   const oy = H - (mT + (H - mT - mB) / 2) - (minSY + maxSY) / 2 * s;

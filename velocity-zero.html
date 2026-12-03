@@ -3264,6 +3264,35 @@ body.touch-device #hud-pause-btn:active {
   .gear-menu{min-width:150px;padding:4px}
   .gear-item{padding:7px 10px;font-size:9px}
 }
+.crumb-scan{display:none;align-items:center;gap:10px;margin-left:auto;min-width:0;flex:0 1 auto}
+.shell[data-view="single"] .crumb-scan{display:flex}
+.crumb-scan .lbl{white-space:nowrap;flex-shrink:0}
+.crumb-scan .seedrow{flex-wrap:nowrap;min-width:0}
+.crumb-scan #seed{flex:0 1 210px;width:210px;padding:6px 10px}
+.crumb-scan .seedrow .btn{padding:6px 9px}
+.crumb-scan #randBtn{padding:7px 16px;font-size:11px}
+.circuit-stage .class-badge{position:absolute;top:10px;left:10px;z-index:3;pointer-events:none;
+  font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--ion);
+  min-width:40px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:8px;background:rgba(7,10,28,.82);
+  box-shadow:0 0 14px rgba(77,226,255,.18);text-shadow:0 0 10px rgba(77,226,255,.45)}
+.circuit-stage .circ-ov-head{left:62px;max-width:calc(100% - 200px)}
+.circuit-stage .wager-lock{position:absolute;left:50%;transform:translateX(-50%);bottom:72px;z-index:3;width:auto;
+  max-width:calc(100% - 20px);padding:5px 10px;border-radius:6px;text-align:center;pointer-events:none;
+  background:rgba(7,10,28,.86);border:1px solid rgba(255,47,109,.4)}
+@media(max-width:1180px){
+  .crumb-scan .lbl{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .crumb-scan{gap:6px}
+  .crumb-scan #seed{flex-basis:130px;width:130px;padding:4px 8px;font-size:10px}
+  .crumb-scan .seedrow{gap:4px}
+  .crumb-scan .seedrow .btn{padding:4px 7px;font-size:8px}
+  .crumb-scan #randBtn{padding:5px 12px;font-size:9px}
+  .circuit-stage .class-badge{top:6px;left:6px;min-width:30px;height:30px;font-size:13px;padding:0 7px}
+  .circuit-stage .circ-ov-head{top:6px;left:44px;max-width:calc(100% - 170px)}
+  .circuit-stage .wager-lock{bottom:56px;font-size:8px;padding:3px 8px}
+}
 @media(prefers-reduced-motion:reduce){
   .gear-menu{animation:none}
   .gear-btn svg{transition:none}
@@ -3734,6 +3763,15 @@ body.touch-device #hud-pause-btn:active {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg><span>Back</span>
       </button>
       <div class="menu-path" id="menuPath" aria-live="polite"></div>
+      <div class="crumb-scan" id="crumbScan">
+        <div class="lbl">Circuit scan</div>
+        <div class="seedrow">
+          <input id="seed" spellcheck="false" autocomplete="off">
+          <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
+          <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
+          <button class="btn ghost" id="trackFavsBtn" type="button" title="Cycle favorite circuits">★ Favs</button>
+        </div>
+      </div>
     </div>
 
     <section class="menu-view hub-view" data-menu-view="hub" aria-label="Main menu">
@@ -3791,24 +3829,13 @@ body.touch-device #hud-pause-btn:active {
     <section class="menu-view single-view" data-menu-view="single" aria-label="Single race">
     <div class="card panel circuit-card">
       <div class="mode-pane quick-pane" id="quickPane">
-      <div class="card-head">
-        <div class="lbl">Circuit scan</div>
-        <div class="seedrow">
-          <input id="seed" spellcheck="false" autocomplete="off">
-          <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
-          <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
-          <button class="btn ghost" id="trackFavsBtn" type="button" title="Cycle favorite circuits">★ Favs</button>
-        </div>
-      </div>
-      <div class="wager-row">
-        <div class="class-badge" id="circuitClassBadge">D</div>
-        <div class="wager-meta" id="wagerMeta">Fee <b class="cr-stake">200</b> · Stake picked at launch<br>1st / 2nd / 3rd scale with stake</div>
-        <div class="wager-lock" id="wagerLock" style="display:none"></div>
-      </div>
+      <div class="wager-meta" id="wagerMeta" hidden>Fee <b class="cr-stake">200</b> · Stake picked at launch<br>1st / 2nd / 3rd scale with stake</div>
       <div class="circuit-stage">
         <canvas id="preview" width="620" height="280"></canvas>
+        <div class="class-badge" id="circuitClassBadge" title="Circuit class">D</div>
         <button class="btn shop-fav-overlay" id="trackFavBtn" type="button" disabled title="Favorite this circuit">★ Favorite</button>
         <div id="stats"></div>
+        <div class="wager-lock" id="wagerLock" style="display:none"></div>
         <div class="circuit-launch">
           <button class="btn go" id="startBtn">Launch</button>
         </div>

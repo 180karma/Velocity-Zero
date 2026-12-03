@@ -170,6 +170,7 @@ sup{font-size:.55em;letter-spacing:0}
   background:radial-gradient(120% 90% at 50% 0%,#141a3e 0%,#05060f 62%)}
 #menu::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+#menuBg{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 .shell{position:relative;z-index:2;width:min(1120px,100%);height:100%;max-height:100%;
   display:grid;grid-template-columns:1.12fr .88fr;grid-template-rows:auto minmax(0,1fr);
   gap:10px;min-height:0}
@@ -3762,6 +3763,7 @@ body.touch-device #hud-pause-btn:active {
 </div>
 
 <div id="menu">
+  <canvas id="menuBg" aria-hidden="true"></canvas>
   <div class="shell" id="menuShell" data-view="hub">
     <header class="menu-top">
       <div class="brand-left">
@@ -49311,6 +49313,139 @@ const GearMenu = {
   }
 };
 
+/** Menu backdrop: one fullscreen fragment pass (2 Perlin samples + ring / hex SDF glows) at reduced resolution. */
+const MenuBackdrop = {
+  canvas: null, gl: null, prog: null, uRes: null, uTime: null,
+  raf: 0, last: 0, t0: 0, scale: 0.5,
+  frameMs: 1000 / 30,
+  VERT: 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }',
+  FRAG: [
+    'precision mediump float;',
+    'uniform vec2 uRes; uniform float uTime;',
+    'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+    'vec2 fade2(vec2 t){ return t*t*t*(t*(t*6.0-15.0)+10.0); }',
+    'vec2 g2(vec2 i){ float a = hash(i) * 6.2831853; return vec2(cos(a), sin(a)); }',
+    'float perlin(vec2 p){',
+    '  vec2 i = floor(p), f = fract(p), u = fade2(f);',
+    '  float n00 = dot(g2(i), f);',
+    '  float n10 = dot(g2(i+vec2(1.0,0.0)), f-vec2(1.0,0.0));',
+    '  float n01 = dot(g2(i+vec2(0.0,1.0)), f-vec2(0.0,1.0));',
+    '  float n11 = dot(g2(i+vec2(1.0,1.0)), f-vec2(1.0,1.0));',
+    '  return mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);',
+    '}',
+    'float sdHex(vec2 p, float r){',
+    '  const vec3 k = vec3(-0.866025404, 0.5, 0.577350269);',
+    '  p = abs(p); p -= 2.0 * min(dot(k.xy, p), 0.0) * k.xy;',
+    '  p -= vec2(clamp(p.x, -k.z * r, k.z * r), r);',
+    '  return length(p) * sign(p.y);',
+    '}',
+    'void main(){',
+    '  vec2 uv = gl_FragCoord.xy / uRes;',
+    '  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;',
+    '  float t = uTime;',
+    '  float n = perlin(p * 1.7 + vec2(t * 0.045, -t * 0.03)) + 0.5 * perlin(p * 3.4 - vec2(t * 0.07, t * 0.05));',
+    '  vec3 ion = vec3(0.302, 0.886, 1.0), plasma = vec3(1.0, 0.184, 0.427);',
+    '  float haze = smoothstep(-0.15, 0.65, n) * (0.55 + 0.45 * uv.y);',
+    '  vec3 col = mix(ion, plasma, smoothstep(-0.35, 0.45, n + p.x * 0.35)) * haze * 0.22;',
+    '  vec2 w = p + 0.04 * vec2(n, -n);',
+    '  float ring = abs(length(w - vec2(0.18, -0.02)) - (0.58 + 0.02 * sin(t * 0.9)));',
+    '  col += ion * (0.0035 / (ring + 0.006)) * 0.22;',
+    '  float a = t * 0.12, c = cos(a), s = sin(a);',
+    '  vec2 hp = mat2(c, -s, s, c) * (w + vec2(0.62, -0.2));',
+    '  float hex = abs(sdHex(hp, 0.3 + 0.025 * sin(t * 0.7 + 1.3)));',
+    '  col += plasma * (0.003 / (hex + 0.006)) * 0.2;',
+    '  float sweep = exp(-pow((uv.y - fract(t * 0.06)) * 18.0, 2.0)) * 0.05;',
+    '  col += ion * sweep * (0.4 + 0.6 * haze);',
+    '  col *= 1.0 - 0.35 * length(p * vec2(0.6, 0.9));',
+    '  float al = clamp(max(col.r, max(col.g, col.b)) * 1.4, 0.0, 0.55);',
+    '  gl_FragColor = vec4(col, al);',
+    '}'
+  ].join('\n'),
+
+  init() {
+    this.canvas = document.getElementById('menuBg');
+    if (!this.canvas || !ui.menu) return;
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.stop(); this.gl = null; });
+    this.canvas.addEventListener('webglcontextrestored', () => { this.setup(); this.sync(); });
+    if (!this.setup()) return;
+    this.t0 = performance.now();
+    new MutationObserver(() => this.sync()).observe(ui.menu, { attributes: true, attributeFilter: ['style'] });
+    document.addEventListener('visibilitychange', () => this.sync());
+    addEventListener('resize', () => { this.resize(); this.draw(performance.now()); });
+    this.sync();
+  },
+  setup() {
+    const gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    if (!gl) return false;
+    const sh = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn('menu backdrop shader:', gl.getShaderInfoLog(s)); return null; }
+      return s;
+    };
+    const vs = sh(gl.VERTEX_SHADER, this.VERT), fs = sh(gl.FRAGMENT_SHADER, this.FRAG);
+    if (!vs || !fs) return false;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.gl = gl;
+    this.prog = prog;
+    this.uRes = gl.getUniformLocation(prog, 'uRes');
+    this.uTime = gl.getUniformLocation(prog, 'uTime');
+    this.resize();
+    return true;
+  },
+  resize() {
+    if (!this.gl) return;
+    const w = Math.max(1, Math.round((this.canvas.clientWidth || innerWidth) * this.scale));
+    const h = Math.max(1, Math.round((this.canvas.clientHeight || innerHeight) * this.scale));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.gl.viewport(0, 0, w, h);
+    this.gl.uniform2f(this.uRes, w, h);
+  },
+  visible() {
+    return !!ui.menu && ui.menu.style.display !== 'none' && !document.hidden;
+  },
+  sync() {
+    if (this.visible() && this.gl) this.start();
+    else this.stop();
+  },
+  start() {
+    if (this.raf) return;
+    this.resize();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.draw(this.t0 + 20000); return; }
+    const step = (now) => {
+      this.raf = requestAnimationFrame(step);
+      if (now - this.last < this.frameMs - 2) return;
+      this.last = now;
+      this.draw(now);
+    };
+    this.raf = requestAnimationFrame(step);
+  },
+  stop() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  },
+  draw(now) {
+    const gl = this.gl;
+    if (!gl) return;
+    gl.uniform1f(this.uTime, (now - this.t0) / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+};
+
 const TrackDetails = {
   btn: null,
   pop: null,
@@ -55794,6 +55929,7 @@ async function boot() {
   if (ui.howToBtn) ui.howToBtn.addEventListener('click', () => HowTo.open());
   GearMenu.init();
   TrackDetails.init();
+  MenuBackdrop.init();
   if (ui.howToCloseBtn) ui.howToCloseBtn.addEventListener('click', () => { HowTo.close(); SFX.play('menu'); });
   if (ui.howToModal) {
     ui.howToModal.addEventListener('click', e => {

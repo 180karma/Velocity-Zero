@@ -3273,7 +3273,8 @@ body.touch-device #hud-pause-btn:active {
   .gear-menu{min-width:150px;padding:4px}
   .gear-item{padding:7px 10px;font-size:9px}
 }
-.circ-head{position:absolute;top:8px;left:8px;z-index:4;display:flex;align-items:center;gap:8px;
+.circ-head{position:absolute;top:8px;left:8px;z-index:4;display:grid;
+  grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:8px;row-gap:5px;
   max-width:calc(100% - 200px);padding:6px 8px 6px 6px;border-radius:10px;
   background:rgba(5,8,20,.66);border:1px solid rgba(77,226,255,.14);backdrop-filter:blur(4px)}
 .circ-head .class-badge{flex-shrink:0;pointer-events:none;
@@ -3292,6 +3293,11 @@ body.touch-device #hud-pause-btn:active {
 .circ-name-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .circ-head-seed{display:flex;align-items:center;gap:4px}
 .circ-head #seed{flex:0 1 auto;width:150px;padding:4px 8px;font-size:11px;height:26px}
+.circ-head-meta{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-width:0;padding-top:4px;border-top:1px solid rgba(77,226,255,.12);
+  font-size:9px;letter-spacing:.12em;line-height:1.2;text-transform:uppercase}
+.circ-zone{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mist)}
+.circ-fee{flex-shrink:0;white-space:nowrap;font-family:'JetBrains Mono',monospace;color:var(--cr-stake)}
 .star-btn{width:26px;height:26px;padding:0 !important;display:inline-flex;align-items:center;justify-content:center;
   font-size:14px;letter-spacing:0 !important;line-height:1;color:var(--sulphur);border-color:rgba(232,193,90,.55);
   background:rgba(10,14,36,.9);flex:0 0 auto;border-radius:6px}
@@ -3323,14 +3329,15 @@ body.touch-device #hud-pause-btn:active {
 .single-view .veh-side.prev{left:-12%}
 .single-view .veh-side.next{right:-12%}
 @media(max-height:520px) and (orientation:landscape){
-  .circ-head{top:5px;left:5px;gap:6px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 150px)}
+  .circ-head{top:5px;left:5px;column-gap:6px;row-gap:3px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 150px)}
   .circ-head .class-badge{min-width:26px;height:26px;font-size:12px;padding:0 6px;border-radius:6px}
   .circ-head-main{gap:3px}
   .circ-name-btn{font-size:11px;letter-spacing:.14em}
   .circ-name-btn svg{width:11px;height:11px}
   .circ-head #seed{width:112px;height:22px;padding:2px 6px;font-size:9px}
+  .circ-head-meta{gap:8px;padding-top:3px;font-size:7.5px;letter-spacing:.1em}
   .star-btn{width:22px;height:22px;font-size:11px}
-  .track-details{padding:7px 9px;max-width:min(330px,calc(100vw - 40px));max-height:210px;overflow-y:auto}
+  .track-details{padding:7px 9px;max-width:min(330px,calc(100vw - 40px));max-height:196px;overflow-y:auto}
   .td-grid{font-size:8px;gap:2px 10px}
   .td-feats{margin-top:5px;gap:3px}
   .td-feats span{font-size:7px;padding:1px 4px}
@@ -3885,6 +3892,10 @@ body.touch-device #hud-pause-btn:active {
               <input id="seed" spellcheck="false" autocomplete="off" aria-label="Circuit seed">
               <button class="btn star-btn" id="trackFavBtn" type="button" disabled title="Favorite this circuit" aria-label="Favorite this circuit" aria-pressed="false">★</button>
             </div>
+          </div>
+          <div class="circ-head-meta" id="circHeadMeta">
+            <span class="circ-zone" id="trackZoneText">—</span>
+            <span class="circ-fee" id="trackFeeText">—</span>
           </div>
           <div class="track-details panel" id="trackDetails" role="dialog" aria-label="Track details" hidden>
             <div id="stats"></div>
@@ -50678,7 +50689,7 @@ function grab() {
     'devOptions', 'devCloseBtn', 'devZoneSel', 'devGlassSel', 'devLandformSel', 'devAutoBtn', 'devOccBtn', 'devPerfBtn', 'devRecBtn', 'devRecPauseBtn', 'devRecTag', 'devRecPause', 'devRecClock', 'devStatus', 'autoTag',
     'perfMon', 'perfFps', 'perfDraw',
     'craftPreview', 'craftName', 'craftArch', 'craftStats', 'craftRecord',
-    'credDisplay', 'credPill', 'xpPill', 'xpLevel', 'xpFrac', 'circuitClassBadge', 'wagerMeta', 'wagerLock',
+    'credDisplay', 'credPill', 'xpPill', 'xpLevel', 'xpFrac', 'circuitClassBadge', 'trackZoneText', 'trackFeeText', 'wagerMeta', 'wagerLock',
     'stakePick', 'stakeTrack', 'stakeTitle', 'stakeMeta', 'stakePickBtns', 'stakeHint',
     'stakeCancelBtn', 'stakeConfirmBtn',
     'feePay', 'feeTrack', 'feeTitle', 'feeAmount', 'feeBalNum', 'feeSparks',
@@ -50966,7 +50977,7 @@ function drawPreview(seedStr) {
   const floorY = minY - 60;
   // keep the circuit clear of the name/buttons strip on top and Launch below
   const tight = H < 300;
-  const mX = tight ? 18 : 28, mT = tight ? 52 : 66, mB = tight ? 50 : 76;
+  const mX = tight ? 18 : 28, mT = tight ? 68 : 86, mB = tight ? 50 : 76;
   const s = Math.min((W - mX * 2) / Math.max(1, maxSX - minSX), Math.max(40, H - mT - mB) / Math.max(1, maxSY - minSY)) * PV.zoom;
   const ox = (W - (maxSX - minSX) * s) / 2 - minSX * s;
   const oy = H - (mT + (H - mT - mB) / 2) - (minSY + maxSY) / 2 * s;
@@ -51048,11 +51059,16 @@ function drawPreview(seedStr) {
   const practice = Career.isPracticeTrack(seedKey);
   const tunnels = (tr.tunnelWalls && tr.tunnelWalls.length) ? tr.tunnelWalls.length : 0;
   const feeBit = practice ? 'replay · no stake' : (done ? 'done' : fmtCredits(Career.feeFor(tr.circuitClass)) + ' fee');
+  const zoneText = ((tr.theme && tr.theme.name) || '—') +
+    (tr.landform ? ' · ' + (tr.landform === 'cliff' ? 'cliff face' : tr.landform) : '');
   const nameText = document.getElementById('trackNameText');
   if (nameText) nameText.textContent = tr.name;
+  if (ui.trackZoneText) {
+    ui.trackZoneText.textContent = zoneText;
+    ui.trackZoneText.title = zoneText;
+  }
   if (ui.stats) {
-    const zone = escHtml((tr.theme && tr.theme.name) || '—') +
-      (tr.landform ? ' · ' + escHtml(tr.landform === 'cliff' ? 'cliff face' : tr.landform) : '');
+    const zone = escHtml(zoneText);
     const surface = tr.surf ? tr.surf.pal.map(id => SURF_INFO[id].name).join(' + ') : 'Solid road';
     const feat = (n, label) => '<span><b>' + n + '</b> ' + label + '</span>';
     ui.stats.innerHTML =
@@ -51516,6 +51532,9 @@ function refreshWagerUI() {
   const completed = Career.isCircuitCompleted(seedKey);
   const practice = Career.isPracticeTrack(seedKey);
   if (ui.circuitClassBadge) ui.circuitClassBadge.textContent = completed ? '✓' : cls;
+  if (ui.trackFeeText) {
+    ui.trackFeeText.textContent = practice ? 'replay · no stake' : (completed ? 'done' : fmtCredits(fee) + ' fee');
+  }
   const cut = Career.payoutCut();
   if (practice) {
     ui.wagerMeta.innerHTML = 'Favorite replay · <b>no stake</b> · <b>no payout</b><br>Exhibition — Replay skips the wager';

@@ -15587,6 +15587,13 @@ function updatePlanetAtmosphere() {
       if (seaLayers[i]) seaLayers[i].visible = showSeaFx;
     }
   }
+  const caveMeshes = sceneryVis && sceneryVis.userData && sceneryVis.userData.caveMeshes;
+  if (caveMeshes) {
+    const showCave = planetReliefAmount(tr, camera.position) >= 0.94;
+    for (let i = 0; i < caveMeshes.length; i++) {
+      if (caveMeshes[i]) caveMeshes[i].visible = showCave;
+    }
+  }
 }
 /* Airborne recovery: pull grows with height above the ribbon and time in the air. */
 function skyGravPullMul(r, height) {
@@ -24943,9 +24950,12 @@ const PlanetForge = (function () {
       out: new THREE.Color(),
     };
   }
-  function makeLandMat(th) {
+  const MAX_CAVE_BOXES = 4;
+  const MAX_CAVE_SEGS = 20;
+  function makeLandMat(th, caves) {
     /* Do not set vertexColors on ShaderMaterial in r128 — Three already
        injects `attribute vec3 color` and a second copy fails the program. */
+    const hasCaves = !!(caves && caves.segN > 0);
     const uniforms = {
       uSun: { value: new THREE.Vector3(0.45, 0.62, 0.35) },
       uCenter: { value: new THREE.Vector3() },
@@ -24960,6 +24970,14 @@ const PlanetForge = (function () {
       uPlanetR: { value: 1 },
       uRelief: { value: 0.22 },
     };
+    if (hasCaves) {
+      uniforms.uCaveCount = { value: caves.count };
+      uniforms.uCaveSegN = { value: caves.segN };
+      uniforms.uCaveFloor = { value: caves.floorH };
+      uniforms.uCaveSph = { value: caves.spheres };
+      uniforms.uCaveA = { value: caves.segA };
+      uniforms.uCaveB = { value: caves.segB };
+    }
     return new THREE.ShaderMaterial({
       uniforms,
       fog: false,
@@ -24999,7 +25017,10 @@ const PlanetForge = (function () {
       ].join('\n'),
       fragmentShader: [
         'uniform vec3 uSun, uCenter, uFogCol, uRockA, uRockB, uAmb, uSunCol;',
-        'uniform float uFogNear, uFogFar, uSunAmt;',
+        'uniform float uFogNear, uFogFar, uSunAmt' + (hasCaves ? ', uRelief, uCaveCount, uCaveSegN, uCaveFloor' : '') + ';',
+        hasCaves ? ('uniform vec4 uCaveSph[' + MAX_CAVE_BOXES + '];') : '',
+        hasCaves ? ('uniform vec4 uCaveA[' + MAX_CAVE_SEGS + '];') : '',
+        hasCaves ? ('uniform vec4 uCaveB[' + MAX_CAVE_SEGS + '];') : '',
         'varying vec3 vC;',
         'varying vec3 vN;',
         'varying vec3 vW;',
@@ -25018,6 +25039,53 @@ const PlanetForge = (function () {
         '                 mix(hash13(p+vec3(0.0,1.0,1.0)), hash13(p+vec3(1.0,1.0,1.0)), f.x), f.y), f.z);',
         '}',
         'void main(){',
+        hasCaves ? [
+          '  float caveRim = 0.0;',
+          '  if (uRelief > 0.92 && uCaveCount > 0.5) {',
+          '    bool nearCave = false;',
+          '    for (int k = 0; k < ' + MAX_CAVE_BOXES + '; k++) {',
+          '      if (float(k) < uCaveCount) {',
+          '        vec3 dS = vW - uCaveSph[k].xyz;',
+          '        if (dot(dS, dS) < uCaveSph[k].w) nearCave = true;',
+          '      }',
+          '    }',
+          '    if (nearCave) {',
+          '      float rJit = (vn(vW * 0.085) - 0.5) * 3.8 + (vn(vW * 0.22) - 0.5) * 1.6;',
+          '      float minBore = 10.0;',
+          '      for (int i = 0; i < ' + MAX_CAVE_SEGS + '; i++) {',
+          '        if (float(i) < uCaveSegN) {',
+          '          vec3 A = uCaveA[i].xyz;',
+          '          vec3 B = uCaveB[i].xyz;',
+          '          float hw = uCaveA[i].w;',
+          '          float ch = uCaveB[i].w;',
+          '          vec3 AB = B - A;',
+          '          float ab2 = max(dot(AB, AB), 1e-4);',
+          '          float t = clamp(dot(vW - A, AB) / ab2, 0.0, 1.0);',
+          '          vec3 C = A + AB * t;',
+          '          vec3 d = vW - C;',
+          '          float maxR = max(hw, max(ch, uCaveFloor)) + 14.0;',
+          '          if (dot(d, d) < maxR * maxR) {',
+          '            vec3 Ua = normalize(C - uCenter);',
+          '            vec3 Ta = normalize(AB);',
+          '            vec3 Ra = normalize(cross(Ta, Ua));',
+          '            float lx = abs(dot(d, Ra));',
+          '            float ly = dot(d, Ua);',
+          '            float bore;',
+          '            if (ly >= 0.0) {',
+          '              vec2 q = vec2(lx / max(hw + rJit, 4.0), ly / max(ch + rJit, 4.0));',
+          '              bore = length(q);',
+          '            } else {',
+          '              bore = max(lx / max(hw + rJit, 4.0), -ly / max(uCaveFloor + rJit * 0.5, 4.0));',
+          '            }',
+          '            if (bore < 1.0) discard;',
+          '            if (bore < minBore) minBore = bore;',
+          '          }',
+          '        }',
+          '      }',
+          '      caveRim = 1.0 - smoothstep(1.0, 1.36, minBore);',
+          '    }',
+          '  }',
+        ].join('\n') : '',
         '  vec3 n = normalize(vN);',
         '  vec3 up = normalize(vW - uCenter);',
         '  float slope = 1.0 - clamp(dot(n, up), 0.0, 1.0);',
@@ -25031,6 +25099,7 @@ const PlanetForge = (function () {
         '  vec3 rock = mix(uRockA, uRockB, d2);',
         '  rock *= 0.72 + 0.22 * d3 + 0.16 * d4;',
         '  col = mix(col, rock, cliff);',
+        hasCaves ? '  col = mix(col, rock * 0.58, caveRim * 0.85);' : '',
         '  float ndl = max(dot(n, normalize(uSun)), 0.0);',
         '  float sky = 0.52 + 0.34 * max(dot(n, up), 0.0);',
         '  col *= uAmb * sky + uSunCol * ndl * uSunAmt;',
@@ -26473,11 +26542,443 @@ const PlanetForge = (function () {
     }
     return res;
   }
+  function detectCaves(tr, body) {
+    if (!tr || !body || !tr.P || !tr.N) return null;
+    const N = tr.N, P = tr.P, Rvec = tr.R;
+    const cx = body.cx, cy = body.cy, cz = body.cz, bR = body.R;
+    const lunar = !!body.lunar;
+    configure(bR);
+    seed(body.seed);
+    const heightFn = lunar ? heightAtMoon : heightAt;
+    const maxReach = bR * (lunar ? 0.04 : 0.12) + 120;
+    const burial = new Float32Array(N);
+    const hwArr = new Float32Array(N);
+    const chArr = new Float32Array(N);
+    let floorH = 14;
+    for (let i = 0; i < N; i++) {
+      const p = P[i];
+      const dx = p.x - cx, dy = p.y - cy, dz = p.z - cz;
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const altC = len - bR;
+      const isPipe = (tr.typeA && tr.typeA[i] >= TYPE.PIPE_IN) || (tr.typeB && tr.typeB[i] >= TYPE.PIPE_IN);
+      let hw = Math.max(24, (tr.width && tr.width[i] ? tr.width[i] : 30) * 0.5 + 11);
+      let ch = Math.max(28, hw * 0.96);
+      if (isPipe) {
+        hw = Math.max(hw, CFG.PIPE_R + 10);
+        ch = Math.max(ch, CFG.PIPE_R + 14);
+      }
+      hwArr[i] = hw;
+      chArr[i] = ch;
+      if (altC > maxReach) { burial[i] = -999; continue; }
+      const rv = Rvec && Rvec[i];
+      let worst = -999;
+      for (let o = -1; o <= 1; o++) {
+        const px = rv ? p.x + rv.x * o * hw * 0.85 : p.x;
+        const py = rv ? p.y + rv.y * o * hw * 0.85 : p.y;
+        const pz = rv ? p.z + rv.z * o * hw * 0.85 : p.z;
+        const ox = px - cx, oy = py - cy, oz = pz - cz;
+        const ol = Math.hypot(ox, oy, oz) || 1;
+        const h = heightFn(ox / ol, oy / ol, oz / ol, 1);
+        const b = h - (ol - bR);
+        if (b > worst) worst = b;
+      }
+      burial[i] = worst;
+    }
+    // Find contiguous buried spans, supporting circular wrap across i = 0
+    const enterThr = -floorH;
+    let firstClear = -1;
+    for (let i = 0; i < N; i++) {
+      if (burial[i] <= enterThr) { firstClear = i; break; }
+    }
+    if (firstClear < 0) return null;
+    const rawSpans = [];
+    let cur = null;
+    for (let k = 0; k < N; k++) {
+      const i = (firstClear + k) % N;
+      const uIdx = firstClear + k;
+      if (burial[i] > enterThr) {
+        if (!cur) cur = { i0: uIdx, i1: uIdx, maxB: burial[i] };
+        else { cur.i1 = uIdx; if (burial[i] > cur.maxB) cur.maxB = burial[i]; }
+      } else if (cur) {
+        rawSpans.push(cur);
+        cur = null;
+      }
+    }
+    if (cur) rawSpans.push(cur);
+    if (!rawSpans.length) return null;
+    // Merge adjacent spans separated by a short gap (< 18 samples)
+    const merged = [rawSpans[0]];
+    for (let s = 1; s < rawSpans.length; s++) {
+      const prev = merged[merged.length - 1];
+      if (rawSpans[s].i0 - prev.i1 <= 18) {
+        prev.i1 = rawSpans[s].i1;
+        if (rawSpans[s].maxB > prev.maxB) prev.maxB = rawSpans[s].maxB;
+      } else merged.push(rawSpans[s]);
+    }
+    if (merged.length > 1 && (merged[0].i0 + N - merged[merged.length - 1].i1) <= 18) {
+      const last = merged.pop();
+      merged[0].i0 = last.i0 - N;
+      if (last.maxB > merged[0].maxB) merged[0].maxB = last.maxB;
+    }
+    // Expand each span into open mountainside air on both portals
+    const spans = [];
+    for (let s = 0; s < merged.length; s++) {
+      const sp = merged[s];
+      if (sp.maxB <= enterThr + 2) continue;
+      let a = sp.i0, b = sp.i1;
+      for (let step = 0; step < 22; step++) {
+        a--;
+        const idx = ((a % N) + N) % N;
+        if (step >= 6 && burial[idx] < -floorH - 18) break;
+      }
+      for (let step = 0; step < 22; step++) {
+        b++;
+        const idx = ((b % N) + N) % N;
+        if (step >= 6 && burial[idx] < -floorH - 18) break;
+      }
+      let spanHw = 24, spanCh = 28, spanPipe = false;
+      let lenW = 0;
+      for (let u = a; u <= b; u++) {
+        const idx = ((u % N) + N) % N;
+        if (hwArr[idx] > spanHw) spanHw = hwArr[idx];
+        if (chArr[idx] > spanCh) spanCh = chArr[idx];
+        if ((tr.typeA && tr.typeA[idx] >= TYPE.PIPE_IN) || (tr.typeB && tr.typeB[idx] >= TYPE.PIPE_IN)) spanPipe = true;
+        if (u > a) {
+          const prevIdx = (((u - 1) % N) + N) % N;
+          lenW += P[idx].distanceTo(P[prevIdx]);
+        }
+      }
+      if (spanPipe) floorH = Math.max(floorH, CFG.PIPE_R + 8);
+      spans.push({ i0: a, i1: b, maxB: sp.maxB, hw: spanHw, ch: spanCh, lenW: Math.max(1, lenW) });
+    }
+    if (!spans.length) return null;
+    spans.sort((x, y) => y.maxB - x.maxB);
+    if (spans.length > MAX_CAVE_BOXES) spans.length = MAX_CAVE_BOXES;
+
+    // Pack capsule segments proportionally across caves up to MAX_CAVE_SEGS
+    const totalLen = spans.reduce((acc, sp) => acc + sp.lenW, 0) || 1;
+    const segA = [];
+    const segB = [];
+    const spheres = [];
+    const localSpheres = [];
+    let segBudget = MAX_CAVE_SEGS;
+    for (let s = 0; s < spans.length; s++) {
+      const sp = spans[s];
+      const rem = spans.length - 1 - s;
+      const want = s === spans.length - 1
+        ? segBudget
+        : Math.max(2, Math.min(segBudget - rem * 2, Math.round((sp.lenW / totalLen) * MAX_CAVE_SEGS)));
+      const nSegs = Math.max(1, want);
+      segBudget -= nSegs;
+      let minX = 1e9, minY = 1e9, minZ = 1e9, maxX = -1e9, maxY = -1e9, maxZ = -1e9;
+      for (let u = sp.i0; u <= sp.i1; u++) {
+        const p = P[((u % N) + N) % N];
+        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+        if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+      }
+      const scx = (minX + maxX) * 0.5, scy = (minY + maxY) * 0.5, scz = (minZ + maxZ) * 0.5;
+      const rad = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.5 + Math.max(sp.hw, sp.ch, floorH) + 32;
+      spheres.push(new THREE.Vector4(scx, scy, scz, rad * rad));
+      localSpheres.push({ x: scx - cx, y: scy - cy, z: scz - cz, r: rad });
+      const spanPts = Math.max(1, sp.i1 - sp.i0);
+      for (let k = 0; k < nSegs; k++) {
+        const ia = sp.i0 + Math.round((k / nSegs) * spanPts);
+        const ib = sp.i0 + Math.round(((k + 1) / nSegs) * spanPts);
+        const pa = P[((ia % N) + N) % N];
+        const pb = P[((ib % N) + N) % N];
+        segA.push(new THREE.Vector4(pa.x, pa.y, pa.z, sp.hw));
+        segB.push(new THREE.Vector4(pb.x, pb.y, pb.z, sp.ch));
+      }
+    }
+    const segN = segA.length;
+    const count = spheres.length;
+    while (spheres.length < MAX_CAVE_BOXES) spheres.push(new THREE.Vector4(0, 0, 0, 0));
+    while (segA.length < MAX_CAVE_SEGS) {
+      segA.push(new THREE.Vector4(0, 0, 0, 1));
+      segB.push(new THREE.Vector4(0, 0, 0, 1));
+    }
+    return { spans, segA, segB, spheres, localSpheres, count, segN, floorH };
+  }
+
+  function makeCaveMat(th, lunar) {
+    const rockA = new THREE.Color(lunar ? 0x6c665d : 0x5c564c);
+    const rockB = new THREE.Color(lunar ? 0x2c2a26 : 0x2a2723);
+    if (!lunar && th && th.lo != null) rockA.lerp(new THREE.Color(th.lo), 0.28);
+    const glowCol = new THREE.Color((th && th.accent != null) ? th.accent : 0x88c8ff);
+    return new THREE.ShaderMaterial({
+      side: THREE.FrontSide,
+      fog: false,
+      lights: false,
+      uniforms: {
+        uSun: { value: new THREE.Vector3(0.45, 0.62, 0.35) },
+        uCenter: { value: new THREE.Vector3() },
+        uFogCol: { value: new THREE.Color((th && th.fog) || 0x02040c) },
+        uFogNear: { value: 8000 },
+        uFogFar: { value: (th && th.fogFar) || 42000 },
+        uRockA: { value: rockA },
+        uRockB: { value: rockB },
+        uAmb: { value: new THREE.Color(0xb7d6f2) },
+        uSunCol: { value: new THREE.Color((th && th.sun) || 0xfff3d0) },
+        uSunAmt: { value: 0.86 },
+        uGlowCol: { value: glowCol },
+      },
+      vertexShader: [
+        'attribute float aPortal;',
+        'attribute float aCrag;',
+        'attribute float aDepth;',
+        'varying vec3 vN, vW;',
+        'varying float vD, vPortal, vCrag, vDepth;',
+        'void main(){',
+        '  vPortal = aPortal;',
+        '  vCrag = aCrag;',
+        '  vDepth = aDepth;',
+        '  vN = normalize(mat3(modelMatrix) * normal);',
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  vW = wp.xyz;',
+        '  vec4 mv = viewMatrix * wp;',
+        '  vD = -mv.z;',
+        '  gl_Position = projectionMatrix * mv;',
+        '}',
+      ].join('\n'),
+      fragmentShader: [
+        'precision highp float;',
+        'uniform vec3 uSun, uCenter, uFogCol, uRockA, uRockB, uAmb, uSunCol, uGlowCol;',
+        'uniform float uFogNear, uFogFar, uSunAmt;',
+        'varying vec3 vN, vW;',
+        'varying float vD, vPortal, vCrag, vDepth;',
+        'float hash13(vec3 p){',
+        '  p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));',
+        '  p *= 17.0;',
+        '  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));',
+        '}',
+        'float vn(vec3 x){',
+        '  vec3 p = floor(x), f = fract(x);',
+        '  f = f * f * (3.0 - 2.0 * f);',
+        '  return mix(mix(mix(hash13(p), hash13(p+vec3(1.0,0.0,0.0)), f.x),',
+        '                 mix(hash13(p+vec3(0.0,1.0,0.0)), hash13(p+vec3(1.0,1.0,0.0)), f.x), f.y),',
+        '             mix(mix(hash13(p+vec3(0.0,0.0,1.0)), hash13(p+vec3(1.0,0.0,1.0)), f.x),',
+        '                 mix(hash13(p+vec3(0.0,1.0,1.0)), hash13(p+vec3(1.0,1.0,1.0)), f.x), f.y), f.z);',
+        '}',
+        'void main(){',
+        '  float d1 = vn(vW * 0.065);',
+        '  float d2 = vn(vW * 0.21 + vec3(3.1, 1.7, 6.4));',
+        '  // Smooth per-pixel trim along the mountain surface contour (eliminates quad sawtooth)',
+        '  if (vDepth + (d2 - 0.5) * 2.4 < -0.8) discard;',
+        '  vec3 n = normalize(vN);',
+        '  vec3 up = normalize(vW - uCenter);',
+        '  float alt = length(vW - uCenter);',
+        '  float d3 = vn(vW * 0.72 + vec3(8.2, -2.5, 4.1));',
+        '  float strata = 0.5 + 0.5 * sin(alt * 0.38 + d1 * 4.5);',
+        '  vec3 rock = mix(uRockB, uRockA, clamp(d2 * 0.62 + strata * 0.38, 0.0, 1.0));',
+        '  rock *= (0.72 + 0.26 * d1 + 0.16 * d3) * (0.78 + 0.36 * vCrag);',
+        '  float sunDay = smoothstep(-0.22, 0.18, dot(up, normalize(uSun)));',
+        '  float portalSpill = (1.0 - vPortal) * (1.0 - vPortal);',
+        '  float ndl = max(dot(n, normalize(uSun)), 0.0);',
+        '  vec3 outerLit = (uAmb * (0.50 + 0.36 * max(dot(n, up), 0.0)) + uSunCol * ndl * uSunAmt * 0.78) * (0.34 + 0.66 * sunDay);',
+        '  // Readable cavern ambient + upward track bounce + normal-faceted wall contrast',
+        '  float ceilBounce = clamp(-dot(n, up) * 0.5 + 0.5, 0.0, 1.0);',
+        '  float sideLit = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.6, 0.4, 0.7))));',
+        '  vec3 caveAmb = mix(vec3(0.20, 0.23, 0.28), uAmb * 0.42 + vec3(0.14, 0.16, 0.20), 0.55) * sideLit;',
+        '  vec3 trackBounce = mix(vec3(0.32, 0.38, 0.48), uGlowCol, 0.32) * (0.24 + 0.32 * ceilBounce) * (0.45 + 0.55 * vPortal);',
+        '  vec3 light = mix(caveAmb, outerLit, portalSpill * 0.80) + trackBounce;',
+        '  vec3 col = rock * light;',
+        '  float fog = smoothstep(uFogNear, uFogFar, vD);',
+        '  col = mix(col, uFogCol, fog);',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}',
+      ].join('\n'),
+    });
+  }
+
+  function buildCaves(tr, body, th, caves) {
+    if (!caves || !caves.spans || !caves.spans.length) return null;
+    const N = tr.N, P = tr.P, T = tr.T;
+    const cx = body.cx, cy = body.cy, cz = body.cz, bR = body.R;
+    const lunar = !!body.lunar;
+    configure(bR);
+    seed(body.seed);
+    const heightFn = lunar ? heightAtMoon : heightAt;
+    const NS = 24;
+    const stride = NS + 1;
+    const fh = caves.floorH || 14;
+    const pos = [];
+    const portalA = [];
+    const cragA = [];
+    const depthA = [];
+    const tris = [];
+    const _U = new THREE.Vector3();
+    const _R = new THREE.Vector3();
+    const _T = new THREE.Vector3();
+
+    const hash3 = (x, y, z) => {
+      const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+    const vnoise3 = (x, y, z) => {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      const fx = x - xi, fy = y - yi, fz = z - zi;
+      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+      const a000 = hash3(xi, yi, zi), a100 = hash3(xi + 1, yi, zi);
+      const a010 = hash3(xi, yi + 1, zi), a110 = hash3(xi + 1, yi + 1, zi);
+      const a001 = hash3(xi, yi, zi + 1), a101 = hash3(xi + 1, yi, zi + 1);
+      const a011 = hash3(xi, yi + 1, zi + 1), a111 = hash3(xi + 1, yi + 1, zi + 1);
+      const x00 = a000 + (a100 - a000) * ux, x10 = a010 + (a110 - a010) * ux;
+      const x01 = a001 + (a101 - a001) * ux, x11 = a011 + (a111 - a011) * ux;
+      const y0 = x00 + (x10 - x00) * uy, y1 = x01 + (x11 - x01) * uy;
+      return y0 + (y1 - y0) * uz;
+    };
+
+    for (let s = 0; s < caves.spans.length; s++) {
+      const sp = caves.spans[s];
+      const hw = sp.hw + 3.4;
+      const ch = sp.ch + 3.4;
+      const fhd = fh + 2.4;
+      const spanPts = Math.max(2, sp.i1 - sp.i0);
+      const nRings = Math.max(10, Math.min(80, Math.round(sp.lenW / 10.5)));
+      const ringDepths = new Float32Array((nRings + 1) * stride);
+      const ringOpen = new Uint8Array(nRings + 1);
+      const baseV = (pos.length / 3) | 0;
+
+      for (let r = 0; r <= nRings; r++) {
+        const uF = sp.i0 + (r / nRings) * spanPts;
+        const iA = Math.floor(uF);
+        const f = uF - iA;
+        const idx0 = ((iA % N) + N) % N;
+        const idx1 = (((iA + 1) % N) + N) % N;
+        const p0 = P[idx0], p1 = P[idx1];
+        const px = p0.x + (p1.x - p0.x) * f;
+        const py = p0.y + (p1.y - p0.y) * f;
+        const pz = p0.z + (p1.z - p0.z) * f;
+        _U.set(px - cx, py - cy, pz - cz).normalize();
+        _T.copy(T[idx0]).lerp(T[idx1], f).normalize();
+        _R.crossVectors(_T, _U);
+        if (_R.lengthSq() < 1e-6) _R.set(1, 0, 0);
+        else _R.normalize();
+
+        let roofUnder = 0;
+        for (let k = 0; k <= NS; k++) {
+          const kk = k === NS ? 0 : k;
+          const frac = kk / NS;
+          let bx, by, nx2, ny2, isFloor = false;
+          if (frac <= 0.65) {
+            const phi = (frac / 0.65) * Math.PI;
+            bx = Math.cos(phi) * hw;
+            by = Math.sin(phi) * ch;
+            nx2 = Math.cos(phi);
+            ny2 = Math.sin(phi);
+          } else if (frac <= 0.74) {
+            const t = (frac - 0.65) / 0.09;
+            bx = -hw;
+            by = -t * fhd;
+            nx2 = -1; ny2 = 0;
+          } else if (frac <= 0.91) {
+            const t = (frac - 0.74) / 0.17;
+            bx = -hw + t * hw * 2;
+            by = -fhd;
+            nx2 = 0; ny2 = -1;
+            isFloor = true;
+          } else {
+            const t = (frac - 0.91) / 0.09;
+            bx = hw;
+            by = -fhd * (1 - t);
+            nx2 = 1; ny2 = 0;
+          }
+          // World position before rock displacement
+          let wx = px + _R.x * bx + _U.x * by;
+          let wy = py + _R.y * bx + _U.y * by;
+          let wz = pz + _R.z * bx + _U.z * by;
+          const n1 = vnoise3(wx * 0.055, wy * 0.055, wz * 0.055);
+          const n2 = vnoise3(wx * 0.14 + 7.1, wy * 0.14 - 3.3, wz * 0.14 + 5.2);
+          const crag = n1 * 0.65 + n2 * 0.35;
+          // Displace outward only so rock never intrudes into the track or chase camera
+          const disp = isFloor ? (crag * 2.2) : (0.6 + crag * 6.2);
+          wx += (_R.x * nx2 + _U.x * ny2) * disp;
+          wy += (_R.y * nx2 + _U.y * ny2) * disp;
+          wz += (_R.z * nx2 + _U.z * ny2) * disp;
+
+          const lx = wx - cx, ly = wy - cy, lz = wz - cz;
+          const vl = Math.hypot(lx, ly, lz) || 1;
+          const terrH = heightFn(lx / vl, ly / vl, lz / vl, 1);
+          const depth = terrH - (vl - bR);
+          ringDepths[r * stride + k] = depth;
+          if (frac > 0.12 && frac < 0.53 && depth > 1.0) roofUnder++;
+          pos.push(lx, ly, lz);
+          portalA.push(0);
+          cragA.push(crag);
+          depthA.push(depth);
+        }
+        ringOpen[r] = roofUnder === 0 ? 1 : 0;
+      }
+
+      // Compute normalized distance from nearest open portal ring for daylight spill
+      const ringDist = new Float32Array(nRings + 1).fill(1e6);
+      for (let r = 0; r <= nRings; r++) if (ringOpen[r]) ringDist[r] = 0;
+      const stepW = sp.lenW / nRings;
+      for (let r = 1; r <= nRings; r++) ringDist[r] = Math.min(ringDist[r], ringDist[r - 1] + stepW);
+      for (let r = nRings - 1; r >= 0; r--) ringDist[r] = Math.min(ringDist[r], ringDist[r + 1] + stepW);
+      for (let r = 0; r <= nRings; r++) {
+        const pd = Math.min(1, ringDist[r] / 58);
+        for (let k = 0; k <= NS; k++) portalA[baseV + r * stride + k] = pd;
+      }
+
+      // Emit inward-wound triangles wherever the quad approaches or sits underground
+      for (let r = 0; r < nRings; r++) {
+        for (let k = 0; k < NS; k++) {
+          const i00 = r * stride + k;
+          const i01 = i00 + 1;
+          const i10 = (r + 1) * stride + k;
+          const i11 = i10 + 1;
+          if (ringDepths[i00] <= -10 && ringDepths[i01] <= -10 &&
+              ringDepths[i10] <= -10 && ringDepths[i11] <= -10) continue;
+          const a = baseV + i00, b = baseV + i01, c = baseV + i10, d = baseV + i11;
+          tris.push(a, b, d, a, d, c);
+        }
+      }
+    }
+
+    if (!tris.length) return null;
+    const vCount = (pos.length / 3) | 0;
+    const posArr = new Float32Array(pos);
+    const norArr = new Float32Array(vCount * 3);
+    for (let t = 0; t < tris.length; t += 3) {
+      const ia = tris[t] * 3, ib = tris[t + 1] * 3, ic = tris[t + 2] * 3;
+      const e1x = posArr[ib] - posArr[ia], e1y = posArr[ib + 1] - posArr[ia + 1], e1z = posArr[ib + 2] - posArr[ia + 2];
+      const e2x = posArr[ic] - posArr[ia], e2y = posArr[ic + 1] - posArr[ia + 1], e2z = posArr[ic + 2] - posArr[ia + 2];
+      const nx = e1y * e2z - e1z * e2y;
+      const ny = e1z * e2x - e1x * e2z;
+      const nz = e1x * e2y - e1y * e2x;
+      norArr[ia] += nx; norArr[ia + 1] += ny; norArr[ia + 2] += nz;
+      norArr[ib] += nx; norArr[ib + 1] += ny; norArr[ib + 2] += nz;
+      norArr[ic] += nx; norArr[ic + 1] += ny; norArr[ic + 2] += nz;
+    }
+    for (let v = 0; v < vCount; v++) {
+      const o = v * 3;
+      const l = Math.hypot(norArr[o], norArr[o + 1], norArr[o + 2]) || 1;
+      norArr[o] /= l; norArr[o + 1] /= l; norArr[o + 2] /= l;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(norArr, 3));
+    geo.setAttribute('aPortal', new THREE.BufferAttribute(new Float32Array(portalA), 1));
+    geo.setAttribute('aCrag', new THREE.BufferAttribute(new Float32Array(cragA), 1));
+    geo.setAttribute('aDepth', new THREE.BufferAttribute(new Float32Array(depthA), 1));
+    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(tris), 1));
+    geo.computeBoundingSphere();
+    const mat = makeCaveMat(th, lunar);
+    if (mat.uniforms.uCenter) mat.uniforms.uCenter.value.set(cx, cy, cz);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = true;
+    mesh.userData.occSkip = true;
+    return { mesh, mat };
+  }
+
   function createLodPlanet(opts) {
     const th = opts.theme;
     const parent = opts.group;
     const planetR = opts.R;
     const lunar = !!opts.lunar;
+    const caves = opts.caves || null;
     const planetMaxH = planetR * (lunar ? 0.018 : LAND_H_FRAC);
     const planetSeed = opts.seed;
     const heightFn = opts.heightFn || (lunar ? heightAtMoon : heightAt);
@@ -26488,7 +26989,7 @@ const PlanetForge = (function () {
     const maxL = lodMaxLevel();
     const chunkGroup = new THREE.Group();
     parent.add(chunkGroup);
-    const mat = (opts.makeMat || makeLandMat)(th);
+    const mat = (opts.makeMat || makeLandMat)(th, caves);
     if (mat.uniforms.uPlanetR) mat.uniforms.uPlanetR.value = planetR;
     if (opts.fullRelief) {
       if (mat.uniforms.uRelief) mat.uniforms.uRelief.value = 1;
@@ -26660,7 +27161,18 @@ const PlanetForge = (function () {
       mesh.frustumCulled = true;
       chunkGroup.add(mesh);
       node.mesh = mesh; node.state = 'built';
-      if (typeof Occlusion !== 'undefined') Occlusion.bind(mesh, { kind: 'planet', target: false, occluder: true });
+      if (typeof Occlusion !== 'undefined') {
+        let nearCave = false;
+        if (caves && caves.localSpheres) {
+          for (let ci = 0; ci < caves.localSpheres.length; ci++) {
+            const ls = caves.localSpheres[ci];
+            const dx = node.center.x - ls.x, dy = node.center.y - ls.y, dz = node.center.z - ls.z;
+            const lim = node.worldSize * 0.95 + ls.r;
+            if (dx * dx + dy * dy + dz * dz < lim * lim) { nearCave = true; break; }
+          }
+        }
+        Occlusion.bind(mesh, { kind: 'planet', target: false, occluder: !nearCave });
+      }
     }
     function processQueue(camPos, budgetMs) {
       if (!queue.length) return { live: 0, built: 0 };
@@ -26727,7 +27239,7 @@ const PlanetForge = (function () {
     };
   }
   return {
-    configure, seed, fbm, heightAt, heightAtMoon, climateAt, buildBody, makeLandMat, makeAtmosphere, makeOcean, makeClouds, makeRings, makeMoon, createLodPlanet,
+    configure, seed, fbm, heightAt, heightAtMoon, climateAt, buildBody, makeLandMat, makeAtmosphere, makeOcean, makeClouds, makeRings, makeMoon, createLodPlanet, detectCaves, buildCaves,
     get R() { return R; }, get MAX_H() { return MAX_H; },
   };
 })();
@@ -26895,9 +27407,14 @@ function buildPlanetaryWorld(group, tr, rng) {
   const main = new THREE.Group();
   main.position.set(spec.cx, spec.cy, spec.cz);
   PlanetForge.seed(spec.seed);
-  const lod = PlanetForge.createLodPlanet({ R: spec.R, seed: spec.seed, theme: th, group: main });
+  const mainCaves = PlanetForge.detectCaves(tr, spec);
+  const lod = PlanetForge.createLodPlanet({ R: spec.R, seed: spec.seed, theme: th, group: main, caves: mainCaves });
   if (lod.mat && lod.mat.uniforms && lod.mat.uniforms.uCenter) {
     lod.mat.uniforms.uCenter.value.set(spec.cx, spec.cy, spec.cz);
+  }
+  const mainCaveBuilt = mainCaves ? PlanetForge.buildCaves(tr, spec, th, mainCaves) : null;
+  if (mainCaveBuilt) {
+    main.add(mainCaveBuilt.mesh);
   }
   const ocean = PlanetForge.makeOcean(spec.R, th, true);
   const oceanMats = (ocean.userData && ocean.userData.oceanMats) || [ocean.material];
@@ -26942,6 +27459,10 @@ function buildPlanetaryWorld(group, tr, rng) {
   }
   group.userData.planetLod = lod;
   group.userData.planetMats = oceanMats.concat([clouds.material, highClouds.material, lod.mat]).concat(atmo.userData.atmoMats);
+  if (mainCaveBuilt) {
+    group.userData.planetMats.push(mainCaveBuilt.mat);
+    group.userData.caveMeshes = [mainCaveBuilt.mesh];
+  }
   if (homeRings && homeRings.material) group.userData.planetMats.push(homeRings.material);
   PlanetSun.init(spec, th, group);
   if (tour && PlanetSun.group) PlanetSun.group.traverse(o => { o.renderOrder = 11; });
@@ -26955,12 +27476,17 @@ function buildPlanetaryWorld(group, tr, rng) {
   if (spec.moon) {
     const ms = spec.moon;
     moon.position.set(ms.cx, ms.cy, ms.cz);
+    const moonCaves = PlanetForge.detectCaves(tr, ms);
     const moonLod = PlanetForge.createLodPlanet({
       R: ms.R, seed: ms.seed, theme: moonTheme, group: moon,
-      lunar: true, fullRelief: true,
+      lunar: true, fullRelief: true, caves: moonCaves,
     });
     if (moonLod.mat && moonLod.mat.uniforms && moonLod.mat.uniforms.uCenter) {
       moonLod.mat.uniforms.uCenter.value.set(ms.cx, ms.cy, ms.cz);
+    }
+    const moonCaveBuilt = moonCaves ? PlanetForge.buildCaves(tr, ms, moonTheme, moonCaves) : null;
+    if (moonCaveBuilt) {
+      moon.add(moonCaveBuilt.mesh);
     }
     const moonAtmo = PlanetForge.makeAtmosphere(ms.R, sunDir, {
       vis: 1.04, alpha: 0.16, sunI: 10, betaScale: 0.32, mieScale: 1.4,
@@ -26970,6 +27496,7 @@ function buildPlanetaryWorld(group, tr, rng) {
     group.add(moon);
     group.userData.moonLod = moonLod;
     group.userData.planetMats = (group.userData.planetMats || []).concat([moonLod.mat]).concat(moonAtmo.userData.atmoMats);
+    if (moonCaveBuilt) group.userData.planetMats.push(moonCaveBuilt.mat);
     group.userData.skyAtmoMats = (group.userData.skyAtmoMats || []).concat(moonAtmo.userData.atmoMats.slice());
   } else {
     const moonR = spec.R * (0.22 + rng() * 0.10);

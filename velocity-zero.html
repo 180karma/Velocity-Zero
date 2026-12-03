@@ -3273,12 +3273,6 @@ body.touch-device #hud-pause-btn:active {
   .gear-menu{min-width:150px;padding:4px}
   .gear-item{padding:7px 10px;font-size:9px}
 }
-.circuit-stage .seedrow{position:absolute;top:8px;right:8px;z-index:4;flex-wrap:nowrap;gap:4px;
-  padding:4px;border-radius:8px;background:rgba(5,8,20,.72);border:1px solid rgba(77,226,255,.16);
-  box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.circuit-stage .seedrow .btn{padding:6px 9px}
-.circuit-stage #randBtn{padding:7px 16px;font-size:11px}
-.circuit-stage #trackFavsBtn{height:28px;width:28px}
 .circ-head{position:absolute;top:8px;left:8px;z-index:4;display:flex;align-items:center;gap:8px;
   max-width:calc(100% - 200px);padding:6px 8px 6px 6px;border-radius:10px;
   background:rgba(5,8,20,.66);border:1px solid rgba(77,226,255,.14);backdrop-filter:blur(4px)}
@@ -3329,10 +3323,6 @@ body.touch-device #hud-pause-btn:active {
 .single-view .veh-side.prev{left:-12%}
 .single-view .veh-side.next{right:-12%}
 @media(max-height:520px) and (orientation:landscape){
-  .circuit-stage .seedrow{top:5px;right:5px;padding:3px;gap:3px}
-  .circuit-stage .seedrow .btn{padding:4px 7px;font-size:8px}
-  .circuit-stage #randBtn{padding:5px 12px;font-size:9px}
-  .circuit-stage #trackFavsBtn{height:22px;width:22px;font-size:11px}
   .circ-head{top:5px;left:5px;gap:6px;padding:4px 6px 4px 4px;border-radius:8px;max-width:calc(100% - 150px)}
   .circ-head .class-badge{min-width:26px;height:26px;font-size:12px;padding:0 6px;border-radius:6px}
   .circ-head-main{gap:3px}
@@ -3877,12 +3867,13 @@ body.touch-device #hud-pause-btn:active {
       <div class="mode-pane quick-pane" id="quickPane">
       <div class="wager-meta" id="wagerMeta" hidden>Fee <b class="cr-stake">200</b> · Stake picked at launch<br>1st / 2nd / 3rd scale with stake</div>
       <div class="circuit-stage">
-        <canvas id="preview" width="620" height="280"></canvas>
-        <div class="seedrow">
-          <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
-          <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
-          <button class="btn ghost star-btn" id="trackFavsBtn" type="button" title="Cycle favorite circuits" aria-label="Cycle favorite circuits">★</button>
-        </div>
+        <canvas id="preview" width="620" height="280">
+          <div class="seedrow">
+            <button class="btn" id="seedBackBtn" type="button" disabled title="Previous circuit">Back</button>
+            <button class="btn" id="randBtn" type="button" title="Roll a new circuit"><span>New</span></button>
+            <button class="btn ghost star-btn" id="trackFavsBtn" type="button" title="Cycle favorite circuits" aria-label="Cycle favorite circuits">★</button>
+          </div>
+        </canvas>
         <div class="circ-head" id="circHead">
           <div class="class-badge" id="circuitClassBadge" title="Circuit class">D</div>
           <div class="circ-head-main">
@@ -50746,35 +50737,186 @@ function pvProject(x, y, z) {
     depth: -(z1 * ce + y * se),          // larger = nearer the camera
   };
 }
+/* Back / New / ★ are real <button>s inside <canvas id="preview"> (fallback
+   content: focusable and announced, never rendered). The canvas paints them,
+   routes pointer hits to button.click(), and repaints when their disabled /
+   favorite / focus / hover state changes. */
+const PvButtons = {
+  ids: ['seedBackBtn', 'randBtn', 'trackFavsBtn'],
+  rects: [], hover: null, press: null, painted: '', raf: 0, font: '',
+  els() { return this.ids.map(id => document.getElementById(id)).filter(Boolean); },
+  signature() {
+    const f = document.activeElement;
+    return this.els().map(b => (b.disabled ? 'd' : 'e') + (b.classList.contains('on') ? 'o' : '') +
+      (f === b ? 'f' : '') + (this.hover === b ? 'h' : '') + (this.press === b ? 'p' : '')).join('|');
+  },
+  hit(e) {
+    const c = ui.preview, r = c.getBoundingClientRect();
+    const x = e.clientX - r.left - c.clientLeft, y = e.clientY - r.top - c.clientTop;
+    for (const b of this.rects) if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.el;
+    return null;
+  },
+  repaint(force) {
+    if (this.raf) { if (force) this.force = true; return; }
+    this.force = !!force;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      if (!ui.preview || !G.preview) return;
+      if (this.force || this.signature() !== this.painted) drawPreview(shownPreviewSeed());
+    });
+  },
+  bind() {
+    for (const b of this.els()) {
+      b.addEventListener('focus', () => this.repaint());
+      b.addEventListener('blur', () => this.repaint());
+    }
+  },
+  paint(ctx, W, H) {
+    const compact = H < 300 || matchMedia('(max-height:520px) and (orientation:landscape)').matches;
+    if (!this.font) this.font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const fam = this.font;
+    const h = compact ? 22 : 28, pad = compact ? 3 : 4, gap = compact ? 3 : 4, m = compact ? 5 : 8;
+    const back = ui.seedBackBtn, roll = ui.randBtn, star = ui.trackFavsBtn;
+    const spec = [
+      back && { el: back, label: 'BACK', font: '600 ' + (compact ? 8 : 9) + 'px ' + fam, ls: compact ? 1 : 1.2, px: compact ? 7 : 9, kind: 'back' },
+      roll && { el: roll, label: 'NEW', font: '700 ' + (compact ? 9 : 11) + 'px ' + fam, ls: compact ? 2.4 : 3, px: compact ? 12 : 16, kind: 'new' },
+      star && { el: star, label: '★', font: (compact ? 11 : 14) + 'px ' + fam, ls: 0, px: 0, w: h, kind: 'star' },
+    ].filter(Boolean);
+    const hasLS = 'letterSpacing' in ctx;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const s of spec) {
+      if (s.w) continue;
+      ctx.font = s.font;
+      if (hasLS) ctx.letterSpacing = s.ls + 'px';
+      s.w = Math.ceil(ctx.measureText(s.label).width + (hasLS ? 0 : s.ls * s.label.length) + s.px * 2);
+    }
+    const total = spec.reduce((a, s) => a + s.w, 0) + gap * (spec.length - 1) + pad * 2;
+    const bx = W - m - total, by = m;
+    pvRoundRect(ctx, bx, by, total, h + pad * 2, 8);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = 'rgba(5,8,20,.72)'; ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = 'rgba(77,226,255,.16)'; ctx.lineWidth = 1; ctx.stroke();
+    const focused = document.activeElement;
+    const rects = [];
+    let x = bx + pad;
+    const y = by + pad;
+    for (const s of spec) {
+      const b = s.el, off = b.disabled, hov = !off && (this.hover === b), down = !off && this.press === b;
+      const yy = y + (down ? 1 : hov ? -1 : 0);
+      ctx.globalAlpha = off ? 0.38 : 1;
+      pvRoundRect(ctx, x, yy, s.w, h, s.kind === 'star' ? 6 : 5);
+      let text;
+      if (s.kind === 'new') {
+        const g = ctx.createLinearGradient(x, 0, x + s.w, 0);
+        g.addColorStop(0, '#d9fbff'); g.addColorStop(0.34, '#4de2ff'); g.addColorStop(0.7, '#8ea2ff'); g.addColorStop(1, '#ff2f6d');
+        ctx.shadowColor = 'rgba(77,226,255,' + (hov ? 0.75 : 0.45) + ')'; ctx.shadowBlur = hov ? 18 : 11;
+        ctx.fillStyle = g; ctx.fill();
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+        if (hov) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill(); }
+        ctx.strokeStyle = 'rgba(217,251,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
+        text = '#041018';
+      } else if (s.kind === 'star') {
+        const on = b.classList.contains('on');
+        ctx.fillStyle = hov ? '#ffd84d' : 'rgba(10,14,36,.92)'; ctx.fill();
+        ctx.strokeStyle = off ? 'rgba(77,226,255,.28)' : (on || hov ? '#ffd84d' : 'rgba(255,216,77,.55)');
+        ctx.lineWidth = 1; ctx.stroke();
+        text = hov ? '#04121a' : (off ? '#9fb0d8' : '#ffd84d');
+      } else {
+        ctx.fillStyle = hov ? '#4de2ff' : '#0a0f26'; ctx.fill();
+        ctx.strokeStyle = hov ? '#4de2ff' : 'rgba(77,226,255,.28)'; ctx.lineWidth = 1; ctx.stroke();
+        text = hov ? '#04121a' : '#dcecff';
+      }
+      ctx.font = s.font;
+      if (hasLS) ctx.letterSpacing = s.ls + 'px';
+      ctx.fillStyle = text;
+      ctx.fillText(s.label, x + s.w / 2 + (hasLS ? s.ls / 2 : 0), yy + h / 2 + 0.5);
+      ctx.globalAlpha = 1;
+      if (focused === b) {
+        pvRoundRect(ctx, x - 2.5, yy - 2.5, s.w + 5, h + 5, 7);
+        ctx.strokeStyle = '#4de2ff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      pvRoundRect(ctx, x, yy, s.w, h, 5);
+      ctx.drawFocusIfNeeded && ctx.drawFocusIfNeeded(b);
+      rects.push({ el: b, x, y, w: s.w, h });
+      x += s.w + gap;
+    }
+    ctx.restore();
+    this.rects = rects;
+    this.painted = this.signature();
+  },
+};
+function pvRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
 function pvBindInteraction() {
   const c = ui.preview;
   c.style.touchAction = 'none';
   c.style.cursor = 'grab';
   const redraw = () => drawPreview(shownPreviewSeed());
+  const setHover = (b) => {
+    if (b === PvButtons.hover) return;
+    PvButtons.hover = b;
+    c.style.cursor = b ? (b.disabled ? 'not-allowed' : 'pointer') : 'grab';
+    PvButtons.repaint();
+  };
   c.addEventListener('pointerdown', e => {
+    const b = PvButtons.hit(e);
+    if (b) {
+      e.preventDefault();
+      if (!b.disabled) { PvButtons.press = b; c.setPointerCapture(e.pointerId); PvButtons.repaint(); }
+      return;
+    }
     PV.dragging = true; PV.lastX = e.clientX; PV.lastY = e.clientY;
     c.style.cursor = 'grabbing'; c.setPointerCapture(e.pointerId);
   });
   c.addEventListener('pointermove', e => {
-    if (!PV.dragging) return;
+    if (!PV.dragging) {
+      if (e.pointerType === 'mouse') setHover(PvButtons.hit(e));
+      return;
+    }
     const dx = e.clientX - PV.lastX, dy = e.clientY - PV.lastY;
     PV.lastX = e.clientX; PV.lastY = e.clientY;
     PV.az += dx * 0.009;
     PV.el = clamp(PV.el - dy * 0.007, -0.18, 1.35);
     redraw();
   });
-  const release = () => { PV.dragging = false; c.style.cursor = 'grab'; };
-  c.addEventListener('pointerup', release);
-  c.addEventListener('pointercancel', release);
+  const release = () => {
+    PV.dragging = false;
+    c.style.cursor = PvButtons.hover ? (PvButtons.hover.disabled ? 'not-allowed' : 'pointer') : 'grab';
+  };
+  c.addEventListener('pointerup', e => {
+    const p = PvButtons.press;
+    if (p) {
+      PvButtons.press = null;
+      PvButtons.repaint();
+      if (PvButtons.hit(e) === p && !p.disabled) p.click();
+      return;
+    }
+    release();
+  });
+  c.addEventListener('pointercancel', () => {
+    if (PvButtons.press) { PvButtons.press = null; PvButtons.repaint(); }
+    release();
+  });
+  c.addEventListener('pointerleave', () => { if (!PV.dragging) setHover(null); });
   c.addEventListener('wheel', e => {
     e.preventDefault();
     PV.zoom = clamp(PV.zoom * (e.deltaY > 0 ? 0.90 : 1.11), 0.35, 3.4);
     redraw();
   }, { passive: false });
-  c.addEventListener('dblclick', () => {
+  c.addEventListener('dblclick', e => {
+    if (PvButtons.hit(e)) return;
     PV.az = PV_DEFAULT.az; PV.el = PV_DEFAULT.el; PV.zoom = PV_DEFAULT.zoom;
     redraw();
   });
+  PvButtons.bind();
+  if (typeof ResizeObserver === 'function') new ResizeObserver(() => PvButtons.repaint(true)).observe(c);
 }
 
 // typing in the seed box rebuilds the preview once the keys go quiet for a second
@@ -50800,7 +50942,16 @@ function drawPreview(seedStr) {
   const tr = (G.preview && G.preview.seed === seed) ? G.preview : buildTrack(seed, seedStr);
   G.preview = tr;
   const c = ui.preview, ctx = c.getContext('2d');
-  const W = c.width, H = c.height;
+  const cw = c.clientWidth, ch = c.clientHeight;
+  if (cw > 0 && ch > 0) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+    PV.k = c.width / cw;
+  }
+  const k = PV.k || 1;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  const W = c.width / k, H = c.height / k;
   ctx.clearRect(0, 0, W, H);
 
   const pts = new Array(tr.N);
@@ -50813,10 +50964,12 @@ function drawPreview(seedStr) {
     if (p.y < minY) minY = p.y;
   }
   const floorY = minY - 60;
-  const marginPx = 34;
-  const s = Math.min((W - marginPx * 2) / Math.max(1, maxSX - minSX), (H - marginPx * 2) / Math.max(1, maxSY - minSY)) * PV.zoom;
+  // keep the circuit clear of the name/buttons strip on top and Launch below
+  const tight = H < 300;
+  const mX = tight ? 18 : 28, mT = tight ? 52 : 66, mB = tight ? 50 : 76;
+  const s = Math.min((W - mX * 2) / Math.max(1, maxSX - minSX), Math.max(40, H - mT - mB) / Math.max(1, maxSY - minSY)) * PV.zoom;
   const ox = (W - (maxSX - minSX) * s) / 2 - minSX * s;
-  const oy = (H - (maxSY - minSY) * s) / 2 - minSY * s;
+  const oy = H - (mT + (H - mT - mB) / 2) - (minSY + maxSY) / 2 * s;
   const toCanvas = (pr) => [pr.sx * s + ox, H - (pr.sy * s + oy)];   // flip: math-up -> canvas-up
 
   ctx.save();
@@ -50916,6 +51069,7 @@ function drawPreview(seedStr) {
       '</div>';
   }
   refreshWagerUI();
+  PvButtons.paint(ctx, W, H);
 }
 
 function hexCss(n) { return '#' + (n >>> 0).toString(16).padStart(6, '0'); }
@@ -51403,6 +51557,7 @@ function syncTrackFavUI() {
     ui.trackFavsBtn.title = n ? 'Cycle favorite circuits (' + n + ')' : 'No favorite circuits yet';
   }
   if (ui.seedBackBtn) ui.seedBackBtn.disabled = !circuitHistory.length;
+  PvButtons.repaint();
 }
 
 function refreshShopSummary() {

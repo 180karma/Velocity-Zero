@@ -49514,18 +49514,27 @@ const GearMenu = {
   }
 };
 
-/** Menu backdrop: one fullscreen fragment pass of music-reactive floating geometric shapes molding via SDF smooth-union. */
+/** Menu backdrop: one fullscreen fragment pass of music-reactive organic liquid metaballs & exploding splash droplets. */
 const MenuBackdrop = {
   canvas: null, gl: null, prog: null,
-  uRes: null, uTime: null, uAudio: null, uFx: null, uP: null, uS: null, uC: null,
+  uRes: null, uTime: null, uAudio: null, uFx: null,
+  uBPos: null, uBWob: null, uBCol: null, uDPos: null, uDVel: null,
   raf: 0, last: 0, prevNow: 0, t0: 0, simT: 0, flowPhase: 0, vocalPhase: 0,
   scale: 0.68, maxDim: 1152,
   frameMsIdle: 1000 / 30,
   frameMsActive: 1000 / 60,
-  shapes: null,
-  _pData: new Float32Array(12 * 4),
-  _sData: new Float32Array(12 * 4),
-  _cData: new Float32Array(12 * 4),
+  blobs: null,
+  droplets: null,
+  splashCount: 0,
+  _splashCooldown: 0,
+  _vocalDropCooldown: 0,
+  _idleDropTimer: 0.9,
+  _prevOnset: 0,
+  _bPosData: new Float32Array(11 * 4),
+  _bWobData: new Float32Array(11 * 4),
+  _bColData: new Float32Array(11 * 4),
+  _dPosData: new Float32Array(24 * 4),
+  _dVelData: new Float32Array(24 * 4),
   lastAudio: { drums: 0, instruments: 0, vocals: 0, onset: 0, active: 0, live: false },
   VERT: 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }',
   FRAG: [
@@ -49536,87 +49545,76 @@ const MenuBackdrop = {
     '#endif',
     'uniform vec2 uRes;',
     'uniform float uTime;',
-    'uniform vec4 uAudio;', // x=drums, y=instruments, z=vocals, w=onset
-    'uniform vec4 uFx;',    // x=foreK, y=deepK, z=vocalShift, w=audioActive
-    'uniform vec4 uP[12];', // x, y, radius, angle
-    'uniform vec4 uS[12];', // shapeA, shapeB, morphT, hollow
-    'uniform vec4 uC[12];', // r, g, b, energy
-    'mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }',
-    'float sdCircle(vec2 p, float r){ return length(p) - r; }',
-    'float sdTri(vec2 p, float r){',
-    '  const float k = 1.732050808;',
-    '  p.x = abs(p.x) - r; p.y = p.y + r / k;',
-    '  if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) * 0.5;',
-    '  p.x -= clamp(p.x, -2.0 * r, 0.0);',
-    '  return -length(p) * sign(p.y);',
-    '}',
-    'float ndot2(vec2 a, vec2 b){ return a.x * b.x - a.y * b.y; }',
-    'float sdDiamond(vec2 p, vec2 b){',
-    '  p = abs(p);',
-    '  float h = clamp(ndot2(b - 2.0 * p, b) / max(dot(b, b), 1e-4), -1.0, 1.0);',
-    '  float d = length(p - 0.5 * b * vec2(1.0 - h, 1.0 + h));',
-    '  return d * sign(p.x * b.y + p.y * b.x - b.x * b.y);',
-    '}',
-    'float sdBox(vec2 p, vec2 b){',
-    '  vec2 d = abs(p) - b;',
-    '  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);',
-    '}',
-    'float sdPentagon(vec2 p, float r){',
-    '  const vec3 k = vec3(0.809016994, 0.587785252, 0.726542528);',
-    '  p.x = abs(p.x);',
-    '  p -= 2.0 * min(dot(vec2(-k.x, k.y), p), 0.0) * vec2(-k.x, k.y);',
-    '  p -= 2.0 * min(dot(vec2( k.x, k.y), p), 0.0) * vec2( k.x, k.y);',
-    '  p -= vec2(clamp(p.x, -r * k.z, r * k.z), r);',
-    '  return length(p) * sign(p.y);',
-    '}',
-    'float sdHex(vec2 p, float r){',
-    '  const vec3 k = vec3(-0.866025404, 0.5, 0.577350269);',
-    '  p = abs(p); p -= 2.0 * min(dot(k.xy, p), 0.0) * k.xy;',
-    '  p -= vec2(clamp(p.x, -k.z * r, k.z * r), r);',
-    '  return length(p) * sign(p.y);',
-    '}',
-    'float sdStar4(vec2 p, float r){',
-    '  p = abs(p);',
-    '  if (p.y > p.x) p = p.yx;',
-    '  vec2 a = vec2(r * 1.18, 0.0);',
-    '  vec2 b = vec2(r * 0.40, r * 0.40);',
-    '  vec2 ba = b - a;',
-    '  float h = clamp(dot(p - a, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0);',
-    '  vec2 q = p - a - ba * h;',
-    '  float s = sign(q.x * ba.y - q.y * ba.x);',
-    '  return length(q) * s;',
-    '}',
-    'float evalPrimitive(vec2 p, float kind, float r){',
-    '  if (kind < 0.5) return sdCircle(p, r);',
-    '  if (kind < 1.5) return sdTri(p, r * 1.06) - r * 0.14;',
-    '  if (kind < 2.5) return sdDiamond(p, vec2(r * 0.94, r * 1.28)) - r * 0.08;',
-    '  if (kind < 3.5) return sdBox(p, vec2(r * 0.76)) - r * 0.16;',
-    '  if (kind < 4.5) return sdPentagon(p, r * 0.90) - r * 0.09;',
-    '  if (kind < 5.5) return sdHex(p, r * 0.92) - r * 0.09;',
-    '  return sdStar4(p, r * 0.96) - r * 0.08;',
-    '}',
-    'float evalMorph(vec2 p, vec4 sp, vec4 st){',
-    '  vec2 q = rot(sp.w) * (p - sp.xy);',
-    '  float r = sp.z;',
-    '  float dA = evalPrimitive(q, st.x, r);',
-    '  float d = dA;',
-    '  if (st.z > 0.004 && abs(st.x - st.y) > 0.5) {',
-    '    float dB = evalPrimitive(q, st.y, r);',
-    '    d = mix(dA, dB, st.z);',
-    '  }',
-    '  if (st.w > 0.01) {',
-    '    float dRing = abs(d + r * 0.16) - r * (0.145 + 0.03 * uAudio.x);',
-    '    d = mix(d, dRing, st.w);',
-    '  }',
-    '  return d;',
-    '}',
+    'uniform vec4 uAudio;',     // x=drums, y=instruments, z=vocals, w=onset
+    'uniform vec4 uFx;',        // x=foreK, y=deepK, z=vocalPhase, w=audioActive
+    'uniform vec4 uBPos[11];',  // x, y, radius, impactSlosh
+    'uniform vec4 uBWob[11];',  // stretchVec.xy (dir*amt), wobbleAmp, phase
+    'uniform vec4 uBCol[11];',  // r, g, b, energy
+    'uniform vec4 uDPos[24];',  // x, y, radius (<=0 inactive), streakLen
+    'uniform vec4 uDVel[24];',  // unitDir.xy, alphaLife, hueParam
     'float smin(float a, float b, float k){',
     '  float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);',
     '  return mix(b, a, h) - k * h * (1.0 - h);',
     '}',
-    'float lineGlow(float d, float w, float px){',
-    '  float ad = abs(d);',
-    '  return smoothstep(px * 1.8, 0.0, ad) * 0.58 + w / (ad + w);',
+    'vec3 liquidPalette(float h){',
+    '  vec3 a = vec3(0.46, 0.48, 0.62);',
+    '  vec3 b = vec3(0.50, 0.44, 0.42);',
+    '  vec3 c = vec3(1.0, 1.0, 1.0);',
+    '  vec3 d = vec3(0.54, 0.14, 0.02);',
+    '  return clamp(a + b * cos(6.2831853 * (c * h + d)), 0.05, 1.0);',
+    '}',
+    // Fast surface-tension wobbly metaball SDF (velocity squash-stretch + harmonic modes 2 & 3, smooth center normal)
+    'float evalBlob(vec2 p, vec4 bp, vec4 bw, out vec2 nOut){',
+    '  vec2 q = p - bp.xy;',
+    '  float stAmt = length(bw.xy);',
+    '  vec2 sd = vec2(1.0, 0.0);',
+    '  float elong = 1.0;',
+    '  float sq = 1.0;',
+    '  if (stAmt > 0.002) {',
+    '    sd = bw.xy / stAmt;',
+    '    float along = dot(q, sd);',
+    '    vec2 perp = q - sd * along;',
+    '    elong = 1.0 + stAmt;',
+    '    sq = 1.0 / sqrt(elong);',
+    '    q = sd * (along / elong) + perp / sq;',
+    '  }',
+    '  float len = length(q);',
+    '  vec2 u = q / max(len, 1e-4);',
+    '  float ph = bw.w;',
+    '  float cp = cos(ph), sp = sin(ph);',
+    '  vec2 ur = vec2(u.x * cp - u.y * sp, u.x * sp + u.y * cp);',
+    '  float m2 = ur.x * ur.x - ur.y * ur.y;',
+    '  float m3 = ur.x * (ur.x * ur.x - 3.0 * ur.y * ur.y);',
+    '  float ph2 = ph * 1.47 + 1.3;',
+    '  float cp2 = cos(ph2), sp2 = sin(ph2);',
+    '  vec2 ur2 = vec2(u.x * cp2 - u.y * sp2, u.x * sp2 + u.y * cp2);',
+    '  float m3b = ur2.y * (3.0 * ur2.x * ur2.x - ur2.y * ur2.y);',
+    '  float wob = (0.56 * m2 + 0.28 * m3 + 0.16 * m3b) * bw.z;',
+    '  float ripple = bp.w * (0.45 * m2 - 0.55 * m3b);',
+    '  float rEff = bp.z * (1.0 + wob + ripple);',
+    '  vec2 nLoc = u + vec2(-u.y, u.x) * (wob * 0.36);',
+    '  if (stAmt > 0.002) {',
+    '    float na = dot(nLoc, sd);',
+    '    nLoc = sd * (na / elong) + (nLoc - sd * na) / sq;',
+    '  }',
+    '  // Vanish gradient smoothly toward blob center so the 3D liquid dome has zero center pinch',
+    '  float centerFade = smoothstep(0.0, max(rEff * 0.82, 1e-4), len);',
+    '  nOut = normalize(nLoc) * centerFade;',
+    '  return (len - rEff) * sq;',
+    '}',
+    // Velocity-elongated tapered liquid teardrop SDF with smooth center normal
+    'float evalDroplet(vec2 p, vec4 dp, vec4 dv, out vec2 nOut){',
+    '  vec2 q = p - dp.xy;',
+    '  vec2 u = dv.xy;',
+    '  float elong = dp.w;',
+    '  float proj = clamp(dot(q, u), -elong, 0.0);',
+    '  float tailFrac = elong > 1e-4 ? (-proj / elong) : 0.0;',
+    '  float rr = dp.z * (1.0 - 0.78 * tailFrac);',
+    '  vec2 diff = q - u * proj;',
+    '  float len = length(diff);',
+    '  float cFade = smoothstep(0.0, max(rr * 0.78, 1e-4), len);',
+    '  nOut = (diff / max(len, 1e-4)) * cFade;',
+    '  return len - rr;',
     '}',
     'void main(){',
     '  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / max(uRes.y, 1.0);',
@@ -49630,86 +49628,137 @@ const MenuBackdrop = {
     '  float voxShift = uFx.z;',
     '  vec3 col = vec3(0.0);',
 
-    '  // 1) Deep atmospheric morphing shapes: subtle dark-friendly color-field wash',
+    '  // 1) Deep subsurface atmospheric liquid blobs (soft background fluid depth)',
     '  float dDeep = 10.0;',
     '  vec3 deepColSum = vec3(0.0);',
     '  float deepWSum = 1e-4;',
     '  for (int i = 0; i < 3; i++) {',
-    '    float di = evalMorph(p, uP[i], uS[i]);',
-    '    if (i == 0) {',
-    '      dDeep = di;',
-    '    } else {',
-    '      dDeep = smin(dDeep, di, deepK);',
-    '    }',
-    '    float w = exp(-max(di, -0.06) * 5.2) * (0.75 + 0.50 * uC[i].w);',
-    '    deepColSum += uC[i].rgb * w;',
+    '    vec2 nTmp;',
+    '    float di = evalBlob(p, uBPos[i], uBWob[i], nTmp);',
+    '    dDeep = (i == 0) ? di : smin(dDeep, di, deepK);',
+    '    float w = exp(-max(di, -0.06) * 5.2) * (0.75 + 0.50 * uBCol[i].w);',
+    '    deepColSum += uBCol[i].rgb * w;',
     '    deepWSum += w;',
     '  }',
     '  vec3 deepCol = deepColSum / deepWSum;',
     '  float deepFill = smoothstep(0.18, -0.22, dDeep);',
-    '  float deepRim = exp(-abs(dDeep) * 16.0);',
-    '  col += deepCol * deepFill * (0.065 + 0.045 * inst + 0.035 * drums);',
-    '  col += deepCol * deepRim * (0.06 + 0.07 * vox);',
+    '  float deepRim = exp(-abs(dDeep) * 15.0);',
+    '  col += deepCol * deepFill * (0.06 + 0.045 * inst + 0.03 * drums);',
+    '  col += deepCol * deepRim * (0.055 + 0.065 * vox);',
 
-    '  // 2) Foreground crisp floating geometric shapes molding via smooth-union (9 shapes)',
+    '  // 2) Hero foreground organic liquid metaballs (8 surface-tension blobs)',
     '  float dFore = 10.0;',
+    '  vec2 gFore = vec2(0.0, 1.0);',
     '  vec3 foreColSum = vec3(0.0);',
     '  float foreWSum = 1e-4;',
     '  float foreEnergy = 0.0;',
     '  float foreWeld = 0.0;',
-    '  float vocalHalo = 0.0;',
-    '  for (int i = 3; i < 12; i++) {',
-    '    float di = evalMorph(p, uP[i], uS[i]);',
+    '  float outerHalo = 0.0;',
+    '  for (int i = 3; i < 11; i++) {',
+    '    vec2 ni;',
+    '    float di = evalBlob(p, uBPos[i], uBWob[i], ni);',
     '    if (i == 3) {',
     '      dFore = di;',
+    '      gFore = ni;',
     '    } else {',
     '      float h = clamp(0.5 + 0.5 * (di - dFore) / max(foreK, 1e-4), 0.0, 1.0);',
     '      float bridge = 4.0 * h * (1.0 - h);',
     '      foreWeld += bridge * smoothstep(foreK * 1.45, -foreK * 0.45, min(dFore, di));',
     '      dFore = mix(di, dFore, h) - foreK * h * (1.0 - h);',
+    '      gFore = mix(ni, gFore, h);',
     '    }',
-    '    float w = exp(-max(di, -0.015) * 22.0) * (0.70 + 0.80 * uC[i].w);',
-    '    foreColSum += uC[i].rgb * w;',
+    '    float w = exp(-max(di, -0.02) * 20.0) * (0.72 + 0.80 * uBCol[i].w);',
+    '    foreColSum += uBCol[i].rgb * w;',
     '    foreWSum += w;',
-    '    foreEnergy += uC[i].w * w;',
-    '    vocalHalo += exp(-max(di, 0.0) * (13.5 - 3.5 * vox)) * uC[i].w * 0.055;',
+    '    foreEnergy += uBCol[i].w * w;',
+    '    outerHalo += exp(-max(di, 0.0) * (13.0 - 3.2 * vox)) * uBCol[i].w * 0.045;',
     '  }',
+
+    '  // 3) Splashing & exploding liquid droplets (pinch off via smin + glossy velocity-elongated beads)',
+    '  vec3 dropGlowCol = vec3(0.0);',
+    '  for (int j = 0; j < 24; j++) {',
+    '    vec4 dp = uDPos[j];',
+    '    if (dp.z <= 0.0005) continue;',
+    '    vec2 qFast = p - dp.xy;',
+    '    if (dot(qFast, qFast) > 0.085) continue;',
+    '    vec4 dv = uDVel[j];',
+    '    vec2 nd;',
+    '    float dd = evalDroplet(p, dp, dv, nd);',
+    '    vec3 dCol = liquidPalette(dv.w + 0.10 * sin(voxShift * 0.7));',
+    '    float kPinch = mix(0.012, 0.046, clamp(dv.z, 0.0, 1.0)) * (0.85 + 0.45 * inst);',
+    '    float h = clamp(0.5 + 0.5 * (dd - dFore) / max(kPinch, 1e-4), 0.0, 1.0);',
+    '    float bridge = 4.0 * h * (1.0 - h);',
+    '    foreWeld += bridge * smoothstep(kPinch * 1.4, -kPinch * 0.4, min(dFore, dd)) * 0.80 * dv.z;',
+    '    dFore = mix(dd, dFore, h) - kPinch * h * (1.0 - h);',
+    '    gFore = mix(nd, gFore, h);',
+    '    float w = exp(-max(dd, -0.008) * 34.0) * (1.30 * dv.z);',
+    '    foreColSum += dCol * w;',
+    '    foreWSum += w;',
+    '    foreEnergy += (0.85 + 0.65 * onset) * dv.z * w;',
+    '    float beadGlow = exp(-max(dd, 0.0) * 52.0) * dv.z;',
+    '    dropGlowCol += dCol * beadGlow;',
+    '  }',
+
     '  vec3 foreCol = foreColSum / foreWSum;',
-    '  float avgE = clamp(foreEnergy / foreWSum, 0.0, 1.4);',
+    '  float avgE = clamp(foreEnergy / foreWSum, 0.0, 1.5);',
+    '  // Keep gFore magnitude smooth near zero (no center singularity) while bounding <= 1 at rim',
+    '  float gLen = length(gFore);',
+    '  vec2 nSmooth = gFore / max(gLen, 1.0);',
 
-    '  // Vocal/lead aurora hue shift preserves rich neon saturation',
-    '  vec3 voxTint = mix(vec3(0.18, 0.94, 1.0), vec3(1.0, 0.28, 0.78), 0.5 + 0.5 * sin(voxShift));',
-    '  vec3 litCol = mix(foreCol, mix(foreCol, voxTint, 0.55), clamp(vox * 0.78, 0.0, 0.78));',
+    '  // Smooth 3D liquid dome normal: flat (0,0,1) at center, curving gracefully to meniscus rim',
+    '  float domeDepth = 0.068 + 0.018 * drums;',
+    '  float rimT = clamp(1.0 + dFore / domeDepth, 0.0, 1.0);',
+    '  vec2 nXY = nSmooth * (0.30 + 0.68 * rimT);',
+    '  float r2 = min(dot(nXY, nXY), 0.94);',
+    '  vec3 N = normalize(vec3(nXY, sqrt(1.0 - r2)));',
+    '  vec3 V = vec3(0.0, 0.0, 1.0);',
 
-    '  // Rich translucent stained-glass geometric interior (keeps deep space dark & legible)',
-    '  float inside = smoothstep(px * 1.6, -0.008, dFore);',
-    '  float coreGrad = smoothstep(0.0, -0.065, dFore);',
-    '  col += litCol * inside * (0.11 + 0.065 * inst + 0.055 * drums + 0.06 * vox * avgE);',
-    '  col += mix(litCol, voxTint, 0.35) * coreGrad * (0.04 + 0.075 * vox + 0.05 * onset);',
+    '  // Vocal-reactive iridescent liquid color shift (smooth across curved dome, zero center seam)',
+    '  vec3 irid = liquidPalette(0.54 + 0.24 * sin(voxShift * 0.55 + dot(N.xy, vec2(0.85, 0.55)) * 2.2 + p.x * 1.4));',
+    '  vec3 liqCol = mix(foreCol, mix(foreCol, irid, 0.55), clamp(0.16 + vox * 0.68, 0.0, 0.82));',
 
-    '  // Crisp inner geometric echo contour (pulses with instruments & shimmers on vocals)',
-    '  float innerEcho = abs(dFore + 0.016 + 0.009 * inst) - 0.0011;',
-    '  float echoMask = smoothstep(0.004, -0.010, dFore);',
-    '  col += mix(litCol, voxTint, 0.45) * lineGlow(innerEcho, 0.0024, px) * echoMask * (0.16 + 0.20 * vox + 0.09 * inst);',
+    '  // Dual glossy liquid lights: crisp studio overhead crescent + music-swept iridescent bounce',
+    '  vec3 L1 = normalize(vec3(-0.48, 0.68, 0.72));',
+    '  vec3 H1 = normalize(L1 + V);',
+    '  float spec1 = pow(max(dot(N, H1), 0.0), 42.0);',
+    '  float diff1 = max(dot(N, L1), 0.0);',
 
-    '  // Razor-crisp glowing outer neon geometric silhouette rim',
-    '  float rimW = 0.0034 + 0.0022 * drums + 0.0026 * vox;',
-    '  float rim = lineGlow(dFore, rimW, px);',
-    '  col += mix(litCol, vec3(0.88, 0.96, 1.0), 0.16 + 0.24 * vox) * rim * (0.30 + 0.18 * drums + 0.22 * vox + 0.12 * onset);',
+    '  vec3 L2 = normalize(vec3(0.65 * cos(voxShift * 0.45), -0.48 + 0.22 * sin(voxShift * 0.35), 0.62));',
+    '  vec3 H2 = normalize(L2 + V);',
+    '  float spec2 = pow(max(dot(N, H2), 0.0), 20.0);',
 
-    '  // Molten fusion-weld flash right along the smooth-union bridge where shapes mold together',
-    '  float weldGlow = clamp(foreWeld, 0.0, 1.8) * (0.62 * exp(-abs(dFore) * 18.0) + 0.38 * inside);',
-    '  vec3 weldCol = mix(vec3(0.28, 0.96, 1.0), vec3(1.0, 0.78, 0.28), clamp(0.32 + 0.68 * onset, 0.0, 1.0));',
-    '  col += weldCol * weldGlow * (0.14 + 0.20 * inst + 0.42 * onset + 0.22 * drums);',
+    '  float fresnel = pow(1.0 - max(N.z, 0.0), 2.25);',
+    '  float inside = smoothstep(px * 1.6, -px * 1.2, dFore);',
 
-    '  // Subtle outer lightshow aura bloom driven by vocals/leads',
-    '  col += litCol * vocalHalo * (0.09 + 0.26 * vox + 0.08 * drums);',
+    '  // Translucent glowing liquid interior + silky flow caustic (spatial, zero radial spokes)',
+    '  float caustic = 0.5 + 0.5 * sin(p.x * 15.0 + sin(p.y * 11.0 - uTime * 1.6) * 1.7 + voxShift * 0.55) * cos(p.y * 13.0 - uTime * 1.25);',
+    '  float thickness = smoothstep(0.0, -domeDepth * 1.15, dFore);',
+    '  vec3 bodyCol = liqCol * (0.10 + 0.16 * (1.0 - thickness * 0.62) + 0.085 * diff1 + 0.06 * caustic * (0.35 + inst));',
+    '  col += bodyCol * inside * (0.86 + 0.28 * inst + 0.22 * drums + 0.25 * vox * avgE);',
+
+    '  // Glossy Fresnel sheen & crisp glowing liquid meniscus rim',
+    '  float meniscus = smoothstep(px * 2.2, 0.0, abs(dFore)) * 0.72 + (0.0026 + 0.0018 * drums + 0.0022 * vox) / (abs(dFore) + 0.0030);',
+    '  col += mix(liqCol, irid, 0.45) * fresnel * inside * (0.32 + 0.26 * vox + 0.14 * drums);',
+    '  col += mix(liqCol, vec3(0.92, 0.98, 1.0), 0.24 + 0.28 * vox) * meniscus * (0.28 + 0.16 * drums + 0.22 * vox + 0.14 * onset);',
+
+    '  // Wet specular highlights (glossy curved crescent + vocal iridescent shimmer)',
+    '  col += mix(vec3(0.95, 0.99, 1.0), liqCol, 0.16) * spec1 * inside * (0.58 + 0.28 * vox + 0.24 * onset);',
+    '  col += mix(irid, vec3(1.0, 0.94, 0.86), 0.35) * spec2 * inside * (0.20 + 0.34 * vox + 0.16 * drums);',
+
+    '  // Bright fluid bridges / molten caustic necks where blobs merge or droplets pinch off',
+    '  float weldMask = clamp(foreWeld, 0.0, 2.0) * (0.55 * inside + 0.45 * exp(-abs(dFore) * 18.0));',
+    '  vec3 weldCol = mix(vec3(0.32, 0.98, 1.0), vec3(1.0, 0.82, 0.34), clamp(0.28 + 0.72 * onset, 0.0, 1.0));',
+    '  col += weldCol * weldMask * (0.18 + 0.24 * inst + 0.50 * onset + 0.24 * drums);',
+
+    '  // Splash droplet spray glow & outer vocal aura',
+    '  col += mix(dropGlowCol, vec3(0.92, 0.99, 1.0) * length(dropGlowCol) * 0.45, 0.22) * (0.28 + 0.44 * onset + 0.26 * vox);',
+    '  col += liqCol * outerHalo * (0.08 + 0.24 * vox + 0.08 * drums);',
 
     '  // UI readability framing + hue-preserving premultiplied alpha cap (never desaturates to grey)',
     '  col *= mix(0.62, 1.0, smoothstep(0.50, 0.33, p.y));',
     '  col *= clamp(1.0 - 0.14 * dot(p * vec2(0.50, 0.80), p * vec2(0.50, 0.80)), 0.58, 1.0);',
     '  float peak = max(col.r, max(col.g, col.b));',
-    '  float maxAl = 0.62;',
+    '  float maxAl = 0.64;',
     '  if (peak > maxAl) col *= maxAl / peak;',
     '  float al = clamp(max(col.r, max(col.g, col.b)), 0.0, maxAl);',
     '  gl_FragColor = vec4(col, al);',
@@ -49717,67 +49766,51 @@ const MenuBackdrop = {
   ].join('\n'),
 
   _palette: [
-    [0.08, 0.88, 1.00], // ion cyan
-    [1.00, 0.14, 0.50], // plasma magenta
-    [0.48, 0.24, 1.00], // electric violet
-    [1.00, 0.70, 0.16], // solar gold
-    [0.06, 0.96, 0.68], // neon mint
-    [0.26, 0.50, 1.00], // hyper cobalt
+    [0.06, 0.88, 1.00], // electric cyan
+    [1.00, 0.14, 0.52], // neon plasma magenta
+    [0.48, 0.24, 1.00], // deep ultraviolet
+    [0.08, 0.96, 0.72], // bioluminescent mint
+    [1.00, 0.68, 0.16], // molten amber-gold
+    [0.24, 0.52, 1.00], // cobalt plasma
   ],
 
-  initShapes() {
+  _palHues: [0.02, 0.46, 0.26, 0.86, 0.62, 0.14],
+
+  initLiquid() {
     const aspect = (this.canvas ? (this.canvas.clientWidth || innerWidth) / Math.max(1, this.canvas.clientHeight || innerHeight) : 16 / 9);
     const halfX = Math.max(0.62, Math.min(1.25, aspect * 0.5));
     const list = [];
-    // Shuffle all 7 distinct geometric primitives across the 9 foreground shapes so variety is immediate
-    const primBag = [0, 1, 2, 3, 4, 5, 6, 1, 5];
-    for (let i = primBag.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = primBag[i]; primBag[i] = primBag[j]; primBag[j] = tmp;
-    }
-    // 3 deep atmospheric shapes + 9 crisp foreground hero geometric shapes distributed across viewport
+    // 3 deep atmospheric liquid blobs + 8 foreground glossy hero blobs (with inviting merge pairs)
     const foreSlots = [
-      [-0.68,  0.22], [-0.46,  0.14], // upper-left molding pair
-      [ 0.08,  0.26], [ 0.72,  0.22], // upper-mid & upper-right
-      [-0.70, -0.24], [-0.14, -0.26], // lower-left & lower-mid
-      [ 0.40, -0.18], [ 0.60, -0.24], // lower-right molding pair
-      [ 0.02, -0.02],                 // central roamer
+      [-0.66,  0.22], [-0.46,  0.14], // upper-left merging pair
+      [ 0.10,  0.26], [ 0.72,  0.22], // upper-mid & upper-right
+      [-0.68, -0.24], [-0.12, -0.26], // lower-left & lower-mid
+      [ 0.40, -0.18], [ 0.58, -0.24], // lower-right merging pair
     ];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 11; i++) {
       const deep = i < 3;
       const idx = deep ? i : (i - 3);
       let x, y;
       if (deep) {
-        const ax = (i - 1) * 0.62 + (Math.random() - 0.5) * 0.24;
-        const ay = (i === 1 ? 0.18 : -0.16) + (Math.random() - 0.5) * 0.20;
-        x = ax * halfX;
-        y = ay;
+        x = ((i - 1) * 0.62 + (Math.random() - 0.5) * 0.22) * halfX;
+        y = (i === 1 ? 0.18 : -0.16) + (Math.random() - 0.5) * 0.18;
       } else {
         const slot = foreSlots[idx];
-        x = slot[0] * halfX + (Math.random() - 0.5) * 0.10;
-        y = slot[1] + (Math.random() - 0.5) * 0.09;
+        x = slot[0] * halfX + (Math.random() - 0.5) * 0.08;
+        y = slot[1] + (Math.random() - 0.5) * 0.07;
       }
       const ang = Math.random() * Math.PI * 2;
-      const spd = deep ? (0.045 + Math.random() * 0.035) : (0.11 + Math.random() * 0.09);
-      const shapeA = deep ? ((i * 2) % 7) : primBag[idx];
-      const shapeB = (shapeA + 1 + Math.floor(Math.random() * 6)) % 7;
-      const hollowA = !deep && (idx === 2 || idx === 5) ? 1 : 0;
-      const hollowB = !deep && Math.random() < 0.28 ? 1 : 0;
+      const spd = deep ? (0.042 + Math.random() * 0.032) : (0.10 + Math.random() * 0.08);
       list.push({
         deep,
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        baseR: deep ? (0.25 + Math.random() * 0.08) : (0.058 + Math.random() * 0.038),
-        r: deep ? 0.28 : 0.075,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() < 0.5 ? -1 : 1) * (deep ? (0.12 + Math.random() * 0.16) : (0.28 + Math.random() * 0.45)),
-        shapeA,
-        shapeB,
-        morph: Math.random() * 0.7,
-        morphSpeed: deep ? (0.07 + Math.random() * 0.05) : (0.12 + Math.random() * 0.09),
-        hollowA,
-        hollowB,
+        baseR: deep ? (0.25 + Math.random() * 0.07) : (0.064 + Math.random() * 0.034),
+        r: deep ? 0.27 : 0.080,
+        phase: Math.random() * Math.PI * 2,
+        wobSpeed: deep ? (0.55 + Math.random() * 0.35) : (1.15 + Math.random() * 0.85),
+        impact: 0,
         palIdx: i % this._palette.length,
         palNext: (i + 2 + Math.floor(Math.random() * 3)) % this._palette.length,
         palMix: Math.random(),
@@ -49786,12 +49819,96 @@ const MenuBackdrop = {
         energy: 0.35,
       });
     }
-    this.shapes = list;
+    this.blobs = list;
+
+    // 24 reusable liquid splash droplets
+    const drops = [];
+    for (let j = 0; j < 24; j++) {
+      drops.push({
+        alive: false,
+        x: 0, y: 0, vx: 0, vy: 0,
+        ux: 1, uy: 0,
+        r0: 0.015, r: 0,
+        age: 0, maxAge: 1,
+        hue: 0.05,
+        parent: -1,
+      });
+    }
+    this.droplets = drops;
+    this.splashCount = 0;
+
+    // Seed subtle ambient droplets mid-splash near initial merge pairs (also beautifies reduced-motion still frame)
+    this.spawnSplash(list[3].x, list[3].y, 4, 0.58, list[3].palIdx, 3, list[4]);
+    this.spawnSplash(list[9].x, list[9].y, 4, 0.54, list[9].palIdx, 9, list[10]);
+    for (let j = 0; j < drops.length; j++) {
+      const d = drops[j];
+      if (!d.alive) continue;
+      const t0 = 0.08 + Math.random() * 0.16;
+      d.x += d.vx * t0;
+      d.y += d.vy * t0;
+      d.age = t0;
+    }
   },
 
-  updateShapes(dt, audio) {
-    if (!this.shapes) this.initShapes();
-    const sList = this.shapes;
+  spawnSplash(ox, oy, count, strength, palIdx, parentIdx, partnerBlob) {
+    if (!this.droplets) return 0;
+    const drops = this.droplets;
+    const baseHue = this._palHues[palIdx % this._palHues.length];
+    const parentR = (this.blobs && parentIdx != null && this.blobs[parentIdx]) ? this.blobs[parentIdx].r : 0.078;
+    let spawned = 0;
+    let baseAng = Math.random() * Math.PI * 2;
+    let isBridge = false;
+    let sx = ox, sy = oy;
+    if (partnerBlob) {
+      const dx = partnerBlob.x - ox;
+      const dy = partnerBlob.y - oy;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.01 && d < (partnerBlob.r + 0.16) * 1.7) {
+        sx = (ox + partnerBlob.x) * 0.5;
+        sy = (oy + partnerBlob.y) * 0.5;
+        baseAng = Math.atan2(dy, dx) + Math.PI * 0.5;
+        isBridge = true;
+      }
+    }
+    for (let k = 0; k < count; k++) {
+      let slot = -1;
+      let oldestAge = -1;
+      for (let j = 0; j < drops.length; j++) {
+        if (!drops[j].alive) { slot = j; break; }
+        const f = drops[j].age / Math.max(0.01, drops[j].maxAge);
+        if (f > oldestAge) { oldestAge = f; slot = j; }
+      }
+      if (slot < 0) break;
+      const d = drops[slot];
+      const ang = isBridge
+        ? (baseAng + (k & 1 ? Math.PI : 0) + (Math.random() - 0.5) * 1.15)
+        : (baseAng + (k / Math.max(1, count)) * Math.PI * 2 + (Math.random() - 0.5) * 0.55);
+      const ux = Math.cos(ang), uy = Math.sin(ang);
+      const speed = (0.42 + Math.random() * 0.62) * (0.65 + strength * 0.90);
+      const startOff = isBridge ? (0.014 + Math.random() * 0.024) : (parentR * (0.76 + Math.random() * 0.24));
+      d.alive = true;
+      d.x = sx + ux * startOff;
+      d.y = sy + uy * startOff;
+      d.vx = ux * speed;
+      d.vy = uy * speed;
+      d.ux = ux;
+      d.uy = uy;
+      d.r0 = (0.0075 + Math.pow(Math.random(), 1.35) * 0.0155) * (0.80 + strength * 0.45);
+      d.r = d.r0;
+      d.age = 0;
+      d.maxAge = 0.72 + Math.random() * 0.78 + strength * 0.28;
+      d.hue = (baseHue + (Math.random() - 0.5) * 0.16 + 1) % 1;
+      d.parent = parentIdx != null ? parentIdx : -1;
+      spawned++;
+    }
+    if (spawned > 0) this.splashCount++;
+    return spawned;
+  },
+
+  updateLiquid(dt, audio) {
+    if (!this.blobs) this.initLiquid();
+    const bList = this.blobs;
+    const dList = this.droplets;
     const cw = (this.canvas && this.canvas.clientWidth) || innerWidth || 1280;
     const ch = (this.canvas && this.canvas.clientHeight) || innerHeight || 720;
     const aspect = cw / Math.max(1, ch);
@@ -49802,157 +49919,254 @@ const MenuBackdrop = {
     const inst = audio.instruments || 0;
     const vox = audio.vocals || 0;
     const onset = audio.onset || 0;
+    const active = audio.active || 0;
 
-    this.simT += dt * (1.0 + inst * 0.85 + drums * 0.55);
-    this.flowPhase += dt * (0.48 + inst * 1.45);
-    this.vocalPhase += dt * (0.55 + vox * 2.8 + inst * 0.35);
+    this.simT += dt * (1.0 + inst * 0.90 + drums * 0.55);
+    this.flowPhase += dt * (0.50 + inst * 1.50);
+    this.vocalPhase += dt * (0.58 + vox * 2.9 + inst * 0.35);
 
     const t = this.simT;
-    const kickBurst = onset > 0.14 ? (onset - 0.14) * 1.45 : 0;
+    const kickBurst = onset > 0.14 ? (onset - 0.14) * 1.5 : 0;
 
-    // Elastic close-range spacing keeps shapes grazing & fusing in pairs/trios instead of clumping into one mega-blob
-    for (let i = 3; i < 12; i++) {
-      const a = sList[i];
-      for (let j = i + 1; j < 12; j++) {
-        const b = sList[j];
+    let bestPairA = -1, bestPairB = -1, bestPairDist = 99;
+    for (let i = 3; i < 11; i++) {
+      const a = bList[i];
+      for (let j = i + 1; j < 11; j++) {
+        const b = bList[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const d2 = dx * dx + dy * dy + 1e-4;
         const d = Math.sqrt(d2);
-        const minSep = (a.baseR + b.baseR) * 1.06;
+        if (d < bestPairDist) { bestPairDist = d; bestPairA = i; bestPairB = j; }
+        const minSep = (a.baseR + b.baseR) * 1.28;
         if (d < minSep) {
-          const rep = (minSep - d) * 0.90 * dt;
+          const rep = (minSep - d) * 1.25 * dt;
           const nx = dx / d, ny = dy / d;
           a.vx -= nx * rep; a.vy -= ny * rep;
           b.vx += nx * rep; b.vy += ny * rep;
-          // Tangential swirl makes grazing pairs orbit gracefully while molding together
-          const sw = (0.16 + inst * 0.28) * dt;
+          const sw = (0.20 + inst * 0.30) * dt;
           a.vx += -ny * sw; a.vy += nx * sw;
           b.vx -= -ny * sw; b.vy -= nx * sw;
         }
       }
     }
 
-    const pal = this._palette;
-    for (let i = 0; i < 12; i++) {
-      const s = sList[i];
-      const deep = s.deep;
+    // Trigger drum/onset splash explosions + vocal shimmer drops + subtle ambient idle micro-drops
+    this._splashCooldown = Math.max(0, this._splashCooldown - dt);
+    this._vocalDropCooldown = Math.max(0, this._vocalDropCooldown - dt);
+    const onsetRise = onset - this._prevOnset;
+    this._prevOnset = onset;
 
-      // Smooth organic curl-like drift acceleration across the whole viewport
-      const fx = Math.sin(s.y * 3.1 + this.flowPhase * 0.9 + s.seed) * 0.16
-               + Math.cos(t * 0.41 + s.seed * 1.3) * 0.10;
-      const fy = Math.cos(s.x * 2.4 - this.flowPhase * 0.85 + s.seed * 0.7) * 0.16
-               + Math.sin(t * 0.45 + s.seed * 1.1) * 0.10;
-      const flowMul = deep ? (0.42 + inst * 0.65) : (0.95 + inst * 1.45);
-      s.vx += fx * flowMul * dt;
-      s.vy += fy * flowMul * dt;
-
-      // Drum hit velocity bursts
-      if (kickBurst > 0) {
-        const dirA = s.angle + s.seed + t * 1.9;
-        const boost = kickBurst * (deep ? 0.10 : (s.band === 0 ? 0.36 : 0.22));
-        s.vx += Math.cos(dirA) * boost;
-        s.vy += Math.sin(dirA) * boost;
+    if (active > 0.08) {
+      const hardHit = (onset > 0.22 && onsetRise > 0.04) || (drums > 0.62 && onset > 0.28);
+      if (hardHit && this._splashCooldown <= 0) {
+        const strength = Math.min(1.25, 0.45 + onset * 0.75 + drums * 0.30);
+        const dropCount = Math.round(5 + strength * 5);
+        const useBridge = bestPairA >= 3 && bestPairDist < (bList[bestPairA].r + bList[bestPairB].r) * 1.85;
+        if (useBridge) {
+          const a = bList[bestPairA], b = bList[bestPairB];
+          a.impact = Math.min(1.3, a.impact + 0.55 * strength);
+          b.impact = Math.min(1.3, b.impact + 0.55 * strength);
+          this.spawnSplash(a.x, a.y, dropCount, strength, a.palIdx, bestPairA, b);
+        } else {
+          const pick = 3 + Math.floor(Math.random() * 8);
+          const b = bList[pick];
+          b.impact = Math.min(1.3, b.impact + 0.65 * strength);
+          this.spawnSplash(b.x, b.y, dropCount, strength, b.palIdx, pick, null);
+        }
+        if (onset > 0.55 || drums > 0.78) {
+          const pick2 = 3 + Math.floor(Math.random() * 8);
+          const b2 = bList[pick2];
+          b2.impact = Math.min(1.3, b2.impact + 0.50 * strength);
+          this.spawnSplash(b2.x, b2.y, 4, strength * 0.85, b2.palIdx, pick2, null);
+        }
+        this._splashCooldown = 0.13;
+      } else if (vox > 0.58 && this._vocalDropCooldown <= 0) {
+        const pick = 3 + Math.floor(Math.random() * 8);
+        const b = bList[pick];
+        this.spawnSplash(b.x, b.y, 2, 0.42 + vox * 0.35, b.palIdx, pick, null);
+        this._vocalDropCooldown = 0.26;
       }
+    } else {
+      this._idleDropTimer -= dt;
+      if (this._idleDropTimer <= 0) {
+        this._idleDropTimer = 1.2 + Math.random() * 1.1;
+        const idx = bestPairA >= 3 ? bestPairA : (3 + Math.floor(Math.random() * 8));
+        const b = bList[idx];
+        const partner = (idx === bestPairA && bestPairB >= 3) ? bList[bestPairB] : null;
+        this.spawnSplash(b.x, b.y, 2, 0.32, b.palIdx, idx, partner);
+      }
+    }
 
-      // Soft boundary steering keeps shapes richly distributed inside any viewport aspect
+    const pal = this._palette;
+    for (let i = 0; i < 11; i++) {
+      const b = bList[i];
+      const deep = b.deep;
+
+      const fx = Math.sin(b.y * 3.0 + this.flowPhase * 0.9 + b.seed) * 0.16
+               + Math.cos(t * 0.41 + b.seed * 1.3) * 0.10;
+      const fy = Math.cos(b.x * 2.4 - this.flowPhase * 0.85 + b.seed * 0.7) * 0.16
+               + Math.sin(t * 0.45 + b.seed * 1.1) * 0.10;
+      const flowMul = deep ? (0.40 + inst * 0.65) : (0.95 + inst * 1.45);
+      b.vx += fx * flowMul * dt;
+      b.vy += fy * flowMul * dt;
+
+      if (kickBurst > 0) {
+        const dirA = b.phase + b.seed + t * 1.7;
+        const boost = kickBurst * (deep ? 0.09 : (b.band === 0 ? 0.34 : 0.20));
+        b.vx += Math.cos(dirA) * boost;
+        b.vy += Math.sin(dirA) * boost;
+        if (!deep) b.impact = Math.min(1.25, b.impact + kickBurst * (b.band === 0 ? 0.55 : 0.28));
+      }
+      b.impact *= Math.exp(-dt * 5.2);
+
       const edgeX = boundX - (deep ? 0.08 : 0.07);
       const edgeY = boundY - (deep ? 0.06 : 0.05);
-      if (s.x > edgeX) s.vx -= (s.x - edgeX) * 1.65 * dt;
-      else if (s.x < -edgeX) s.vx -= (s.x + edgeX) * 1.65 * dt;
-      if (s.y > edgeY) s.vy -= (s.y - edgeY) * 1.85 * dt;
-      else if (s.y < -edgeY) s.vy -= (s.y + edgeY) * 1.85 * dt;
+      if (b.x > edgeX) b.vx -= (b.x - edgeX) * 1.65 * dt;
+      else if (b.x < -edgeX) b.vx -= (b.x + edgeX) * 1.65 * dt;
+      if (b.y > edgeY) b.vy -= (b.y - edgeY) * 1.85 * dt;
+      else if (b.y < -edgeY) b.vy -= (b.y + edgeY) * 1.85 * dt;
 
-      // Viscous damping & speed floor so shapes glide continuously across the canvas
-      const damp = Math.exp(-dt * (deep ? 1.10 : 1.25));
-      s.vx *= damp;
-      s.vy *= damp;
-      const maxV = (deep ? 0.18 : 0.42) * (1.0 + drums * 0.55 + inst * 0.45);
-      const minV = deep ? 0.036 : 0.085;
-      const vMag = Math.hypot(s.vx, s.vy);
+      const damp = Math.exp(-dt * (deep ? 1.10 : 1.28));
+      b.vx *= damp;
+      b.vy *= damp;
+      const maxV = (deep ? 0.18 : 0.44) * (1.0 + drums * 0.55 + inst * 0.45);
+      const minV = deep ? 0.036 : 0.082;
+      const vMag = Math.hypot(b.vx, b.vy);
       if (vMag > maxV) {
         const sc = maxV / vMag;
-        s.vx *= sc; s.vy *= sc;
+        b.vx *= sc; b.vy *= sc;
       } else if (vMag < minV) {
-        const a = s.angle + s.seed;
-        s.vx += Math.cos(a) * (minV - vMag) * 0.6;
-        s.vy += Math.sin(a) * (minV - vMag) * 0.6;
+        const a = b.phase + b.seed;
+        b.vx += Math.cos(a) * (minV - vMag) * 0.55;
+        b.vy += Math.sin(a) * (minV - vMag) * 0.55;
       }
 
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
 
-      // Spin + drum/instrument rotation drive
-      s.angle += s.spin * dt * (1.0 + inst * 0.95 + drums * 1.20 + onset * 1.8);
+      b.phase += b.wobSpeed * dt * (1.0 + inst * 1.55 + drums * 0.75 + b.impact * 1.6);
 
-      // Continuous shape morphing accelerated by instruments
-      s.morph += s.morphSpeed * dt * (1.0 + inst * 2.8 + onset * 0.55);
-      if (s.morph >= 1.0) {
-        s.morph -= 1.0;
-        s.shapeA = s.shapeB;
-        s.shapeB = (s.shapeA + 1 + Math.floor(Math.random() * 6)) % 7;
-        s.hollowA = s.hollowB;
-        s.hollowB = !deep && Math.random() < 0.30 ? 1 : 0;
-      }
-      const mSmooth = s.morph * s.morph * (3.0 - 2.0 * s.morph);
-      const hollow = s.hollowA + (s.hollowB - s.hollowA) * mSmooth;
-
-      // Band-specific responsiveness + full-mix coherence
-      const bandE = s.band === 0 ? (drums * 0.90 + onset * 0.55 + inst * 0.18)
-                  : s.band === 1 ? (inst * 0.90 + drums * 0.22 + vox * 0.22)
+      const bandE = b.band === 0 ? (drums * 0.90 + onset * 0.55 + inst * 0.18)
+                  : b.band === 1 ? (inst * 0.90 + drums * 0.22 + vox * 0.22)
                                  : (vox * 0.95 + inst * 0.22 + onset * 0.22);
-      s.energy += (Math.min(1.35, 0.26 + bandE) - s.energy) * Math.min(1, dt * 10);
+      b.energy += (Math.min(1.4, 0.28 + bandE) - b.energy) * Math.min(1, dt * 10);
 
-      // Pulse/scale kicks from drums + subtle breath from instruments
-      const breath = 1.0 + 0.06 * Math.sin(t * 0.95 + s.seed);
-      const pulse = (s.band === 0 ? 0.28 : 0.16) * drums + 0.16 * onset + 0.08 * inst;
-      s.r = s.baseR * (breath + pulse);
+      const breath = 1.0 + 0.065 * Math.sin(t * 0.95 + b.seed);
+      const pulse = (b.band === 0 ? 0.28 : 0.16) * drums + 0.15 * onset + 0.08 * inst;
+      b.r = b.baseR * (breath + pulse);
 
-      // Color cycling driven by vocals/leads + gentle drift (keeps pure neon chroma)
-      s.palMix += dt * (0.09 + vox * 0.95 + inst * 0.18);
-      if (s.palMix >= 1.0) {
-        s.palMix -= 1.0;
-        s.palIdx = s.palNext;
-        s.palNext = (s.palIdx + 1 + Math.floor(Math.random() * (pal.length - 1))) % pal.length;
+      const vNow = Math.hypot(b.vx, b.vy);
+      const stAmt = Math.min(0.42, vNow * (deep ? 0.65 : 0.92) + b.impact * 0.16);
+      const stX = vNow > 1e-4 ? (b.vx / vNow) * stAmt : 0;
+      const stY = vNow > 1e-4 ? (b.vy / vNow) * stAmt : 0;
+      const wobAmp = (deep ? 0.08 : 0.115) + inst * 0.115 + drums * 0.04;
+      const slosh = b.impact * 0.18 * Math.sin(b.phase * 3.8);
+
+      b.palMix += dt * (0.09 + vox * 0.95 + inst * 0.18);
+      if (b.palMix >= 1.0) {
+        b.palMix -= 1.0;
+        b.palIdx = b.palNext;
+        b.palNext = (b.palIdx + 1 + Math.floor(Math.random() * (pal.length - 1))) % pal.length;
       }
-      const cA = pal[s.palIdx], cB = pal[s.palNext];
-      const cm = s.palMix * s.palMix * (3.0 - 2.0 * s.palMix);
+      const cA = pal[b.palIdx], cB = pal[b.palNext];
+      const cm = b.palMix * b.palMix * (3.0 - 2.0 * b.palMix);
       let cr = cA[0] + (cB[0] - cA[0]) * cm;
       let cg = cA[1] + (cB[1] - cA[1]) * cm;
       let cb = cA[2] + (cB[2] - cA[2]) * cm;
 
-      // Vocal presence sweeps vivid color highlights without washing into grey
-      const vShift = Math.sin(this.vocalPhase + s.seed * 0.45) * 0.5 + 0.5;
-      const vLift = vox * (s.band === 2 ? 0.45 : 0.22);
-      const vcR = 0.20 + 0.80 * vShift;
-      const vcG = 0.90 - 0.55 * vShift;
-      const vcB = 1.00 - 0.20 * vShift;
-      cr = cr * (1.0 - vLift) + vcR * vLift;
-      cg = cg * (1.0 - vLift) + vcG * vLift;
-      cb = cb * (1.0 - vLift) + vcB * vLift;
+      const vShift = Math.sin(this.vocalPhase + b.seed * 0.45) * 0.5 + 0.5;
+      const vLift = vox * (b.band === 2 ? 0.45 : 0.22);
+      cr = cr * (1.0 - vLift) + (0.18 + 0.82 * vShift) * vLift;
+      cg = cg * (1.0 - vLift) + (0.92 - 0.52 * vShift) * vLift;
+      cb = cb * (1.0 - vLift) + (1.00 - 0.18 * vShift) * vLift;
 
       const off = i * 4;
-      this._pData[off] = s.x;
-      this._pData[off + 1] = s.y;
-      this._pData[off + 2] = s.r;
-      this._pData[off + 3] = s.angle;
+      this._bPosData[off] = b.x;
+      this._bPosData[off + 1] = b.y;
+      this._bPosData[off + 2] = b.r;
+      this._bPosData[off + 3] = slosh;
 
-      this._sData[off] = s.shapeA;
-      this._sData[off + 1] = s.shapeB;
-      this._sData[off + 2] = mSmooth;
-      this._sData[off + 3] = hollow;
+      this._bWobData[off] = stX;
+      this._bWobData[off + 1] = stY;
+      this._bWobData[off + 2] = wobAmp;
+      this._bWobData[off + 3] = b.phase;
 
-      this._cData[off] = cr;
-      this._cData[off + 1] = cg;
-      this._cData[off + 2] = cb;
-      this._cData[off + 3] = s.energy;
+      this._bColData[off] = cr;
+      this._bColData[off + 1] = cg;
+      this._bColData[off + 2] = cb;
+      this._bColData[off + 3] = b.energy;
+    }
+
+    for (let j = 0; j < 24; j++) {
+      const d = dList[j];
+      const off = j * 4;
+      if (!d.alive) {
+        this._dPosData[off] = 9;
+        this._dPosData[off + 1] = 9;
+        this._dPosData[off + 2] = 0;
+        this._dPosData[off + 3] = 0;
+        this._dVelData[off] = 1;
+        this._dVelData[off + 1] = 0;
+        this._dVelData[off + 2] = 0;
+        this._dVelData[off + 3] = 0;
+        continue;
+      }
+      d.age += dt;
+      const frac = d.age / Math.max(0.05, d.maxAge);
+      if (frac >= 1.0) {
+        d.alive = false;
+        this._dPosData[off + 2] = 0;
+        continue;
+      }
+
+      const curl = 0.08 + inst * 0.16;
+      d.vx += Math.sin(d.y * 5.0 + this.flowPhase) * curl * dt;
+      d.vy += Math.cos(d.x * 5.0 - this.flowPhase) * curl * dt;
+      const drag = Math.exp(-dt * (2.15 - drums * 0.35));
+      d.vx *= drag;
+      d.vy *= drag;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+
+      if (d.age > 0.24) {
+        for (let i = 3; i < 11; i++) {
+          const b = bList[i];
+          const dist = Math.hypot(d.x - b.x, d.y - b.y);
+          if (dist < b.r * 0.88 && (i !== d.parent || d.age > 0.50)) {
+            b.impact = Math.min(1.25, b.impact + 0.22);
+            d.alive = false;
+            break;
+          }
+        }
+        if (!d.alive) {
+          this._dPosData[off + 2] = 0;
+          continue;
+        }
+      }
+
+      const spd = Math.hypot(d.vx, d.vy);
+      if (spd > 1e-4) { d.ux = d.vx / spd; d.uy = d.vy / spd; }
+      const lifeEnv = 1.0 - frac * frac;
+      d.r = d.r0 * (0.36 + 0.64 * (1.0 - frac)) * (1.0 + onset * 0.20);
+      const streak = Math.min(0.062, spd * 0.080);
+
+      this._dPosData[off] = d.x;
+      this._dPosData[off + 1] = d.y;
+      this._dPosData[off + 2] = d.r;
+      this._dPosData[off + 3] = streak;
+
+      this._dVelData[off] = d.ux;
+      this._dVelData[off + 1] = d.uy;
+      this._dVelData[off + 2] = Math.max(0, Math.min(1, lifeEnv));
+      this._dVelData[off + 3] = d.hue;
     }
   },
 
   init() {
     this.canvas = document.getElementById('menuBg');
     if (!this.canvas || !ui.menu) return;
-    this.initShapes();
+    this.initLiquid();
     this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.stop(); this.gl = null; });
     this.canvas.addEventListener('webglcontextrestored', () => { this.setup(); this.sync(); });
     if (!this.setup()) return;
@@ -49992,9 +50206,11 @@ const MenuBackdrop = {
     this.uTime = gl.getUniformLocation(prog, 'uTime');
     this.uAudio = gl.getUniformLocation(prog, 'uAudio');
     this.uFx = gl.getUniformLocation(prog, 'uFx');
-    this.uP = gl.getUniformLocation(prog, 'uP') || gl.getUniformLocation(prog, 'uP[0]');
-    this.uS = gl.getUniformLocation(prog, 'uS') || gl.getUniformLocation(prog, 'uS[0]');
-    this.uC = gl.getUniformLocation(prog, 'uC') || gl.getUniformLocation(prog, 'uC[0]');
+    this.uBPos = gl.getUniformLocation(prog, 'uBPos') || gl.getUniformLocation(prog, 'uBPos[0]');
+    this.uBWob = gl.getUniformLocation(prog, 'uBWob') || gl.getUniformLocation(prog, 'uBWob[0]');
+    this.uBCol = gl.getUniformLocation(prog, 'uBCol') || gl.getUniformLocation(prog, 'uBCol[0]');
+    this.uDPos = gl.getUniformLocation(prog, 'uDPos') || gl.getUniformLocation(prog, 'uDPos[0]');
+    this.uDVel = gl.getUniformLocation(prog, 'uDVel') || gl.getUniformLocation(prog, 'uDVel[0]');
     this.resize();
     return true;
   },
@@ -50054,19 +50270,21 @@ const MenuBackdrop = {
     this.lastAudio.active = audio.active;
     this.lastAudio.live = !!audio.live;
 
-    this.updateShapes(dt, this.lastAudio);
+    this.updateLiquid(dt, this.lastAudio);
 
-    // Smooth-union molding radius driven cleanly by instruments + gentle ambient breath
+    // Smooth-union liquid viscosity / blending radius driven by instruments + subtle ambient pulse
     const breathK = 0.010 * Math.sin(this.simT * 0.65);
-    const foreK = 0.056 + breathK + this.lastAudio.instruments * 0.068 + this.lastAudio.drums * 0.016;
-    const deepK = 0.22 + breathK * 1.4 + this.lastAudio.instruments * 0.12;
+    const foreK = 0.052 + breathK + this.lastAudio.instruments * 0.044 + this.lastAudio.drums * 0.012;
+    const deepK = 0.22 + breathK * 1.4 + this.lastAudio.instruments * 0.11;
 
     gl.uniform1f(this.uTime, (now - this.t0) / 1000);
     gl.uniform4f(this.uAudio, this.lastAudio.drums, this.lastAudio.instruments, this.lastAudio.vocals, this.lastAudio.onset);
     gl.uniform4f(this.uFx, foreK, deepK, this.vocalPhase, this.lastAudio.active);
-    gl.uniform4fv(this.uP, this._pData);
-    gl.uniform4fv(this.uS, this._sData);
-    gl.uniform4fv(this.uC, this._cData);
+    gl.uniform4fv(this.uBPos, this._bPosData);
+    gl.uniform4fv(this.uBWob, this._bWobData);
+    gl.uniform4fv(this.uBCol, this._bColData);
+    gl.uniform4fv(this.uDPos, this._dPosData);
+    gl.uniform4fv(this.uDVel, this._dVelData);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 };

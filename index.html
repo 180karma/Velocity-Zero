@@ -4766,7 +4766,7 @@ function trophyCanvasTex(canvas, ru, rv) {
 }
 function trophyHeightToNormal(src, strength) {
   const w = src.width, h = src.height;
-  const srcData = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const srcData = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   const out = document.createElement('canvas');
   out.width = w;
   out.height = h;
@@ -4799,7 +4799,7 @@ function makeTrophyHeightField(seed, style) {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   const rng = mulberry32(hashStr(String(seed) + ':' + style) ^ 0x71A3);
   const mid = 148;
   ctx.fillStyle = trophyShade(mid);
@@ -9570,11 +9570,21 @@ const BulbVis = (function () {
         tU.uCamPos.value.setFromMatrixPosition(cam.matrixWorld);
         tU.uPix.value = 2 * Math.tan((cam.fov || 60) * Math.PI / 360) / h * 1.15;
         const prev = renderer.getRenderTarget();
-        renderer.setRenderTarget(rt);
-        renderer.render(traceScene, traceCam);
-        renderer.setRenderTarget(prev);
+        try {
+          renderer.setRenderTarget(rt);
+          renderer.render(traceScene, traceCam);
+        } finally {
+          renderer.setRenderTarget(prev);
+        }
         cU.uTexSize.value.set(w, h);
         cU.uView.value.set(size.x, size.y);
+      };
+      vis.onContextRestored = () => {
+        dropStaleDisposeListeners(rt);
+        dropStaleDisposeListeners(traceMat);
+        dropStaleDisposeListeners(quad.geometry);
+        capTex.forEach((t) => { dropStaleDisposeListeners(t); t.needsUpdate = true; });
+        traceMat.needsUpdate = true;
       };
       vis.dispose = () => { rt.dispose(); traceMat.dispose(); quad.geometry.dispose(); capTex.forEach((t) => t.dispose()); };
     } else {
@@ -9591,6 +9601,9 @@ const BulbVis = (function () {
         renderer.getDrawingBufferSize(size);
         syncShared(shared, scene, look);
         iU.uPix.value = 2 * Math.tan((cam.fov || 60) * Math.PI / 360) / Math.max(1, size.y) * 1.6;
+      };
+      vis.onContextRestored = () => {
+        capTex.forEach((t) => { dropStaleDisposeListeners(t); t.needsUpdate = true; });
       };
       vis.dispose = () => { capTex.forEach((t) => t.dispose()); };
     }
@@ -10076,23 +10089,34 @@ const AuroraVis = (function () {
       cU.uView.value.set(size.x, size.y);
 
       const prev = renderer.getRenderTarget();
-      pass(traceMat, traceRT);
-      // bloom: thresholded dual-filter down chain, then back up adding each level
-      let src = traceRT;
-      for (let i = 0; i < 3; i++) {
-        dU.uSrc.value = src.texture;
-        dU.uTexel.value.set(1 / src.width, 1 / src.height);
-        dU.uPre.value = i === 0 ? 1 : 0;
-        pass(downMat, down[i]);
-        src = down[i];
+      try {
+        pass(traceMat, traceRT);
+        // bloom: thresholded dual-filter down chain, then back up adding each level
+        let src = traceRT;
+        for (let i = 0; i < 3; i++) {
+          dU.uSrc.value = src.texture;
+          dU.uTexel.value.set(1 / src.width, 1 / src.height);
+          dU.uPre.value = i === 0 ? 1 : 0;
+          pass(downMat, down[i]);
+          src = down[i];
+        }
+        uU.uSrc.value = down[2].texture; uU.uAdd.value = down[1].texture;
+        uU.uTexel.value.set(1 / down[2].width, 1 / down[2].height);
+        pass(upMat, up[0]);
+        uU.uSrc.value = up[0].texture; uU.uAdd.value = down[0].texture;
+        uU.uTexel.value.set(1 / up[0].width, 1 / up[0].height);
+        pass(upMat, up[1]);
+      } finally {
+        renderer.setRenderTarget(prev);
       }
-      uU.uSrc.value = down[2].texture; uU.uAdd.value = down[1].texture;
-      uU.uTexel.value.set(1 / down[2].width, 1 / down[2].height);
-      pass(upMat, up[0]);
-      uU.uSrc.value = up[0].texture; uU.uAdd.value = down[0].texture;
-      uU.uTexel.value.set(1 / up[0].width, 1 / up[0].height);
-      pass(upMat, up[1]);
-      renderer.setRenderTarget(prev);
+    };
+    vis.onContextRestored = () => {
+      dropStaleDisposeListeners(traceRT);
+      down.forEach(dropStaleDisposeListeners);
+      up.forEach(dropStaleDisposeListeners);
+      dropStaleDisposeListeners(traceMat); dropStaleDisposeListeners(downMat); dropStaleDisposeListeners(upMat);
+      dropStaleDisposeListeners(quad.geometry);
+      traceMat.needsUpdate = downMat.needsUpdate = upMat.needsUpdate = true;
     };
     vis.dispose = () => {
       traceRT.dispose();
@@ -26160,6 +26184,7 @@ const PlanetForge = (function () {
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
+    tex.userData = { owned: true };
     tex.needsUpdate = true;
     return tex;
   }
@@ -26671,6 +26696,7 @@ const PlanetForge = (function () {
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
+    tex.userData = { owned: true };
     tex.needsUpdate = true;
     return tex;
   }
@@ -29964,6 +29990,14 @@ var CityForge = (function () {
     if (tr.P && tr.P[0]) updateStreaming(tr.P[0], 18, true);
     return group;
   }
+  function onContextRestored() {
+    for (const k in MAT) {
+      if (MAT[k]) { dropStaleDisposeListeners(MAT[k]); MAT[k].needsUpdate = true; }
+    }
+    for (let i = 0; i < TEX.length; i++) {
+      if (TEX[i]) { dropStaleDisposeListeners(TEX[i]); TEX[i].needsUpdate = true; }
+    }
+  }
   function dispose() {
     resetStream();
     disposeMats();
@@ -29974,7 +30008,7 @@ var CityForge = (function () {
 
   return {
     get ready() { return ready; },
-    init, densityAt, densitySmooth, build, update: updateStreaming, warm: (pos, b) => ({ live: updateStreaming(pos, b, true) }), dispose
+    init, densityAt, densitySmooth, build, update: updateStreaming, warm: (pos, b) => ({ live: updateStreaming(pos, b, true) }), onContextRestored, dispose
   };
 })();
 
@@ -31627,7 +31661,7 @@ function makeCraftBumpMap(seedKey, kind) {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   const rng = mulberry32(hashStr(String(seedKey) + ':' + kind));
   const mid = 150;
   ctx.fillStyle = 'rgb(' + mid + ',' + mid + ',' + mid + ')';
@@ -32518,7 +32552,7 @@ function makeHullGlyphAtlas(decal) {
   const size = 256;
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   ctx.clearRect(0, 0, size, size);
   const pattern = decal.pattern || '';
@@ -33865,6 +33899,7 @@ function makeRaceNumTexture(digits, hex, font) {
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.userData = { owned: true };
   return tex;
 }
 
@@ -34526,7 +34561,7 @@ function fitBannerText(ctx, text, maxW, weight, px, family, minPx) {
 /** Expand glyph alpha so hull bump can be flattened a little past the strokes. */
 function dilateGlyphAlpha(canvas, radius) {
   const W = canvas.width, H = canvas.height;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   const src = ctx.getImageData(0, 0, W, H).data;
   const out = new Uint8Array(W * H);
@@ -34595,7 +34630,7 @@ function knockoutHullBumpWithName(bumpTex, moldGeo, mask) {
   if (!bumpTex || !mask || !moldGeo || !moldGeo.attributes) return;
   const canvas = bumpTex.image;
   if (!canvas || !canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return;
   const BW = canvas.width, BH = canvas.height;
   const pos = moldGeo.attributes.position;
@@ -34684,7 +34719,7 @@ function makeNameBannerTexture(parts, fontA, fontB, fillHex, dual) {
   const W = 1024, H = 256;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   ctx.clearRect(0, 0, W, H);
   const fillCol = new THREE.Color(hexCss(fillHex));
@@ -34730,6 +34765,7 @@ function makeNameBannerTexture(parts, fontA, fontB, fillHex, dual) {
     paint(line, mid, 128, nounPx, 'center');
   }
   tex.userData = tex.userData || {};
+  tex.userData.owned = true;
   tex.userData.glyphPad = dilateGlyphAlpha(c, Math.max(10, (nounPx * 0.12) | 0));
   tex.needsUpdate = true;
   return tex;
@@ -36078,6 +36114,7 @@ function makeStickerTexture(sticker) {
   tex.generateMipmaps = false;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.userData = tex.userData || {};
+  tex.userData.owned = true;
   tex.userData.aspect = W / H;
   const fillCol = new THREE.Color(hexCss(sticker.color));
   const fill = '#' + fillCol.getHexString();
@@ -36151,6 +36188,7 @@ function makeDashMaskTex(tr) {
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
+  tex.userData = { owned: true };
   tex.needsUpdate = true;
   return tex;
 }
@@ -37413,8 +37451,30 @@ function holdLiveryProgram(mat) {
   if (!mat.userData) mat.userData = {};
   mat.userData.holdProgram = true;
 }
+const _MAT_TEX_KEYS = ['map', 'bumpMap', 'normalMap', 'emissiveMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'aoMap', 'lightMap', 'envMap'];
+function disposeOwnedMaterialTextures(m) {
+  if (!m) return;
+  for (let i = 0; i < _MAT_TEX_KEYS.length; i++) {
+    const t = m[_MAT_TEX_KEYS[i]];
+    if (t && t.isTexture && t.userData && t.userData.owned) {
+      t.dispose();
+      m[_MAT_TEX_KEYS[i]] = null;
+    }
+  }
+  if (m.uniforms) {
+    for (const k in m.uniforms) {
+      const u = m.uniforms[k];
+      const t = u && u.value;
+      if (t && t.isTexture && t.userData && t.userData.owned) {
+        t.dispose();
+        u.value = null;
+      }
+    }
+  }
+}
 function disposeMeshMaterial(m) {
   if (!m || (m.userData && m.userData.holdProgram)) return;
+  disposeOwnedMaterialTextures(m);
   if (m.dispose) m.dispose();
 }
 
@@ -43482,12 +43542,92 @@ function queueBarge(dir) {
 }
 
 let renderer, scene, camera, sun, trackVis, terrainVis, liquidVis, skyVis, sceneryVis, hemi;
+let rendererContextLost = false;
+
+function blurInside(el) {
+  if (!el) return;
+  const ae = document.activeElement;
+  if (ae && ae !== document.body && el.contains(ae) && typeof ae.blur === 'function') {
+    try { ae.blur(); } catch (e) { /* ignore */ }
+  }
+}
+
+function replaceCanvasNode(canvas) {
+  if (!canvas || !canvas.parentNode) return null;
+  const fresh = canvas.cloneNode(false);
+  canvas.parentNode.replaceChild(fresh, canvas);
+  return fresh;
+}
+
+function dropStaleDisposeListeners(obj) {
+  if (obj && obj._listeners && obj._listeners.dispose) delete obj._listeners.dispose;
+}
+
+function refreshSceneAfterContextRestore(targetScene) {
+  if (!targetScene) return;
+  targetScene.traverse(o => {
+    if (!o) return;
+    if (o.geometry) dropStaleDisposeListeners(o.geometry);
+    if (o.userData) {
+      if (o.userData.bumpMaps) {
+        for (let i = 0; i < o.userData.bumpMaps.length; i++) {
+          const t = o.userData.bumpMaps[i];
+          if (t && t.isTexture) { dropStaleDisposeListeners(t); t.needsUpdate = true; }
+        }
+      }
+      if (o.userData.bulbVis && o.userData.bulbVis.onContextRestored) o.userData.bulbVis.onContextRestored();
+      if (o.userData.auroraVis && o.userData.auroraVis.onContextRestored) o.userData.auroraVis.onContextRestored();
+    }
+    if (!o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (let i = 0; i < mats.length; i++) {
+      const m = mats[i];
+      if (!m) continue;
+      dropStaleDisposeListeners(m);
+      if (m.userData) {
+        if (m.userData.stoneTex) { dropStaleDisposeListeners(m.userData.stoneTex); m.userData.stoneTex.needsUpdate = true; }
+        if (m.userData.sandTex) { dropStaleDisposeListeners(m.userData.sandTex); m.userData.sandTex.needsUpdate = true; }
+        if (m.userData.bulbShadeTex) { dropStaleDisposeListeners(m.userData.bulbShadeTex); m.userData.bulbShadeTex.needsUpdate = true; }
+      }
+      for (let k = 0; k < _MAT_TEX_KEYS.length; k++) {
+        const t = m[_MAT_TEX_KEYS[k]];
+        if (t && t.isTexture) {
+          if (t.userData && t.userData.owned) dropStaleDisposeListeners(t);
+          t.needsUpdate = true;
+        }
+      }
+      if (m.uniforms) {
+        for (const uk in m.uniforms) {
+          const u = m.uniforms[uk];
+          if (u && u.value && u.value.isTexture) {
+            if (u.value.userData && u.value.userData.owned) dropStaleDisposeListeners(u.value);
+            u.value.needsUpdate = true;
+          }
+        }
+      }
+      m.needsUpdate = true;
+    }
+  });
+}
+
+function recoverRendererContext() {
+  rendererContextLost = false;
+  if (!renderer) return;
+  if (innerWidth > 0 && innerHeight > 0) {
+    renderer.setPixelRatio(screenPixelRatio());
+    renderer.setSize(innerWidth, innerHeight);
+  }
+  if (typeof CityForge !== 'undefined' && CityForge.onContextRestored) CityForge.onContextRestored();
+  refreshSceneAfterContextRestore(scene);
+  if (scene && camera && G.state !== 'menu' && !raceLoading) renderWorld();
+}
 
 function clearPauseMenu() {
   G.paused = false;
   HowTo.close();
   const el = document.getElementById('pauseMenu');
   if (!el) return;
+  blurInside(el);
   el.classList.remove('show');
   el.setAttribute('aria-hidden', 'true');
 }
@@ -43649,9 +43789,14 @@ function initScene(tr) {
   sceneryVis = buildScenery(tr);
   scene.add(sceneryVis);
   const bulbVis = sceneryVis.userData && sceneryVis.userData.bulbVis;
-  if (bulbVis) scene.onBeforeRender = (r, s, cam) => bulbVis.prerender(r, s, cam);
   const auroraVis = sceneryVis.userData && sceneryVis.userData.auroraVis;
-  if (auroraVis) scene.onBeforeRender = (r, s, cam) => auroraVis.prerender(r, s, cam);
+  if (bulbVis && auroraVis) {
+    scene.onBeforeRender = (r, s, cam) => { bulbVis.prerender(r, s, cam); auroraVis.prerender(r, s, cam); };
+  } else if (bulbVis) {
+    scene.onBeforeRender = (r, s, cam) => bulbVis.prerender(r, s, cam);
+  } else if (auroraVis) {
+    scene.onBeforeRender = (r, s, cam) => auroraVis.prerender(r, s, cam);
+  }
   trackVis = buildTrackMesh(tr);
   scene.add(trackVis.mesh); scene.add(trackVis.rails); addAboveTrack(trackVis.dashes); scene.add(trackVis.struct);
   trackVis.tunnel = buildTunnelGauntlet(tr);
@@ -43677,10 +43822,19 @@ function disposeScene() {
   if (typeof PlanetSun !== 'undefined') PlanetSun.dispose();
   if (typeof CityForge !== 'undefined' && CityForge.dispose) CityForge.dispose();
   if (!scene) return;
+  scene.onBeforeRender = function () {};
   scene.traverse(o => {
     if (o.userData && o.userData.bumpMaps) {
       o.userData.bumpMaps.forEach(t => t && t.dispose && t.dispose());
       o.userData.bumpMaps = null;
+    }
+    if (o.userData && o.userData.planetLod) {
+      if (o.userData.planetLod.dispose) o.userData.planetLod.dispose();
+      o.userData.planetLod = null;
+    }
+    if (o.userData && o.userData.moonLod) {
+      if (o.userData.moonLod.dispose) o.userData.moonLod.dispose();
+      o.userData.moonLod = null;
     }
     if (o.userData && o.userData.bulbVis) {
       o.userData.bulbVis.dispose();
@@ -43706,6 +43860,7 @@ function disposeScene() {
           x.userData.bulbShadeTex.dispose();
           x.userData.bulbShadeTex = null;
         }
+        disposeOwnedMaterialTextures(x);
         if (x && x.dispose) x.dispose();
       });
     }
@@ -44314,6 +44469,7 @@ async function warmRaceTerrain() {
 function closeStakePick() {
   stakePickPending = null;
   if (!ui.stakePick) return;
+  blurInside(ui.stakePick);
   ui.stakePick.classList.remove('show');
   ui.stakePick.setAttribute('aria-hidden', 'true');
 }
@@ -44487,6 +44643,7 @@ function playEntryFeeAnim(enter, trackName, onDone) {
     if (ui.credDisplay) ui.credDisplay.textContent = fmtCredits(endBal);
     ui.feePay.classList.add('done');
     setTimeout(() => {
+      blurInside(ui.feePay);
       ui.feePay.classList.remove('show', 'done');
       ui.feePay.setAttribute('aria-hidden', 'true');
       if (ui.credPill) ui.credPill.classList.remove('paying');
@@ -44608,6 +44765,10 @@ async function startRace(seedStr, opts) {
   if (ui.retryBtn) ui.retryBtn.disabled = true;
   CupStage.close({ quiet: true });
   CupTrophy.sleep();
+  if (typeof CraftPortrait !== 'undefined' && CraftPortrait.release) CraftPortrait.release();
+  if (typeof TrophyCabinet !== 'undefined' && TrophyCabinet.preview) TrophyCabinet.sleep();
+  if (typeof HistPeek !== 'undefined' && HistPeek.preview) HistPeek.close();
+  if (typeof TrophyLab !== 'undefined' && TrophyLab.preview) TrophyLab.close();
   LoadScreen.show('Aligning launch grid…', 0.06);
   ui.menu.style.display = 'none';
   ui.results.style.display = 'none';
@@ -46495,7 +46656,14 @@ function updateCamera(dt) {
     look.copy(p.pos).addScaledVector(p.fwd, 6).addScaledVector(p.up, 1.15);
     camPos.lerp(desired, 1 - Math.exp(-(p.airborne ? 7 : 12) * dt));
   }
-  camUp.lerp(p.up, 1 - Math.exp(-7 * dt)).normalize();
+  if (!isFinite(camPos.x) || !isFinite(camPos.y) || !isFinite(camPos.z)) camPos.copy(desired);
+  if (!isFinite(camLook.x) || !isFinite(camLook.y) || !isFinite(camLook.z)) camLook.copy(look);
+  camUp.lerp(p.up, 1 - Math.exp(-7 * dt));
+  if (!isFinite(camUp.x) || !isFinite(camUp.y) || !isFinite(camUp.z) || camUp.lengthSq() < 1e-6) {
+    camUp.copy(p.up);
+  } else {
+    camUp.normalize();
+  }
   camLook.lerp(look, 1 - Math.exp(-16 * dt));
   if (G.track && G.track.bulb) BulbZone.keepOut(G.track.bulb, camPos, 5);
   camera.position.copy(camPos);
@@ -46551,7 +46719,6 @@ const SPEED_FX = {
   tick(dt) {
     const ctx = this.ctx;
     if (!ctx) return;
-    ctx.clearRect(0, 0, this.w, this.h);
     const p = G.player;
     const kmh = p ? p.speed * 6.7 : 0;
     let k = 0;
@@ -46559,7 +46726,13 @@ const SPEED_FX = {
       k = clamp((kmh - SPEED_LINE_KMH) / 800, 0, 1);
       if (k > 0 && p.boostT > 0) k = Math.min(1, k + 0.18);
     }
-    if (k < 0.02) { this.streaks.length = 0; return; }
+    if (k < 0.02) {
+      this.streaks.length = 0;
+      if (this._dirty) { ctx.clearRect(0, 0, this.w, this.h); this._dirty = false; }
+      return;
+    }
+    ctx.clearRect(0, 0, this.w, this.h);
+    this._dirty = true;
     const n = (14 + k * 42) | 0;
     while (this.streaks.length < n) this.streaks.push(this.make());
     if (this.streaks.length > n) this.streaks.length = n;
@@ -47531,6 +47704,13 @@ const PerfMon = {
 };
 
 function renderWorld() {
+  if (rendererContextLost || !renderer || !scene || !camera) return;
+  const gl = renderer.getContext && renderer.getContext();
+  if (gl && gl.isContextLost && gl.isContextLost()) {
+    rendererContextLost = true;
+    return;
+  }
+  renderer.setRenderTarget(null);
   renderer.render(scene, camera);
   if (PerfMon.on && renderer.info && renderer.info.render) PerfMon.noteDraws(renderer.info.render.calls);
 }
@@ -48346,6 +48526,7 @@ const Controls = {
     this.cancelListen();
     const modal = document.getElementById('controlsModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -48684,6 +48865,7 @@ const About = {
   close() {
     const modal = document.getElementById('aboutModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -48707,6 +48889,7 @@ const HowTo = {
   close() {
     const modal = document.getElementById('howToModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -48761,6 +48944,7 @@ const CareerHistory = {
     if (typeof TrophyCabinet !== 'undefined') TrophyCabinet.sleep();
     const modal = document.getElementById('historyModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -48985,8 +49169,16 @@ const TrophyCabinet = {
     });
   },
   sleep() {
-    if (this.preview && this.preview.clearCraft) this.preview.clearCraft();
-    if (this.preview && this.preview.render) this.preview.render();
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (this.preview) {
+      if (this.preview.dispose) this.preview.dispose();
+      else if (this.preview.clearCraft) this.preview.clearCraft();
+      this.preview = null;
+    }
+    if (this._canvas) {
+      replaceCanvasNode(this._canvas);
+      this._canvas = null;
+    }
   },
   isActive() {
     const root = this.root;
@@ -49005,10 +49197,13 @@ const TrophyCabinet = {
     if (!canvas) return null;
     if (this.preview && this._canvas === canvas && this.preview.renderer) return this.preview;
     if (this.preview) {
-      if (this.preview.raf) cancelAnimationFrame(this.preview.raf);
-      this.preview.raf = 0;
-      if (this.preview.clearCraft) this.preview.clearCraft();
-      if (this.preview.renderer) this.preview.renderer.dispose();
+      if (this.preview.dispose) this.preview.dispose();
+      else {
+        if (this.preview.raf) cancelAnimationFrame(this.preview.raf);
+        this.preview.raf = 0;
+        if (this.preview.clearCraft) this.preview.clearCraft();
+        if (this.preview.renderer) this.preview.renderer.dispose();
+      }
       this.preview = null;
     }
     this._canvas = canvas;
@@ -49139,7 +49334,13 @@ const CupTrophy = {
     });
   },
   sleep() {
-    if (this.preview) this.preview.clearCraft();
+    if (this.preview) {
+      if (this.preview.dispose) this.preview.dispose();
+      else this.preview.clearCraft();
+      this.preview = null;
+    }
+    if (this.canvas && this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+    this.canvas = null;
     this.key = '';
   }
 };
@@ -49489,7 +49690,7 @@ const MenuBackdrop = {
     this.sync();
   },
   setup() {
-    const gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+    const gl = this.canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
     if (!gl) return false;
     const sh = (type, src) => {
       const s = gl.createShader(type);
@@ -49533,6 +49734,8 @@ const MenuBackdrop = {
     this.gl.uniform2f(this.uRes, w, h);
   },
   visible() {
+    const ss = document.getElementById('startScreen');
+    if (ss && ss.classList.contains('show') && !ss.classList.contains('hide')) return false;
     return !!ui.menu && ui.menu.style.display !== 'none' && !document.hidden;
   },
   sync() {
@@ -50164,6 +50367,7 @@ const CupStage = {
   close(opts) {
     const stage = document.getElementById('cupStage');
     if (!stage || !stage.classList.contains('show')) return;
+    blurInside(stage);
     stage.classList.remove('show', 'intro', 'round', 'finale', 'win');
     stage.setAttribute('aria-hidden', 'true');
     this.confetti(0);
@@ -50333,6 +50537,7 @@ const UpgradeBay = {
     pendingUpgradeKey = null;
     const modal = ui.upgradeModal || document.getElementById('upgradeModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -50352,6 +50557,7 @@ const ConfirmDialog = {
   close(ok) {
     const modal = document.getElementById('confirmModal');
     if (modal) {
+      blurInside(modal);
       modal.classList.remove('show');
       modal.setAttribute('aria-hidden', 'true');
     }
@@ -50508,6 +50714,7 @@ const DevOptions = {
   },
   close() {
     if (!this.isOpen()) return;
+    blurInside(ui.devOptions);
     ui.devOptions.classList.remove('show');
     ui.devOptions.setAttribute('aria-hidden', 'true');
   },
@@ -50870,7 +51077,7 @@ const PvButtons = {
   caretIndexAt(e) {
     const inp = ui.seed, rec = this.rects.find(r => r.el === inp);
     if (!inp || !rec) return 0;
-    const c = ui.preview, r = c.getBoundingClientRect(), ctx = c.getContext('2d');
+    const c = ui.preview, r = c.getBoundingClientRect(), ctx = c.getContext('2d', { willReadFrequently: true });
     const localX = (e.clientX - r.left - c.clientLeft) - (rec.x + this.seedPad) + this.seedScroll;
     const val = inp.value || '';
     if (localX <= 0) return 0;
@@ -50912,7 +51119,7 @@ const PvButtons = {
       // circuit here (buildTrack is hundreds of ms) froze the page every blink
       // while a new seed was still settling, and hitched it the rest of the time.
       if (!this.force && shot && shot.width === c.width && shot.height === c.height) {
-        const ctx = c.getContext('2d');
+        const ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.putImageData(shot, 0, 0);
         const k = PV.k || 1;
@@ -51247,7 +51454,7 @@ function drawPreview(seedStr) {
   const seed = hashStr(String(seedStr || 'ZERO'));
   const tr = (G.preview && G.preview.seed === seed) ? G.preview : buildTrack(seed, seedStr);
   G.preview = tr;
-  const c = ui.preview, ctx = c.getContext('2d');
+  const c = ui.preview, ctx = c.getContext('2d', { willReadFrequently: true });
   const cw = c.clientWidth, ch = c.clientHeight;
   if (cw > 0 && ch > 0) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -52051,6 +52258,7 @@ function showWelcomeGuide() {
 
 function hideWelcomeGuide() {
   if (!ui.welcomeGuide) return;
+  blurInside(ui.welcomeGuide);
   ui.welcomeGuide.classList.remove('show');
   ui.welcomeGuide.setAttribute('aria-hidden', 'true');
   markGuideSeen();
@@ -53488,8 +53696,19 @@ function makeOrbitPreview(getCanvas) {
     init() {
       const canvas = getCanvas();
       if (!canvas) return;
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      this._lost = false;
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false });
       this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+      canvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        this._lost = true;
+      }, false);
+      canvas.addEventListener('webglcontextrestored', () => {
+        this._lost = false;
+        refreshSceneAfterContextRestore(this.scene);
+        this.resize();
+        this.render();
+      }, false);
       this.resize();
       this.scene = new THREE.Scene();
       this.camera = new THREE.PerspectiveCamera(38, canvas.clientWidth / Math.max(1, canvas.clientHeight), 0.2, 80);
@@ -53606,12 +53825,40 @@ function makeOrbitPreview(getCanvas) {
         applyZoom(1);
       });
 
-      addEventListener('resize', () => {
+      this._onResize = () => {
         const canvas = getCanvas();
         if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) { this._hidden = true; return; }
         this.resize(); this.render();
-      });
+      };
+      addEventListener('resize', this._onResize);
       this.startLoop();
+    },
+
+    dispose(opts) {
+      if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+      if (this._onResize) { removeEventListener('resize', this._onResize); this._onResize = null; }
+      this.clearCraft();
+      if (this.scene) {
+        this.scene.traverse(o => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach(disposeMeshMaterial);
+          }
+        });
+      }
+      if (this.renderer) {
+        if (!opts || opts.forceContextLoss !== false) {
+          try { if (this.renderer.forceContextLoss) this.renderer.forceContextLoss(); } catch (e) { /* ignore */ }
+        }
+        try { this.renderer.dispose(); } catch (e) { /* ignore */ }
+      }
+      this.renderer = null;
+      this.scene = null;
+      this.camera = null;
+      this.light = null;
+      this.fill = null;
+      this._lost = false;
     },
 
     startLoop() {
@@ -53823,7 +54070,9 @@ function makeOrbitPreview(getCanvas) {
     },
 
     render() {
-      if (!this.renderer || !this.camera) return;
+      if (!this.renderer || !this.camera || this._lost) return;
+      const gl = this.renderer.getContext && this.renderer.getContext();
+      if (gl && gl.isContextLost && gl.isContextLost()) { this._lost = true; return; }
       if (this.craft) previewHullCoat(this.craft, (this.lastTick || performance.now()) * 0.001);
       const ce = Math.cos(this.el), se = Math.sin(this.el);
       const lx = this.lookX || 0, ly = this.lookY, lz = this.lookZ || 0;
@@ -53842,8 +54091,10 @@ const ShopPreview = makeOrbitPreview(() => ui.shopCraftPreview);
 let shopInspectOfferId = null;
 
 const CraftPortrait = {
-  canvas: null, renderer: null, scene: null, camera: null,
+  canvas: null, renderer: null, scene: null, camera: null, _idleT: 0,
   ensure() {
+    clearTimeout(this._idleT);
+    this._idleT = 0;
     if (this.renderer) return true;
     if (typeof THREE === 'undefined') return false;
     try {
@@ -53851,7 +54102,7 @@ const CraftPortrait = {
       this.canvas.width = HISTORY_PHOTO_W;
       this.canvas.height = HISTORY_PHOTO_H;
       this.renderer = new THREE.WebGLRenderer({
-        canvas: this.canvas, antialias: true, alpha: false, preserveDrawingBuffer: true,
+        canvas: this.canvas, antialias: true, alpha: false, preserveDrawingBuffer: false,
       });
       this.renderer.setPixelRatio(1);
       this.renderer.setSize(HISTORY_PHOTO_W, HISTORY_PHOTO_H, false);
@@ -53954,7 +54205,30 @@ const CraftPortrait = {
         this.camera.aspect = HISTORY_PHOTO_W / HISTORY_PHOTO_H;
         this.camera.updateProjectionMatrix();
       }
+      clearTimeout(this._idleT);
+      this._idleT = setTimeout(() => this.release(), 2500);
     }
+  },
+  release() {
+    clearTimeout(this._idleT);
+    this._idleT = 0;
+    if (this.scene) {
+      this.scene.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) {
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          mats.forEach(disposeMeshMaterial);
+        }
+      });
+    }
+    if (this.renderer) {
+      try { if (this.renderer.forceContextLoss) this.renderer.forceContextLoss(); } catch (e) { /* ignore */ }
+      try { this.renderer.dispose(); } catch (e) { /* ignore */ }
+    }
+    this.renderer = null;
+    this.scene = null;
+    this.camera = null;
+    this.canvas = null;
   }
 };
 
@@ -54132,10 +54406,18 @@ const HistPeek = {
   close() {
     const modal = document.getElementById('histPeekModal');
     if (modal) {
+      blurInside(modal);
       modal.classList.remove('show');
       modal.setAttribute('aria-hidden', 'true');
     }
-    if (this.preview && this.preview.clearCraft) this.preview.clearCraft();
+    if (this.preview) {
+      if (this.preview.dispose) this.preview.dispose();
+      else if (this.preview.clearCraft) this.preview.clearCraft();
+      this.preview = null;
+      const cv = ui.histPeekView || document.getElementById('histPeekView');
+      const fresh = replaceCanvasNode(cv);
+      if (fresh) ui.histPeekView = fresh;
+    }
   },
   isOpen() {
     const modal = document.getElementById('histPeekModal');
@@ -54353,11 +54635,19 @@ const TrophyLab = {
   close() {
     const modal = ui.trophyLabModal || document.getElementById('trophyLabModal');
     if (modal) {
+      blurInside(modal);
       modal.classList.remove('show');
       modal.setAttribute('aria-hidden', 'true');
     }
     clearTimeout(this.rebuildT);
-    if (this.preview && this.preview.clearCraft) this.preview.clearCraft();
+    if (this.preview) {
+      if (this.preview.dispose) this.preview.dispose();
+      else if (this.preview.clearCraft) this.preview.clearCraft();
+      this.preview = null;
+      const cv = ui.trophyLabView || document.getElementById('trophyLabView');
+      const fresh = replaceCanvasNode(cv);
+      if (fresh) ui.trophyLabView = fresh;
+    }
   },
   toggle() {
     if (this.isOpen()) this.close();
@@ -54713,6 +55003,7 @@ const StartScreen = {
         if (typeof clearShopInspect === 'function') clearShopInspect();
         if (typeof closeStakePick === 'function') closeStakePick();
         if (ui.welcomeGuide) {
+          blurInside(ui.welcomeGuide);
           ui.welcomeGuide.classList.remove('show');
           ui.welcomeGuide.setAttribute('aria-hidden', 'true');
         }
@@ -54819,6 +55110,7 @@ const StartScreen = {
     this.root.classList.remove('hide');
     this.root.classList.add('show');
     this.root.setAttribute('aria-hidden', 'false');
+    if (typeof MenuBackdrop !== 'undefined') MenuBackdrop.sync();
     this.bindUi();
     this.resize();
     this.startLoop();
@@ -54833,13 +55125,16 @@ const StartScreen = {
     this.stopLoop();
     try { SFX.ensure(); SFX.play('launch'); } catch (e) { /* ignore */ }
     if (this.root) {
+      blurInside(this.root);
       this.root.classList.add('hide');
       this.root.setAttribute('aria-hidden', 'true');
     }
+    if (typeof MenuBackdrop !== 'undefined') MenuBackdrop.sync();
     const wait = this.reduce ? 0 : 560;
     setTimeout(() => {
       if (this.root) this.root.classList.remove('show', 'hide');
       this.teardown();
+      if (typeof MenuBackdrop !== 'undefined') MenuBackdrop.sync();
     }, wait);
   },
 
@@ -55367,6 +55662,7 @@ const GameMusicPlayer = {
   close() {
     const modal = document.getElementById('jukeboxModal');
     if (!modal) return;
+    blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
   },
@@ -56178,11 +56474,20 @@ async function boot() {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(screenPixelRatio());
   renderer.setSize(innerWidth, innerHeight);
+  renderer.domElement.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    rendererContextLost = true;
+  }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', () => {
+    recoverRendererContext();
+  }, false);
   document.getElementById('view').appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.6, Math.max(16000, CFG.WORLD * 1.7));
   addEventListener('resize', () => {
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    if (innerWidth > 0 && innerHeight > 0) {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    }
     StartScreen.resize();
     SPEED_FX.resize();
   });
@@ -56286,6 +56591,7 @@ async function boot() {
           clearShopInspect();
           closeStakePick();
           if (ui.welcomeGuide) {
+            blurInside(ui.welcomeGuide);
             ui.welcomeGuide.classList.remove('show');
             ui.welcomeGuide.setAttribute('aria-hidden', 'true');
           }
@@ -56330,6 +56636,7 @@ async function boot() {
       clearShopInspect();
       closeStakePick();
       if (ui.welcomeGuide) {
+        blurInside(ui.welcomeGuide);
         ui.welcomeGuide.classList.remove('show');
         ui.welcomeGuide.setAttribute('aria-hidden', 'true');
       }

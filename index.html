@@ -18870,7 +18870,7 @@ function fullPipeTarget(tr, i, r) {
   if (!nav.active) return null;
   const N = tr.N;
   const look = (i + 20) % N;
-  const k = new THREE.Vector3().crossVectors(tr.T[look], tr.T[(look + 1) % N]).dot(tr.U[look]);
+  const k = _v4.crossVectors(tr.T[look], tr.T[(look + 1) % N]).dot(tr.U[look]);
   const side = Math.sign(k) || (r && Math.sign(r.a)) || 1;
   const outside = side * 0.28;
   let aim = outside;
@@ -41501,6 +41501,7 @@ const _dmgFlashRed = new THREE.Color(0xff2222);
 const _dmgFlashEm = new THREE.Color(0x880808);
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(),
   _v4 = new THREE.Vector3(), _grav = new THREE.Vector3(), _spinQ = new THREE.Quaternion(),
+  _meshM = new THREE.Matrix4(), _unitY = new THREE.Vector3(0, 1, 0),
   _pA = { x: 0, y: 0, ux: 0, uy: 0 }, _pB = { x: 0, y: 0, ux: 0, uy: 0 };
 
 class Racer {
@@ -41854,7 +41855,7 @@ class Racer {
     // centrifugal auto-line: hug the curve on open road. In a full pipe it
     // walks the walls, so hold a straight line and let steer pick the exit.
     const i2 = (i + 1) % tr.N;
-    const k = new THREE.Vector3().crossVectors(tr.T[i], tr.T[i2]).dot(tr.U[i]) / Math.max(0.5, tr.segLen[i]);
+    const k = _v4.crossVectors(tr.T[i], tr.T[i2]).dot(tr.U[i]) / Math.max(0.5, tr.segLen[i]);
     let angAcc = closed ? 0 : (k * this.speed * this.speed * 0.55 * rightComp) / CFG.PIPE_R;
     if (closed) this.railGda *= Math.exp(-10 * dt);
 
@@ -41922,8 +41923,8 @@ class Racer {
     if (input.steer) {
       const spinLock = this.hitSpinDur > 0 ? 0.05 : 1;
       const steerRate = (input.slide ? 3.0 : 2.2) * (0.62 + 0.38 * (1 - clamp(this.speed / 210, 0, 1)));
-      const q = new THREE.Quaternion().setFromAxisAngle(this.up, -input.steer * steerRate * spinLock * dt);
-      this.fwd.applyQuaternion(q).normalize();
+      _spinQ.setFromAxisAngle(this.up, -input.steer * steerRate * spinLock * dt);
+      this.fwd.applyQuaternion(_spinQ).normalize();
     }
 
     /* longitudinal: thrust purely along the nose */
@@ -42012,9 +42013,8 @@ class Racer {
     if (this.hitSpinDur > 0) steer *= 0.05;
     const thr = input ? input.throttle : 0;
     const slide = input ? input.slide : 0;
-    const trackNormal = new THREE.Vector3();
-    surfacePointF(this.tr, this.fi(), this.a, _v1, trackNormal, null);
-    const skyH = Math.max(0, _v2.subVectors(this.pos, _v1).dot(trackNormal));
+    surfacePointF(this.tr, this.fi(), this.a, _v1, _v4, null);
+    const skyH = Math.max(0, _v2.subVectors(this.pos, _v1).dot(_v4));
     const inAtmo = inPlanetAtmosphere(this.tr, this.pos);
     const skyMul = (this.tr.planet && inAtmo) ? 1 : skyGravPullMul(this, skyH);
     const terrGrav = this.isPlayer && !this.autoPilot && this.airTime > CFG.AIR_TERR_T
@@ -42029,22 +42029,22 @@ class Racer {
         gravDown(this.tr, this.pos, _grav);
         this.vel.addScaledVector(_grav, CFG.GRAV * 1.45 * dt * skyMul);
       } else {
-        this.vel.addScaledVector(trackNormal, -trackPull);
+        this.vel.addScaledVector(_v4, -trackPull);
       }
     } else if (terrGrav) {
       // off the ribbon long enough — landscape gravity replaces AG track pull
       this.vel.y -= CFG.GRAV * 1.45 * dt * skyMul;
     } else {
-      this.vel.addScaledVector(trackNormal, -trackPull);
+      this.vel.addScaledVector(_v4, -trackPull);
     }
     if (thr) this.vel.addScaledVector(this.fwd, 14 * dt * thr);
 
     // air steer: yaw about craft up and bend the flight path with it
     if (steer) {
       const steerRate = (slide ? 2.8 : 2.05) * (0.68 + 0.32 * (1 - clamp(this.speed / 210, 0, 1)));
-      const q = new THREE.Quaternion().setFromAxisAngle(this.up, -steer * steerRate * dt);
-      this.fwd.applyQuaternion(q).normalize();
-      this.vel.applyQuaternion(q);
+      _spinQ.setFromAxisAngle(this.up, -steer * steerRate * dt);
+      this.fwd.applyQuaternion(_spinQ).normalize();
+      this.vel.applyQuaternion(_spinQ);
       this.right.crossVectors(this.fwd, this.up);
       if (this.right.lengthSq() > 1e-6) {
         this.right.normalize();
@@ -42273,11 +42273,10 @@ class Racer {
     this.hitT = 0.5;
   }
   syncMesh() {
-    const mrx = new THREE.Matrix4();
     _v1.copy(this.right); _v2.copy(this.up); _v3.copy(this.fwd).negate();
-    mrx.makeBasis(_v1, _v2, _v3);
+    _meshM.makeBasis(_v1, _v2, _v3);
     this.mesh.position.copy(this.pos);
-    this.mesh.quaternion.setFromRotationMatrix(mrx);
+    this.mesh.quaternion.setFromRotationMatrix(_meshM);
     this.mesh.rotateZ(-this.bank);
     if (this.spinPhase) this.mesh.rotateY(this.spinPhase);
     const camDist = (typeof camera !== 'undefined' && camera)
@@ -42485,7 +42484,7 @@ class Racer {
         const prev = fx.hist[i + 1] || hp;
         _v1.subVectors(hp, prev);
         if (_v1.lengthSq() > 1e-6) {
-          b.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _v1.normalize());
+          b.mesh.quaternion.setFromUnitVectors(_unitY, _v1.normalize());
         }
         const sc = (0.22 - u * 0.14) * (0.75 + intensity * 0.45) * (0.9 + spdN * 0.25);
         b.mesh.scale.set(sc * 0.7, sc * (1.4 + spdN * 0.8), sc * 0.7);
@@ -44880,7 +44879,7 @@ function aiInput(r, dt) {
   const pipeW = pipeWeightAt(tr, ahead);
   const pipeNav = fullPipeNav(tr, i);
   // aim for the racing line: inside of upcoming curvature, plus personality drift
-  const k = new THREE.Vector3().crossVectors(tr.T[ahead], tr.T[(ahead + 1) % tr.N]).dot(tr.U[ahead]);
+  const k = _v4.crossVectors(tr.T[ahead], tr.T[(ahead + 1) % tr.N]).dot(tr.U[ahead]);
   let target = clamp(-k * 260, -0.9, 0.9) * (1 - pipeW * 0.55);
   if (!pipeNav.active) target += Math.sin(G.raceTime * 0.5 + r.aiPhase) * 0.22 * (1 + pipeW);
   const pipeAim = fullPipeTarget(tr, i, r);
@@ -45389,7 +45388,7 @@ function autoPilotInput(r, dt) {
   const fullLim = aLimitAt(tr, ahead);
   const lim = wall.safe;
   const pipeNav = fullPipeNav(tr, i);
-  const k = new THREE.Vector3().crossVectors(tr.T[ahead], tr.T[(ahead + 1) % N]).dot(tr.U[ahead]);
+  const k = _v4.crossVectors(tr.T[ahead], tr.T[(ahead + 1) % N]).dot(tr.U[ahead]);
   const pipeAim = fullPipeTarget(tr, i, r);
 
   let gapDist = 999;
@@ -46671,7 +46670,8 @@ function updateHUD() {
     }
   }
   ui.lap.textContent = clamp(p.lap + 1, 1, CFG.LAPS) + '/' + CFG.LAPS;
-  ui.place.innerHTML = p.place + '<sup>' + (['st', 'nd', 'rd'][p.place - 1] || 'th') + '</sup>';
+  const placeHtml = p.place + '<sup>' + (['st', 'nd', 'rd'][p.place - 1] || 'th') + '</sup>';
+  if (ui.place._html !== placeHtml) { ui.place._html = placeHtml; ui.place.innerHTML = placeHtml; }
   if (ui.place && ui.place.parentElement) {
     ui.place.parentElement.classList.toggle('lead', p.place === 1);
     ui.place.parentElement.classList.toggle('podium', p.place > 1 && p.place <= 3);
@@ -46702,6 +46702,9 @@ function updateHUD() {
     const list = p.items || [];
     slots.forEach((slot, i) => {
       const id = list[i];
+      const sig = id ? (id + (i === 0 ? Controls.primaryLabel('item') : '')) : '';
+      if (slot._sig === sig) return;
+      slot._sig = sig;
       if (id) {
         const label = ITEM_LABEL[id] || id;
         slot.classList.add('held');
@@ -50808,6 +50811,20 @@ const PvButtons = {
     this.raf = requestAnimationFrame(() => {
       this.raf = 0;
       if (!ui.preview || !G.preview) return;
+      const c = ui.preview;
+      const shot = this.trackShot;
+      // caret blink, hover and press only change the button bar. Rebuilding the
+      // circuit here (buildTrack is hundreds of ms) froze the page every blink
+      // while a new seed was still settling, and hitched it the rest of the time.
+      if (!this.force && shot && shot.width === c.width && shot.height === c.height) {
+        const ctx = c.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.putImageData(shot, 0, 0);
+        const k = PV.k || 1;
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        this.paint(ctx, c.width / k, c.height / k);
+        return;
+      }
       if (this.force || this.signature() !== this.painted) drawPreview(shownPreviewSeed());
     });
   },
@@ -51268,6 +51285,9 @@ function drawPreview(seedStr) {
       '</div>';
   }
   refreshWagerUI();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  PvButtons.trackShot = ctx.getImageData(0, 0, c.width, c.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
   PvButtons.paint(ctx, W, H);
 }
 
@@ -53491,7 +53511,11 @@ function makeOrbitPreview(getCanvas) {
         applyZoom(1);
       });
 
-      addEventListener('resize', () => { this.resize(); this.render(); });
+      addEventListener('resize', () => {
+        const canvas = getCanvas();
+        if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) { this._hidden = true; return; }
+        this.resize(); this.render();
+      });
       this.startLoop();
     },
 
@@ -53500,6 +53524,12 @@ function makeOrbitPreview(getCanvas) {
       this.lastTick = performance.now();
       const step = (now) => {
         this.raf = requestAnimationFrame(step);
+        const canvas = getCanvas();
+        // a hidden canvas (menu closed, modal shut) still holds its last buffer size,
+        // so rendering here kept a second full scene running through every race
+        const shown = !!(canvas && canvas.isConnected && canvas.clientWidth > 1 && canvas.clientHeight > 1);
+        if (!shown) { this._hidden = true; return; }
+        if (this._hidden) { this._hidden = false; this.resize(); }
         const dt = Math.min(0.05, (now - this.lastTick) / 1000);
         this.lastTick = now;
         if (!this.renderer) return;

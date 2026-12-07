@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>VELOCITY ZERO — procedural circuit racer</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2196,7 +2200,7 @@ body.ap-look.ap-look-drag #view canvas{cursor:grabbing}
   z-index: 30;
   justify-content: space-between;
   align-items: flex-end;
-  padding: env(safe-area-inset-top, 20px) env(safe-area-inset-right, 24px) env(safe-area-inset-bottom, 24px) env(safe-area-inset-left, 24px);
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
 }
 body.touch-device #touch-controls {
   display: flex;
@@ -3344,6 +3348,193 @@ body.touch-device #hud-pause-btn:active {
 @media(prefers-reduced-motion:reduce){
   .gear-menu{animation:none}
   .gear-btn svg{transition:none}
+}
+
+/* ---------- Mobile fullscreen & safe-area layout (phones & tablets only) ---------- */
+@media (pointer: coarse) {
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+html.mobile-fs,
+html.mobile-fs body {
+  position: fixed;
+  inset: 0;
+  width: var(--vvw, 100dvw);
+  height: var(--vvh, 100dvh);
+  min-height: 100dvh;
+  max-height: var(--vvh, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html.mobile-fs #view,
+html.mobile-fs #loadScreen,
+html.mobile-fs #startScreen,
+html.mobile-fs #menu,
+html.mobile-fs #hud,
+html.mobile-fs #results,
+html.mobile-fs #pauseMenu,
+html.mobile-fs #celebrate,
+html.mobile-fs #cupStage,
+html.mobile-fs #shopModal,
+html.mobile-fs #jukeboxModal,
+html.mobile-fs #controlsModal,
+html.mobile-fs #howToModal,
+html.mobile-fs #aboutModal,
+html.mobile-fs #historyModal,
+html.mobile-fs #histPeekModal,
+html.mobile-fs #trophyLabModal,
+html.mobile-fs #upgradeModal,
+html.mobile-fs #welcomeGuide,
+html.mobile-fs #feePay,
+html.mobile-fs #stakePick,
+html.mobile-fs #confirmModal,
+html.mobile-fs #devOptions,
+html.mobile-fs #portrait-warning {
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: var(--vvw, 100dvw);
+  height: var(--vvh, 100dvh);
+}
+html.mobile-fs #view canvas,
+html.mobile-fs #startCraftView,
+html.mobile-fs #menuBg,
+html.mobile-fs #speedStreaks {
+  width: 100% !important;
+  height: 100% !important;
+}
+html.mobile-fs #loadScreen {
+  padding:
+    max(20px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+}
+html.mobile-fs .start-content {
+  padding:
+    calc(clamp(14px, 4vh, 48px) + env(safe-area-inset-top, 0px))
+    calc(clamp(18px, 4.5vw, 72px) + env(safe-area-inset-right, 0px))
+    calc(clamp(14px, 4vh, 48px) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(18px, 4.5vw, 72px) + env(safe-area-inset-left, 0px));
+}
+html.mobile-fs .start-plaque {
+  right: calc(clamp(18px, 5vw, 72px) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(38px, 10vh, 88px) + env(safe-area-inset-bottom, 0px));
+}
+html.mobile-fs .start-foot {
+  left: calc(clamp(18px, 4vw, 56px) + env(safe-area-inset-left, 0px));
+  right: calc(clamp(18px, 4vw, 56px) + env(safe-area-inset-right, 0px));
+  bottom: calc(clamp(10px, 2.5vh, 28px) + env(safe-area-inset-bottom, 0px));
+}
+html.mobile-fs #menu {
+  padding:
+    calc(clamp(8px, 1.4vh, 16px) + env(safe-area-inset-top, 0px))
+    calc(clamp(12px, 2vw, 22px) + env(safe-area-inset-right, 0px))
+    calc(clamp(8px, 1.4vh, 16px) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(12px, 2vw, 22px) + env(safe-area-inset-left, 0px)) !important;
+}
+html.mobile-fs #hud .hud-frame {
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  right: calc(8px + env(safe-area-inset-right, 0px)) !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  left: calc(8px + env(safe-area-inset-left, 0px)) !important;
+}
+html.mobile-fs #music-player {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: calc(14px + env(safe-area-inset-left, 0px));
+}
+html.mobile-fs #music-player.in-race {
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: auto;
+  left: auto;
+}
+html.mobile-fs #results {
+  padding:
+    calc(10px + env(safe-area-inset-top, 0px))
+    calc(12px + env(safe-area-inset-right, 0px))
+    calc(10px + env(safe-area-inset-bottom, 0px))
+    calc(12px + env(safe-area-inset-left, 0px)) !important;
+}
+html.mobile-fs #pauseMenu,
+html.mobile-fs #celebrate,
+html.mobile-fs #cupStage,
+html.mobile-fs #shopModal,
+html.mobile-fs #jukeboxModal,
+html.mobile-fs #controlsModal,
+html.mobile-fs #howToModal,
+html.mobile-fs #aboutModal,
+html.mobile-fs #historyModal,
+html.mobile-fs #histPeekModal,
+html.mobile-fs #trophyLabModal,
+html.mobile-fs #upgradeModal,
+html.mobile-fs #welcomeGuide,
+html.mobile-fs #feePay,
+html.mobile-fs #stakePick,
+html.mobile-fs #confirmModal,
+html.mobile-fs #devOptions {
+  padding:
+    calc(clamp(8px, 2vh, 20px) + env(safe-area-inset-top, 0px))
+    calc(clamp(10px, 2vw, 20px) + env(safe-area-inset-right, 0px))
+    calc(clamp(8px, 2vh, 20px) + env(safe-area-inset-bottom, 0px))
+    calc(clamp(10px, 2vw, 20px) + env(safe-area-inset-left, 0px));
+}
+html.mobile-fs #portrait-warning {
+  padding:
+    calc(24px + env(safe-area-inset-top, 0px))
+    calc(24px + env(safe-area-inset-right, 0px))
+    calc(24px + env(safe-area-inset-bottom, 0px))
+    calc(24px + env(safe-area-inset-left, 0px));
+}
+html.mobile-fs .shop-modal,
+html.mobile-fs .jukebox-card,
+html.mobile-fs .controls-card,
+html.mobile-fs .howto-card,
+html.mobile-fs .history-card,
+html.mobile-fs .res {
+  max-height: 100% !important;
+  max-width: 100% !important;
+}
+@media (max-height: 520px) {
+  html.mobile-fs .start-content {
+    padding:
+      calc(18px + env(safe-area-inset-top, 0px))
+      calc(18px + env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px))
+      calc(18px + env(safe-area-inset-left, 0px));
+  }
+  html.mobile-fs .start-plaque {
+    right: calc(18px + env(safe-area-inset-right, 0px));
+    bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  }
+  html.mobile-fs .start-foot {
+    left: calc(18px + env(safe-area-inset-left, 0px));
+    right: calc(18px + env(safe-area-inset-right, 0px));
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  html.mobile-fs #menu {
+    padding:
+      calc(6px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(6px + env(safe-area-inset-bottom, 0px))
+      calc(12px + env(safe-area-inset-left, 0px)) !important;
+  }
+  html.mobile-fs #results {
+    padding:
+      calc(6px + env(safe-area-inset-top, 0px))
+      calc(10px + env(safe-area-inset-right, 0px))
+      calc(6px + env(safe-area-inset-bottom, 0px))
+      calc(10px + env(safe-area-inset-left, 0px)) !important;
+  }
 }
 </style>
 </head>
@@ -20469,18 +20660,19 @@ function clearPtsFloats() {
 function projectPtsAnchor(out) {
   const p = G.player;
   if (!p || !camera) return false;
+  const vp = typeof MobileFullscreen !== 'undefined' ? MobileFullscreen.viewportSize() : { w: innerWidth, h: innerHeight };
   if (G.camMode === 1 && G.state === 'race') {
-    out.x = innerWidth * 0.5;
-    out.y = innerHeight * 0.36;
+    out.x = vp.w * 0.5;
+    out.y = vp.h * 0.36;
     return true;
   }
   _ptsWorld.copy(p.pos).addScaledVector(p.up, 3.35);
   camera.updateMatrixWorld();
   _ptsNdc.copy(_ptsWorld).project(camera);
   if (!isFinite(_ptsNdc.x) || !isFinite(_ptsNdc.y) || _ptsNdc.z < -1 || _ptsNdc.z > 1) return false;
-  out.x = (_ptsNdc.x * 0.5 + 0.5) * innerWidth;
-  out.y = (-_ptsNdc.y * 0.5 + 0.5) * innerHeight;
-  if (out.x < -80 || out.x > innerWidth + 80 || out.y < -80 || out.y > innerHeight + 80) return false;
+  out.x = (_ptsNdc.x * 0.5 + 0.5) * vp.w;
+  out.y = (-_ptsNdc.y * 0.5 + 0.5) * vp.h;
+  if (out.x < -80 || out.x > vp.w + 80 || out.y < -80 || out.y > vp.h + 80) return false;
   return true;
 }
 
@@ -43613,9 +43805,10 @@ function refreshSceneAfterContextRestore(targetScene) {
 function recoverRendererContext() {
   rendererContextLost = false;
   if (!renderer) return;
-  if (innerWidth > 0 && innerHeight > 0) {
+  const vp = typeof MobileFullscreen !== 'undefined' ? MobileFullscreen.viewportSize() : { w: innerWidth, h: innerHeight };
+  if (vp.w > 0 && vp.h > 0) {
     renderer.setPixelRatio(screenPixelRatio());
-    renderer.setSize(innerWidth, innerHeight);
+    renderer.setSize(vp.w, vp.h);
   }
   if (typeof CityForge !== 'undefined' && CityForge.onContextRestored) CityForge.onContextRestored();
   refreshSceneAfterContextRestore(scene);
@@ -46699,7 +46892,8 @@ const SPEED_FX = {
   resize() {
     if (!this.canvas) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    const w = innerWidth, h = innerHeight;
+    const vp = typeof MobileFullscreen !== 'undefined' ? MobileFullscreen.viewportSize() : { w: innerWidth, h: innerHeight };
+    const w = vp.w, h = vp.h;
     this.canvas.width = Math.max(1, (w * dpr) | 0);
     this.canvas.height = Math.max(1, (h * dpr) | 0);
     this.w = this.canvas.width;
@@ -55688,8 +55882,9 @@ const StartScreen = {
 
   resize() {
     if (!this.renderer || !this.canvas) return;
-    const w = Math.max(1, innerWidth);
-    const h = Math.max(1, innerHeight);
+    const vp = typeof MobileFullscreen !== 'undefined' ? MobileFullscreen.viewportSize() : { w: innerWidth, h: innerHeight };
+    const w = Math.max(1, vp.w);
+    const h = Math.max(1, vp.h);
     this.renderer.setSize(w, h, false);
     if (this.camera) {
       this.camera.aspect = w / h;
@@ -57133,6 +57328,208 @@ const GameMusicPlayer = {
   }
 };
 
+const MobileFullscreen = {
+  active: false,
+  coarse: false,
+  _bound: false,
+  _pending: false,
+  _blocked: false,
+  _enteredOnce: false,
+  _userExited: false,
+  _lastW: 0,
+  _lastH: 0,
+
+  detect() {
+    const mm = window.matchMedia;
+    this.coarse = !!(mm && (mm('(pointer: coarse)').matches || mm('(any-pointer: coarse) and (hover: none)').matches));
+    const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || (navigator.msMaxTouchPoints || 0) > 0;
+    return this.coarse || touch;
+  },
+
+  isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  },
+
+  canRequest() {
+    const docEl = document.documentElement;
+    if (!docEl) return false;
+    if (document.fullscreenEnabled === false && document.webkitFullscreenEnabled === false) return false;
+    return !!(docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen);
+  },
+
+  viewportSize() {
+    if (this.active && window.visualViewport) {
+      const vv = window.visualViewport;
+      if (!vv.scale || vv.scale <= 1.02) {
+        const w = Math.round(vv.width || innerWidth || 0);
+        const h = Math.round(vv.height || innerHeight || 0);
+        if (w > 0 && h > 0) return { w, h };
+      }
+    }
+    return {
+      w: Math.max(1, Math.round(innerWidth || document.documentElement.clientWidth || 1)),
+      h: Math.max(1, Math.round(innerHeight || document.documentElement.clientHeight || 1))
+    };
+  },
+
+  syncViewport(triggerResize = true) {
+    const { w, h } = this.viewportSize();
+    const docEl = document.documentElement;
+    if (this.active) {
+      if (w !== this._lastW || h !== this._lastH) {
+        this._lastW = w;
+        this._lastH = h;
+        docEl.style.setProperty('--vvw', w + 'px');
+        docEl.style.setProperty('--vvh', h + 'px');
+      }
+      docEl.classList.toggle('is-fullscreen', this.isFullscreen());
+      if (!isTextEntryTarget(document.activeElement) && (window.scrollX || window.scrollY)) {
+        try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+      }
+    }
+    if (triggerResize) resizeViewportTargets();
+  },
+
+  lockLandscape() {
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        const p = screen.orientation.lock('landscape');
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    } catch (e) { /* ignore */ }
+  },
+
+  request(opts) {
+    if (!this.active) return false;
+    if (this.isFullscreen()) return true;
+    const force = !!(opts && opts.force);
+    const fromClick = !!(opts && opts.fromClick);
+    if (!force && (this._userExited || this._blocked || this._pending)) return false;
+    if (!this.canRequest()) {
+      this._blocked = true;
+      this.syncViewport(true);
+      return false;
+    }
+    const docEl = document.documentElement;
+    this._pending = true;
+    let res;
+    try {
+      if (docEl.requestFullscreen) {
+        try {
+          res = docEl.requestFullscreen({ navigationUI: 'hide' });
+        } catch (e) {
+          res = docEl.requestFullscreen();
+        }
+      } else if (docEl.webkitRequestFullscreen) {
+        res = docEl.webkitRequestFullscreen();
+      } else if (docEl.msRequestFullscreen) {
+        res = docEl.msRequestFullscreen();
+      }
+    } catch (e) {
+      this._pending = false;
+      if (fromClick) this._blocked = true;
+      this.syncViewport(true);
+      return false;
+    }
+
+    const onSuccess = () => {
+      this._pending = false;
+      this._enteredOnce = true;
+      this._userExited = false;
+      this.syncViewport(true);
+      setTimeout(() => this.syncViewport(true), 120);
+      this.lockLandscape();
+    };
+    const onFail = () => {
+      this._pending = false;
+      if (fromClick) this._blocked = true;
+      this.syncViewport(true);
+    };
+
+    if (res && typeof res.then === 'function') {
+      res.then(onSuccess, onFail);
+    } else {
+      this._pending = false;
+      setTimeout(() => {
+        if (this.isFullscreen()) onSuccess();
+        else onFail();
+      }, 60);
+    }
+    return true;
+  },
+
+  init() {
+    if (this._bound) return;
+    this._bound = true;
+    this.active = this.detect();
+    if (!this.active) return;
+
+    document.documentElement.classList.add('mobile-fs');
+    if (document.body) document.body.classList.add('touch-device');
+    this.syncViewport(false);
+
+    const onViewportChange = () => this.syncViewport(true);
+    const onOrientationChange = () => {
+      this.syncViewport(true);
+      setTimeout(() => this.syncViewport(true), 120);
+      setTimeout(() => this.syncViewport(true), 360);
+    };
+    const onFsChange = () => {
+      const nowFs = this.isFullscreen();
+      if (nowFs) {
+        this._enteredOnce = true;
+        this._userExited = false;
+      } else if (this._enteredOnce) {
+        this._userExited = true;
+      }
+      this.syncViewport(true);
+      setTimeout(() => this.syncViewport(true), 120);
+    };
+
+    addEventListener('orientationchange', onOrientationChange, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onViewportChange, { passive: true });
+      window.visualViewport.addEventListener('scroll', () => {
+        if (!isTextEntryTarget(document.activeElement) && (window.scrollX || window.scrollY)) {
+          try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+        }
+        this.syncViewport(true);
+      }, { passive: true });
+    }
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    document.addEventListener('MSFullscreenChange', onFsChange);
+
+    const onGesture = (e) => {
+      if (this.isFullscreen() || this._userExited || this._blocked) return;
+      if (isTextEntryTarget(e.target)) return;
+      if (e.type === 'pointerup' && !this.coarse && e.pointerType === 'mouse') return;
+      if (e.type === 'click' && !this.coarse && e.pointerType === 'mouse') return;
+      this.request({ fromClick: e.type === 'click' });
+    };
+    document.addEventListener('touchend', onGesture, { capture: true, passive: true });
+    document.addEventListener('pointerup', onGesture, { capture: true, passive: true });
+    document.addEventListener('click', onGesture, { capture: true, passive: true });
+  }
+};
+
+function resizeViewportTargets() {
+  const { w, h } = MobileFullscreen.viewportSize();
+  if (renderer && camera && w > 0 && h > 0) {
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  if (typeof StartScreen !== 'undefined' && StartScreen.resize) StartScreen.resize();
+  if (typeof SPEED_FX !== 'undefined' && SPEED_FX.resize) SPEED_FX.resize();
+  if (typeof MenuBackdrop !== 'undefined' && MenuBackdrop.visible && MenuBackdrop.visible()) {
+    MenuBackdrop.resize();
+    MenuBackdrop.draw(performance.now());
+  }
+  if (typeof CraftPreview !== 'undefined' && CraftPreview._onResize) CraftPreview._onResize();
+  if (typeof ShopPreview !== 'undefined' && ShopPreview._onResize) ShopPreview._onResize();
+}
+
 function initTouchControls() {
   const btnAcc = document.getElementById('btn-acc');
   const btnBoost = document.getElementById('btn-boost');
@@ -57141,17 +57538,8 @@ function initTouchControls() {
   const btnRight = document.getElementById('btn-right');
   const hudPause = document.getElementById('hud-pause-btn');
 
-  // Request fullscreen on first user interaction for mobile
   const goFullscreen = () => {
-    if (document.fullscreenElement) return;
-    const docEl = document.documentElement;
-    if (docEl.requestFullscreen) {
-      docEl.requestFullscreen().catch(() => {});
-    } else if (docEl.webkitRequestFullscreen) {
-      docEl.webkitRequestFullscreen();
-    } else if (docEl.msRequestFullscreen) {
-      docEl.msRequestFullscreen();
-    }
+    MobileFullscreen.request();
   };
 
   const setupBtn = (btn, action, valueOn, valueOff) => {
@@ -57210,6 +57598,7 @@ function screenPixelRatio() {
 }
 
 async function boot() {
+  MobileFullscreen.init();
   LoadScreen.show('Booting systems…', 0.04, { tips: false });
   grab();
   if (typeof DevOptions !== 'undefined') DevOptions.bind();
@@ -57224,9 +57613,10 @@ async function boot() {
   await nextFrame();
 
   LoadScreen.set(0.16, 'Allocating renderer…');
+  const initVp = MobileFullscreen.viewportSize();
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(screenPixelRatio());
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(initVp.w, initVp.h);
   renderer.domElement.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     rendererContextLost = true;
@@ -57235,14 +57625,9 @@ async function boot() {
     recoverRendererContext();
   }, false);
   document.getElementById('view').appendChild(renderer.domElement);
-  camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.6, Math.max(16000, CFG.WORLD * 1.7));
+  camera = new THREE.PerspectiveCamera(70, initVp.w / initVp.h, 0.6, Math.max(16000, CFG.WORLD * 1.7));
   addEventListener('resize', () => {
-    if (innerWidth > 0 && innerHeight > 0) {
-      renderer.setSize(innerWidth, innerHeight);
-      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-    }
-    StartScreen.resize();
-    SPEED_FX.resize();
+    MobileFullscreen.syncViewport(true);
   });
   ui.mini.width = MM.w; ui.mini.height = MM.h;
 
@@ -57871,8 +58256,8 @@ async function boot() {
     });
   });
 
-  // Detect touch device and initialize touch controls
-  if (('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0) {
+  // Detect touch / coarse-pointer device and initialize touch controls
+  if (MobileFullscreen.active || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0) {
     document.body.classList.add('touch-device');
   }
   initTouchControls();

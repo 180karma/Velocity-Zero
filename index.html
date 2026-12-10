@@ -181,81 +181,66 @@ sup{font-size:.55em;letter-spacing:0}
 
 .menu-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
   gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;min-height:0}
-.menu-guide{grid-column:1/-1;display:none;align-items:center;gap:10px 12px;flex-wrap:wrap;
-  padding:8px 12px;border:1px solid rgba(77,226,255,.42);border-radius:10px;
-  background:linear-gradient(96deg,rgba(10,20,44,.94),rgba(14,16,38,.88) 65%,rgba(36,12,28,.82));
-  box-shadow:0 6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
-  position:relative;overflow:hidden}
-.menu-guide.show{display:flex}
-.menu-guide .guide-head{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.menu-guide .guide-step{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;
-  color:#04121a;background:var(--ion);border:1px solid var(--ion);border-radius:5px;padding:4px 8px;white-space:nowrap;flex-shrink:0}
-.menu-guide .guide-dots{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.menu-guide .guide-dots i{display:block;width:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);transition:background .2s,box-shadow .2s}
-.menu-guide .guide-dots i.done{background:#2dff9a;box-shadow:0 0 8px rgba(45,255,154,.45)}
-.menu-guide .guide-dots i.cur{background:var(--ion);box-shadow:0 0 10px rgba(77,226,255,.65)}
-.menu-guide .guide-main{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
-.menu-guide .guide-copy{font-size:12px;letter-spacing:.03em;line-height:1.38;color:#dce8ff;font-style:normal;font-weight:500}
-.menu-guide .guide-copy b{color:var(--ion);font-weight:700;font-style:normal}
-.menu-guide .guide-copy em{font-style:normal;font-weight:700;color:var(--sulphur)}
-.menu-guide .guide-keys{display:none;flex-wrap:wrap;gap:4px 6px;align-items:center}
-.menu-guide .guide-keys.show{display:flex}
-.guide-key-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;
-  border:1px solid rgba(77,226,255,.24);background:rgba(4,8,20,.72);
-  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;color:#c9dcff;white-space:nowrap}
-.guide-key-pill b{color:var(--sulphur);font-weight:700}
-.menu-guide .guide-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
-.menu-guide .guide-actions .btn{padding:7px 12px;font-size:10px;letter-spacing:.14em;width:auto;margin:0}
-.tut-bar{display:none;align-items:center;gap:10px;padding:7px 11px;border-radius:8px;flex-shrink:0;
-  border:1px solid rgba(77,226,255,.45);
-  background:linear-gradient(96deg,rgba(77,226,255,.16),rgba(14,18,40,.92) 60%,rgba(255,216,77,.1));
-  box-shadow:0 0 18px rgba(77,226,255,.14);text-align:left}
-.tut-bar.show{display:flex}
-.tut-bar.done{border-color:rgba(45,255,154,.55);background:linear-gradient(96deg,rgba(45,255,154,.18),rgba(8,22,20,.92))}
-.tut-bar .tut-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
-  color:#04121a;background:var(--ion);border-radius:4px;padding:3px 7px;white-space:nowrap;flex-shrink:0}
-.tut-bar.done .tut-tag{background:#2dff9a}
-.tut-bar .tut-msg{flex:1;min-width:0;font-size:11px;line-height:1.35;letter-spacing:.03em;color:#e6f0ff}
-.tut-bar .tut-msg b{color:var(--ion);font-weight:700}
-.tut-bar .tut-msg em{font-style:normal;color:var(--sulphur);font-weight:700}
-.tut-bar .tut-acts{display:flex;gap:6px;flex-shrink:0}
-.tut-bar .tut-acts .btn{padding:5px 10px;font-size:9px;letter-spacing:.14em;width:auto;margin:0}
-#upgradeModal .tut-bar{margin:8px 16px 0}
-#stakePick .tut-bar{margin:0 0 10px}
 .howto-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .guide-pulse{animation:guidePulse 1.4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(77,226,255,.45)!important;border-color:var(--ion)!important}
 @keyframes guidePulse{
   0%,100%{box-shadow:0 0 0 0 rgba(77,226,255,.18)}
   50%{box-shadow:0 0 0 6px rgba(77,226,255,.26),0 0 20px rgba(77,226,255,.45)}
 }
-#welcomeGuide{display:none;position:fixed;inset:0;z-index:72;align-items:center;justify-content:center;
-  padding:clamp(10px,2.5vh,24px);
-  background:rgba(4,6,16,.84);backdrop-filter:blur(8px);pointer-events:auto}
-#welcomeGuide.show{display:flex}
-.welcome-card{width:min(520px,94vw);max-height:92vh;overflow-y:auto;padding:22px 22px 18px;text-align:left;position:relative}
-.welcome-card .lbl{margin-bottom:4px}
-#welcomeTitle{font-size:21px;font-weight:700;letter-spacing:.24em;margin-bottom:6px;
-  background:linear-gradient(96deg,#fff,var(--ion) 55%,var(--plasma));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-#welcomeLead{font-size:12px;letter-spacing:.05em;color:var(--mist);line-height:1.45;margin-bottom:14px}
-.welcome-steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.welcome-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;
-  border:1px solid rgba(255,255,255,.09);background:rgba(7,10,28,.72);
-  border-radius:8px}
-.welcome-steps .n{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--ion);
-  min-width:24px;height:24px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;border-radius:6px;background:rgba(77,226,255,.08)}
-.welcome-steps .t{font-size:11px;letter-spacing:.05em;line-height:1.35;color:#eaf2ff}
-.welcome-steps .t b{color:#fff}
-.welcome-steps .t span{display:block;margin-top:3px;font-size:10px;letter-spacing:.02em;
-  color:rgba(176,196,232,.72);font-style:normal;font-weight:400;text-transform:none}
-.welcome-keys{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;margin:0 0 14px;border-radius:8px;
-  border:1px solid rgba(77,226,255,.22);background:rgba(6,12,28,.72)}
-.welcome-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
-.welcome-actions .btn{min-width:100px;padding:10px 14px;width:auto;margin:0}
-.welcome-actions .btn.go{flex:1}
+
+/* ---------- floating button-pointing tutorial overlay (zero layout impact) ---------- */
+#tutOverlay{display:none;position:fixed;inset:0;z-index:82;pointer-events:none;overflow:hidden}
+#tutOverlay.show{display:block}
+#tutSpot{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;border-radius:10px;
+  border:2px solid var(--ion);
+  box-shadow:0 0 0 3px rgba(77,226,255,.26),0 0 24px rgba(77,226,255,.55),inset 0 0 12px rgba(77,226,255,.14);
+  animation:tutSpotPulse 1.35s ease-in-out infinite}
+#tutOverlay.done #tutSpot{border-color:#2dff9a;
+  box-shadow:0 0 0 3px rgba(45,255,154,.26),0 0 24px rgba(45,255,154,.55),inset 0 0 12px rgba(45,255,154,.14)}
+@keyframes tutSpotPulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(77,226,255,.22),0 0 18px rgba(77,226,255,.42),inset 0 0 8px rgba(77,226,255,.12)}
+  50%{box-shadow:0 0 0 6px rgba(77,226,255,.32),0 0 30px rgba(77,226,255,.68),inset 0 0 14px rgba(77,226,255,.2)}
+}
+#tutCard{position:fixed;left:0;top:0;width:min(316px,calc(100vw - 24px));pointer-events:auto;
+  padding:10px 12px;border-radius:10px;border:1px solid rgba(77,226,255,.72);
+  background:linear-gradient(155deg,rgba(10,18,42,.97),rgba(6,10,24,.96) 70%,rgba(28,10,26,.95));
+  box-shadow:0 14px 36px rgba(0,0,0,.72),0 0 24px rgba(77,226,255,.26),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);color:#e6f0ff;text-align:left}
+#tutOverlay.done #tutCard{border-color:rgba(45,255,154,.78);
+  box-shadow:0 14px 36px rgba(0,0,0,.72),0 0 24px rgba(45,255,154,.26)}
+#tutArrow{position:absolute;width:12px;height:12px;background:#0a132c;
+  border-left:1.5px solid rgba(77,226,255,.85);border-top:1.5px solid rgba(77,226,255,.85);
+  pointer-events:none}
+#tutOverlay.done #tutArrow{border-color:rgba(45,255,154,.85)}
+#tutCard[data-side="bottom"] #tutArrow{top:-7px;transform:translateX(-50%) rotate(45deg)}
+#tutCard[data-side="top"] #tutArrow{bottom:-7px;transform:translateX(-50%) rotate(225deg)}
+#tutCard[data-side="right"] #tutArrow{left:-7px;transform:translateY(-50%) rotate(-45deg)}
+#tutCard[data-side="left"] #tutArrow{right:-7px;transform:translateY(-50%) rotate(135deg)}
+#tutCard .tut-head{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+#tutCard .tut-step{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
+  color:#04121a;background:var(--ion);border-radius:4px;padding:2px 6px;white-space:nowrap;flex-shrink:0}
+#tutOverlay.done #tutCard .tut-step{background:#2dff9a}
+#tutCard .tut-dots{display:flex;align-items:center;gap:3px;flex:1;min-width:0}
+#tutCard .tut-dots i{display:block;width:10px;height:3px;border-radius:2px;background:rgba(255,255,255,.16);transition:background .18s}
+#tutCard .tut-dots i.done{background:#2dff9a;box-shadow:0 0 6px rgba(45,255,154,.45)}
+#tutCard .tut-dots i.cur{background:var(--ion);box-shadow:0 0 8px rgba(77,226,255,.65)}
+#tutCard .tut-head-acts{display:flex;align-items:center;gap:5px;flex-shrink:0}
+#tutCard .tut-head-acts .btn{padding:3px 7px;font-size:8px;letter-spacing:.12em;width:auto;margin:0}
+#tutCard .tut-title{font-family:'Chakra Petch',system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;
+  color:#fff;text-transform:uppercase;line-height:1.15;margin-bottom:3px}
+#tutCard .tut-copy{font-size:11px;line-height:1.38;letter-spacing:.02em;color:#d6e6ff}
+#tutCard .tut-copy b{color:var(--ion);font-weight:700}
+#tutCard .tut-copy em{font-style:normal;color:var(--sulphur);font-weight:700}
+#tutCard .tut-keys{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;
+  border-top:1px solid rgba(255,255,255,.08)}
+#tutCard .tut-keys[hidden]{display:none}
+.guide-key-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:4px;
+  border:1px solid rgba(77,226,255,.24);background:rgba(4,8,20,.78);
+  font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.04em;color:#c9dcff;white-space:nowrap}
+.guide-key-pill b{color:var(--sulphur);font-weight:700}
 @media(prefers-reduced-motion:reduce){
-  .guide-pulse{animation:none}
+  .guide-pulse,#tutSpot{animation:none}
+  #tutSpot,#tutCard{transition:none}
 }
 .brand-left{display:flex;align-items:center;gap:14px;min-width:0}
 .brand-left h1{font-size:clamp(22px,3.4vw,34px);font-weight:700;letter-spacing:.14em;line-height:1;
@@ -1051,8 +1036,7 @@ sup{font-size:.55em;letter-spacing:0}
 .shop-modal{width:min(1180px,97vw);height:min(880px,94vh);max-height:94vh;padding:12px 14px;
   display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
 .shop-modal .mach-bay-head{flex-shrink:0}
-.shop-modal .craft-stage{flex:1 1 auto;min-height:280px;height:auto}
-.shop-modal #shopBuyStats{flex-shrink:0}
+.shop-modal .craft-stage{flex:1 1 0;min-height:160px;height:auto}
 .shop-inspect{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;height:100%}
 .shop-rail .btn#shopRollBtn,.shop-rail .btn#shopFavsBtn{width:100%;text-align:center}
 #shopFavsBtn.on{border-color:var(--sulphur);color:var(--sulphur)}
@@ -1277,11 +1261,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .craft-stage-meta{position:absolute;left:8px;top:6px;z-index:2;pointer-events:none}
 .craft-stage-meta #craftName,.craft-stage-meta #shopBuyName{font-size:20px;font-weight:700;letter-spacing:.12em;color:#fff;
   text-shadow:0 0 18px rgba(77,226,255,.45)}
-.shop-modal .craft-stage-meta{max-width:calc(100% - 168px)}
-.shop-modal .craft-stage-meta #shopBuyName{font-size:24px}
-.craft-stage-meta #shopBuyPrice{display:block;margin-top:5px;font-size:14px;letter-spacing:.12em;
+.shop-modal .craft-stage-meta{left:10px;top:8px;bottom:8px;max-width:calc(100% - 156px);
+  display:flex;flex-direction:column;align-items:flex-start;overflow:hidden}
+.shop-modal .craft-stage-meta #shopBuyName{font-size:22px;line-height:1.1}
+.craft-stage-meta #shopBuyPrice{display:block;margin-top:4px;font-size:14px;letter-spacing:.12em;
   color:var(--sulphur);text-shadow:0 0 14px rgba(232,193,90,.4)}
 .craft-stage-meta #craftArch,.craft-stage-meta #shopBuyArch{font-size:7px;letter-spacing:.22em;color:var(--mist);margin-top:2px;text-transform:uppercase}
+.shop-modal #shopBuyStats{display:grid;grid-template-columns:1fr;gap:3px;width:112px;margin:8px 0 0;flex-shrink:0;pointer-events:none}
+.shop-modal #shopBuyStats:empty{display:none}
+.shop-modal #shopBuyStats div{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:6px;
+  background:rgba(5,9,24,.78);border:1px solid rgba(77,226,255,.18);border-radius:5px;padding:3px 6px 4px;
+  backdrop-filter:blur(4px)}
+.shop-modal #shopBuyStats div span:not(.bar){grid-column:1;grid-row:1;font-size:7px;letter-spacing:.14em;color:var(--mist);text-transform:uppercase;line-height:1.1}
+.shop-modal #shopBuyStats div b{grid-column:2;grid-row:1;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:#fff;line-height:1.1;text-align:right}
+.shop-modal #shopBuyStats .bar{grid-column:1 / -1;grid-row:2;display:block;height:2px;background:rgba(255,255,255,.12);margin-top:3px;border-radius:1px;overflow:hidden}
+.shop-modal #shopBuyStats .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ion),var(--plasma));max-width:100%}
 #craftRecord{margin:0;font-size:7px;letter-spacing:.08em;color:var(--mist);line-height:1.3;flex-shrink:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #craftRecord b{color:var(--sulphur);font-family:'JetBrains Mono',monospace}
@@ -2627,7 +2621,7 @@ body.touch-device #hud-pause-btn:active {
   }
   
   /* Stat grids */
-  #craftStats, #shopBuyStats {
+  #craftStats {
     margin-top: 4px !important;
     padding-top: 4px !important;
     gap: 4px !important;
@@ -2788,33 +2782,94 @@ body.touch-device #hud-pause-btn:active {
     width: min(1100px, 98vw) !important;
     height: min(96vh, 560px) !important;
     max-height: 96vh !important;
-    padding: 8px 10px !important;
+    padding: 6px 10px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 5px !important;
+  }
+
+  .shop-top .shop-mode-btn {
+    padding: 6px 6px !important;
+    font-size: 9px !important;
+  }
+  .shop-top #shopCloseBtn {
+    padding: 6px 10px !important;
+    font-size: 9px !important;
   }
 
   .shop-layout {
-    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(175px, 215px) minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) !important;
     gap: 8px !important;
   }
 
   .shop-inspect {
     order: 0 !important;
+    gap: 4px !important;
   }
 
   .shop-modal .craft-stage {
-    min-height: 180px !important;
+    flex: 1 1 0 !important;
+    min-height: 120px !important;
     max-height: none !important;
   }
 
+  .shop-modal .craft-stage-meta {
+    left: 8px !important;
+    top: 6px !important;
+    bottom: 6px !important;
+    max-width: calc(100% - 118px) !important;
+  }
+  .shop-modal .craft-stage-meta #shopBuyName {
+    font-size: 15px !important;
+    line-height: 1.1 !important;
+  }
+  .shop-modal .craft-stage-meta #shopBuyPrice {
+    font-size: 11px !important;
+    margin-top: 2px !important;
+  }
+  .shop-modal .craft-stage-meta #shopBuyArch {
+    font-size: 6px !important;
+    margin-top: 1px !important;
+  }
+  .shop-modal #shopFavBtn.shop-fav-overlay {
+    top: 6px !important;
+    right: 6px !important;
+    padding: 5px 10px !important;
+    font-size: 9px !important;
+  }
   .shop-modal #shopBuyStats {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 92px !important;
+    margin: 5px 0 0 !important;
+    padding-top: 0 !important;
+    gap: 2px !important;
+  }
+  .shop-modal #shopBuyStats div {
+    padding: 2px 5px 3px !important;
+  }
+  .shop-modal #shopBuyStats div b {
+    font-size: 9px !important;
+  }
+  .shop-modal #shopBuyStats div span:not(.bar) {
+    font-size: 6px !important;
+  }
+  .shop-modal #shopBuyStats .bar {
     margin-top: 2px !important;
   }
 
   .shop-modal .shop-buy-actions {
-    margin-top: auto !important;
+    margin-top: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .shop-modal .shop-buy-actions .btn.go {
+    padding: 8px 14px !important;
+    font-size: 11px !important;
+  }
+  .shop-modal #shopStatus {
+    margin-top: 0 !important;
+    font-size: 7px !important;
   }
   
   /* Jukebox Modal */
@@ -2967,100 +3022,38 @@ body.touch-device #hud-pause-btn:active {
     font-size: 10px !important;
   }
   
-  /* Welcome / Onboarding Card */
-  .welcome-card {
-    width: min(560px, 96vw) !important;
-    max-height: calc(var(--vvh, 100dvh) - 20px) !important;
-    padding: 12px 16px !important;
+  /* Floating Tutorial Overlay (mobile landscape compact) */
+  #tutCard {
+    width: min(232px, calc(100vw - 16px)) !important;
+    padding: 7px 9px !important;
   }
-  
-  #welcomeTitle {
-    font-size: 16px !important;
+  #tutCard .tut-head {
     margin-bottom: 3px !important;
-  }
-  
-  #welcomeLead {
-    font-size: 10px !important;
-    margin-bottom: 8px !important;
-  }
-  
-  .welcome-steps {
-    grid-template-columns: 1fr 1fr !important;
     gap: 5px !important;
-    margin-bottom: 8px !important;
   }
-  
-  .welcome-steps li {
-    padding: 5px 8px !important;
-    gap: 7px !important;
-  }
-  
-  .welcome-steps .n {
-    min-width: 20px !important;
-    height: 20px !important;
-    font-size: 10px !important;
-  }
-  
-  .welcome-steps .t {
-    font-size: 10px !important;
-  }
-  .welcome-steps .t span {
-    font-size: 9px !important;
-    margin-top: 2px !important;
-  }
-  .welcome-keys {
-    padding: 5px 8px !important;
-    margin-bottom: 8px !important;
-    gap: 4px !important;
-  }
-  .welcome-actions .btn {
-    padding: 7px 12px !important;
-    font-size: 10px !important;
-  }
-  .menu-guide {
-    padding: 5px 8px !important;
-    gap: 6px 8px !important;
-  }
-  .menu-guide .guide-step {
-    font-size: 8px !important;
-    padding: 3px 6px !important;
-  }
-  .menu-guide .guide-dots i {
-    width: 9px !important;
-    height: 3px !important;
-  }
-  .menu-guide .guide-copy {
-    font-size: 10px !important;
-    line-height: 1.25 !important;
-  }
-  .menu-guide .guide-keys.show {
-    gap: 3px !important;
-  }
-  .guide-key-pill {
-    font-size: 8px !important;
-    padding: 1px 5px !important;
-  }
-  .menu-guide .guide-actions .btn {
-    padding: 5px 8px !important;
-    font-size: 9px !important;
-  }
-  .tut-bar {
-    padding: 5px 8px !important;
-    gap: 6px !important;
-  }
-  .tut-bar .tut-tag {
+  #tutCard .tut-step {
     font-size: 8px !important;
     padding: 2px 5px !important;
   }
-  .tut-bar .tut-msg {
-    font-size: 9px !important;
+  #tutCard .tut-dots i {
+    width: 7px !important;
   }
-  .tut-bar .tut-acts .btn {
-    padding: 4px 7px !important;
-    font-size: 8px !important;
+  #tutCard .tut-title {
+    font-size: 11px !important;
+    margin-bottom: 2px !important;
   }
-  #upgradeModal .tut-bar {
-    margin: 5px 10px 0 !important;
+  #tutCard .tut-copy {
+    font-size: 9.5px !important;
+    line-height: 1.3 !important;
+  }
+  #tutCard .tut-keys {
+    margin-top: 4px !important;
+    padding-top: 4px !important;
+    gap: 3px !important;
+  }
+  .guide-key-pill {
+    font-size: 7.5px !important;
+    padding: 1px 4px !important;
   }
   
   /* Fee Modal */
@@ -3551,7 +3544,7 @@ html.mobile-fs #historyModal,
 html.mobile-fs #histPeekModal,
 html.mobile-fs #trophyLabModal,
 html.mobile-fs #upgradeModal,
-html.mobile-fs #welcomeGuide,
+html.mobile-fs #tutOverlay,
 html.mobile-fs #feePay,
 html.mobile-fs #stakePick,
 html.mobile-fs #confirmModal,
@@ -3636,7 +3629,6 @@ html.mobile-fs #historyModal,
 html.mobile-fs #histPeekModal,
 html.mobile-fs #trophyLabModal,
 html.mobile-fs #upgradeModal,
-html.mobile-fs #welcomeGuide,
 html.mobile-fs #feePay,
 html.mobile-fs #stakePick,
 html.mobile-fs #confirmModal,
@@ -4083,11 +4075,6 @@ html.mobile-fs .res {
     <div class="lbl">Confirm entry</div>
     <div id="stakeTrack">—</div>
     <div id="stakeTitle">PICK STAKE</div>
-    <div class="tut-bar" id="stakeTutBar" aria-live="polite">
-      <span class="tut-tag" id="stakeTutTag">STEP 4/4</span>
-      <div class="tut-msg" id="stakeTutMsg">Pick <b>x1</b> for a safe first race (higher = bigger prize), then hit <em>Confirm</em>.</div>
-      <div class="tut-acts"><button class="btn ghost" type="button" id="stakeTutSkipBtn">Skip</button></div>
-    </div>
     <div id="stakeMeta">Stake <b class="cr-stake">0</b> CR<br>1st <b class="cr-prize1">0</b> · 2nd <b class="cr-prize2">0</b> · 3rd <b class="cr-prize3">0</b></div>
     <div id="stakePickBtns">
       <button class="btn on" type="button" data-mult="1">x1</button>
@@ -4167,22 +4154,6 @@ html.mobile-fs .res {
         </div>
       </div>
     </header>
-
-    <div class="menu-guide" id="menuGuide" aria-live="polite">
-      <div class="guide-head">
-        <span class="guide-step" id="guideStep">STEP 1/4</span>
-        <span class="guide-dots" id="guideDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="guide-main">
-        <div class="guide-copy" id="guideCopy">Open the <b>Shop</b> and buy your first vehicle.</div>
-        <div class="guide-keys" id="guideKeys"></div>
-      </div>
-      <div class="guide-actions">
-        <button class="btn go" type="button" id="guideActionBtn">Open shop</button>
-        <button class="btn" type="button" id="guideNextBtn" hidden>Next</button>
-        <button class="btn ghost" type="button" id="guideDismissBtn" title="Skip tutorial">Skip</button>
-      </div>
-    </div>
 
     <div class="menu-crumbs" id="menuCrumbs">
       <button class="btn ghost menu-back" type="button" id="menuBackBtn" title="Back (Esc)">
@@ -4469,14 +4440,6 @@ html.mobile-fs .res {
         <button class="btn ghost" type="button" id="upgradeCloseBtn">Close</button>
       </div>
     </div>
-    <div class="tut-bar" id="upgradeTutBar" aria-live="polite">
-      <span class="tut-tag" id="upgradeTutTag">STEP 2/4</span>
-      <div class="tut-msg" id="upgradeTutMsg">Open <b>Survivability</b> and click <em>Hull Cap</em> twice (arm, then buy).</div>
-      <div class="tut-acts">
-        <button class="btn go" type="button" id="upgradeTutNextBtn" hidden>Next: Race</button>
-        <button class="btn ghost" type="button" id="upgradeTutSkipBtn">Skip</button>
-      </div>
-    </div>
     <div class="upg-tabs" id="upgradeTabs" role="tablist">
       <button class="btn on" type="button" data-upg-group="power" role="tab" aria-selected="true">Powertrain</button>
       <button class="btn" type="button" data-upg-group="surv" role="tab" aria-selected="false">Survivability</button>
@@ -4704,42 +4667,21 @@ html.mobile-fs .res {
   </div>
 </div>
 
-<div id="welcomeGuide" aria-hidden="true">
-  <div class="welcome-card panel">
-    <div class="lbl">Quick start · 4 steps</div>
-    <div id="welcomeTitle">PRE-RACE SETUP</div>
-    <p id="welcomeLead">You start with 10,000 CR. Get track-ready step by step before your first launch.</p>
-    <ol class="welcome-steps">
-      <li>
-        <span class="n">1</span>
-        <div class="t"><b>Buy a vehicle</b>
-          <span>Shop → pick a ship → Buy</span>
-        </div>
-      </li>
-      <li>
-        <span class="n">2</span>
-        <div class="t"><b>Upgrade hull</b>
-          <span>Garage → Upgrade → Hull Cap</span>
-        </div>
-      </li>
-      <li>
-        <span class="n">3</span>
-        <div class="t"><b>Pick race &amp; track</b>
-          <span>Race → Single Race or Cup</span>
-        </div>
-      </li>
-      <li>
-        <span class="n">4</span>
-        <div class="t"><b>Stake &amp; launch</b>
-          <span>Launch → pick x1–x5 → Confirm</span>
-        </div>
-      </li>
-    </ol>
-    <div class="welcome-keys" id="welcomeKeys"></div>
-    <div class="welcome-actions">
-      <button class="btn ghost" type="button" id="welcomeSkipBtn">Skip</button>
-      <button class="btn go" type="button" id="welcomeShopBtn">Start tutorial</button>
+<div id="tutOverlay" aria-hidden="true">
+  <div id="tutSpot" aria-hidden="true"></div>
+  <div id="tutCard" data-side="right" role="status" aria-live="polite">
+    <div id="tutArrow" aria-hidden="true"></div>
+    <div class="tut-head">
+      <span class="tut-step" id="tutStep">1 / 6</span>
+      <span class="tut-dots" id="tutDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <div class="tut-head-acts">
+        <button class="btn" type="button" id="tutNextBtn" hidden>Next</button>
+        <button class="btn ghost" type="button" id="tutSkipBtn">Skip</button>
+      </div>
     </div>
+    <div class="tut-title" id="tutTitle">Open the Shop</div>
+    <div class="tut-copy" id="tutCopy">Tap <b>Shop</b> to buy your first vehicle (10,000 CR ready).</div>
+    <div class="tut-keys" id="tutKeys" hidden></div>
   </div>
 </div>
 
@@ -4752,14 +4694,6 @@ html.mobile-fs .res {
         <button class="btn ghost shop-mode-btn" id="shopBuildBtn" type="button" aria-pressed="false">Build 0/10 wins</button>
       </div>
       <button class="btn ghost" id="shopCloseBtn" type="button">Close</button>
-    </div>
-    <div class="tut-bar" id="shopTutBar" aria-live="polite">
-      <span class="tut-tag" id="shopTutTag">STEP 1/4</span>
-      <div class="tut-msg" id="shopTutMsg">Pick any stock ship on the left, then hit <b>Buy</b> to add it to your Garage.</div>
-      <div class="tut-acts">
-        <button class="btn" type="button" id="shopTutNextBtn" hidden>Next: Upgrade</button>
-        <button class="btn ghost" type="button" id="shopTutSkipBtn">Skip</button>
-      </div>
     </div>
     <div class="shop-layout">
       <aside class="shop-rail">
@@ -4905,6 +4839,7 @@ html.mobile-fs .res {
             <div id="shopBuyName">Select a machine</div>
             <div class="shop-buy-price" id="shopBuyPrice">—</div>
             <div id="shopBuyArch">Preview appears here</div>
+            <div id="shopBuyStats"></div>
           </div>
           <button class="btn shop-fav-overlay" id="shopFavBtn" type="button" disabled>★ Favorite</button>
           <div class="pvhint" id="shopCraftHint">Drag orbit · Right-drag pan · Scroll zoom · Double-click reset</div>
@@ -4915,7 +4850,6 @@ html.mobile-fs .res {
             <code id="shopBuySeed">—</code>
           </div>
         </div>
-        <div id="shopBuyStats"></div>
         <div class="shop-buy-actions">
           <button class="btn ghost" id="shopModifyBtn" type="button" disabled>Modify</button>
           <button class="btn go" id="shopBuyConfirmBtn" type="button" disabled>Buy</button>
@@ -49586,6 +49520,7 @@ const HowTo = {
     if (!modal) return;
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     SFX.play('ui');
   },
   close() {
@@ -49594,6 +49529,7 @@ const HowTo = {
     blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
   },
   isOpen() {
     const modal = document.getElementById('howToModal');
@@ -50173,6 +50109,7 @@ const GearMenu = {
     if (!this.menu) return;
     this.menu.hidden = false;
     this.btn.setAttribute('aria-expanded', 'true');
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     SFX.play('menu');
     if (focusIdx !== false) this.focusItem(focusIdx);
   },
@@ -50180,6 +50117,7 @@ const GearMenu = {
     if (!this.isOpen()) return;
     this.menu.hidden = true;
     this.btn.setAttribute('aria-expanded', 'false');
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     if (refocus) this.btn.focus({ preventScroll: true });
   },
   focusItem(i) {
@@ -51036,7 +50974,7 @@ const MENU_VIEWS = {
   cup: { parent: 'race', title: 'Cup race' },
   garage: { parent: 'hub', title: 'Garage' },
 };
-const MENU_OVERLAYS = '#loadScreen.show, #startScreen.show, #welcomeGuide.show, #shopModal.open, #historyModal.show, ' +
+const MENU_OVERLAYS = '#loadScreen.show, #startScreen.show, #shopModal.open, #historyModal.show, ' +
   '#histPeekModal.show, #upgradeModal.show, #controlsModal.show, #howToModal.show, #aboutModal.show, #confirmModal.show, ' +
   '#stakePick.show, #feePay.show, #celebrate.show, #cupStage.show, #jukeboxModal.show, #trophyLabModal.show, #devOptions.show';
 
@@ -51191,13 +51129,6 @@ const MenuNav = {
       : (cups.length ? cups.length + ' cup' + (cups.length === 1 ? '' : 's') + ' raced · no trophy yet' : 'Win a cup to fill the shelf'));
     const raceItem = document.querySelector('#hubMenu .nav-item.race');
     if (raceItem) raceItem.classList.toggle('live', !!live);
-    const guide = guideNeedsTip();
-    const shopItem = document.querySelector('#hubMenu .nav-item.shop');
-    const garageItem = document.querySelector('#hubMenu .nav-item.garage');
-    const step = (typeof Tutorial !== 'undefined' && guide) ? Tutorial.step() : 0;
-    if (shopItem) shopItem.classList.toggle('guide-pulse', guide && step === 1);
-    if (garageItem) garageItem.classList.toggle('guide-pulse', guide && step === 2);
-    if (raceItem) raceItem.classList.toggle('guide-pulse', guide && (step === 3 || step === 4));
     if (G.state !== 'menu') return;
     if (this.view === 'hub') this.renderShowcase(active, garage.length, live);
     if (this.view === 'single') VehCarousel.render();
@@ -51755,7 +51686,7 @@ const UpgradeBay = {
       return;
     }
     pendingUpgradeKey = null;
-    if (typeof Tutorial !== 'undefined' && Tutorial.isActive() && Tutorial.step() === 2) {
+    if (typeof Tutorial !== 'undefined' && Tutorial.isActive() && (Tutorial.step() === 2 || Tutorial.step() === 3)) {
       upgradeBayGroup = 'surv';
     }
     renderUpgradePanel();
@@ -52261,12 +52192,8 @@ function grab() {
     'shopModal', 'shopOpenBtn', 'shopCloseBtn', 'shopSummarySub',
     'shopCraftPreview', 'shopCraftHint', 'shopBuyName', 'shopBuyArch', 'shopBuyStats',
     'shopBuyPrice', 'shopBuyConfirmBtn', 'shopModifyBtn',
-    'menuGuide', 'guideStep', 'guideDots', 'guideCopy', 'guideKeys', 'guideActionBtn', 'guideNextBtn', 'guideDismissBtn',
-    'welcomeGuide', 'welcomeKeys', 'welcomeSkipBtn', 'welcomeShopBtn',
+    'tutOverlay', 'tutSpot', 'tutCard', 'tutArrow', 'tutStep', 'tutDots', 'tutTitle', 'tutCopy', 'tutKeys', 'tutNextBtn', 'tutSkipBtn',
     'replayTutBtn', 'howToReplayBtn',
-    'shopTutBar', 'shopTutTag', 'shopTutMsg', 'shopTutNextBtn', 'shopTutSkipBtn',
-    'upgradeTutBar', 'upgradeTutTag', 'upgradeTutMsg', 'upgradeTutNextBtn', 'upgradeTutSkipBtn',
-    'stakeTutBar', 'stakeTutTag', 'stakeTutMsg', 'stakeTutSkipBtn',
     'trackWarn', 'trackWarnIcon', 'trackWarnTitle', 'trackWarnDist', 'trackWarnTip', 'trackWarnFill',
     'startLoadBtn', 'startHowToBtn', 'startLoadFile', 'startPlaque', 'startRibbon'
   ].forEach(id => ui[id] = document.getElementById(id));
@@ -53455,10 +53382,18 @@ function refreshCareerUI() {
   MenuNav.refresh();
 }
 
+const TUT_BLOCKERS = '#loadScreen.show, #startScreen.show:not(.hide), #feePay.show, #howToModal.show, ' +
+  '#aboutModal.show, #controlsModal.show, #historyModal.show, #histPeekModal.show, #confirmModal.show, ' +
+  '#jukeboxModal.show, #celebrate.show, #cupStage.show, #trophyLabModal.show, #devOptions.show';
+
 const Tutorial = {
   replay: false,
   replayStep: 1,
   justUpgraded: false,
+  _target: null,
+  _scrolledTarget: null,
+  _raf: 0,
+  _bound: false,
 
   isActive() {
     if (!Career.data) return false;
@@ -53468,37 +53403,50 @@ const Tutorial = {
     return races < 1;
   },
 
+  isBlocked() {
+    if (G.state !== 'menu') return true;
+    if (typeof GearMenu !== 'undefined' && GearMenu.isOpen()) return true;
+    return !!document.querySelector(TUT_BLOCKERS);
+  },
+
   step() {
     if (!this.isActive()) return 0;
-    if (this.replay) return clamp(this.replayStep | 0, 1, 4);
+    const stakeOpen = !!(ui.stakePick && ui.stakePick.classList.contains('show'));
+    const upgOpen = !!(ui.upgradeModal && ui.upgradeModal.classList.contains('show'));
+    const view = (typeof MenuNav !== 'undefined' && MenuNav.view) || 'hub';
+    if (this.replay) {
+      if (stakeOpen) return 6;
+      if (upgOpen && (this.replayStep === 2 || this.replayStep === 3)) return 3;
+      return clamp(this.replayStep | 0, 1, 6);
+    }
     const hasMach = !!Career.getActiveMachine();
     if (!hasMach) return 1;
-    if (!Career.data.tutorialHullDone || this.justUpgraded) return 2;
-    if (typeof MenuNav !== 'undefined' && MenuNav.view !== 'single') return 3;
+    if (!Career.data.tutorialHullDone || this.justUpgraded) return upgOpen ? 3 : 2;
+    if (stakeOpen) return 6;
+    if (view === 'single') return 5;
     return 4;
   },
 
-  flightKeysHtml(compact) {
+  flightKeysHtml() {
     const touch = document.body.classList.contains('touch-device');
     const pills = touch
       ? [
           ['GAS', 'Drive'],
-          ['BOOST', 'Lap 2+ (uses energy)'],
+          ['BOOST', 'Lap 2+ (energy)'],
           ['◀ ▶', 'Steer'],
-          ['ITEM', 'Use pickup'],
+          ['ITEM', 'Use'],
           ['LEFT GREEN', 'Heal'],
-          ['OUTER EDGE', 'Dodge slow'],
+          ['EDGES', 'Dodge slow'],
         ]
       : [
           [Controls.primaryLabel('throttle') + '/' + Controls.primaryLabel('steerLeft') + '/' + Controls.primaryLabel('steerRight'), 'Drive'],
           [Controls.primaryLabel('slide'), 'Drift'],
-          [Controls.primaryLabel('boost'), 'Boost Lap 2+ (uses energy)'],
+          [Controls.primaryLabel('boost'), 'Boost Lap 2+ (energy)'],
           [Controls.primaryLabel('item'), 'Item'],
-          ['2× ' + Controls.primaryLabel('steerLeft') + '/' + Controls.primaryLabel('steerRight'), 'Barge'],
-          ['LEFT GREEN', 'Heal · Edges dodge slow'],
+          ['LEFT GREEN', 'Heal'],
+          ['EDGES', 'Dodge slow'],
         ];
-    const list = compact ? pills.slice(0, 5) : pills;
-    return list.map(([k, v]) =>
+    return pills.map(([k, v]) =>
       '<span class="guide-key-pill"><b>' + escHtml(k) + '</b> ' + escHtml(v) + '</span>'
     ).join('');
   },
@@ -53507,14 +53455,10 @@ const Tutorial = {
     document.querySelectorAll('.guide-pulse').forEach(el => el.classList.remove('guide-pulse'));
   },
 
-  pulse(el) {
-    if (el && !el.disabled) el.classList.add('guide-pulse');
-  },
-
   syncView(view) {
     if (!this.isActive()) return;
-    if (this.replay && this.replayStep === 3 && view === 'single') {
-      this.replayStep = 4;
+    if (this.replay) {
+      if (this.replayStep === 4 && view === 'single') this.replayStep = 5;
     }
     this.refresh();
   },
@@ -53529,46 +53473,61 @@ const Tutorial = {
 
   onUpgradeBought(key) {
     if (!Career.data) return;
-    const wasStep2 = this.isActive() && this.step() === 2;
+    const wasHullStep = this.isActive() && (this.step() === 2 || this.step() === 3);
     if (key === 'hull' || !Career.data.tutorialHullDone) {
       Career.data.tutorialHullDone = true;
       Career.save();
     }
-    if (wasStep2) {
+    if (wasHullStep) {
       this.justUpgraded = true;
+      if (this.replay) this.replayStep = 3;
     }
   },
 
   advanceStep() {
     if (!this.isActive()) return;
+    if (!this.replay) {
+      this.refresh();
+      return;
+    }
     const s = this.step();
-    if (this.replay) {
-      if (s < 4) {
-        this.replayStep = s + 1;
-        this.justUpgraded = false;
-        if (this.replayStep === 2) {
-          closeShop({ quiet: true });
-          if (typeof MenuNav !== 'undefined') MenuNav.go('garage', { silent: true });
-        } else if (this.replayStep === 3) {
-          UpgradeBay.close();
-          if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
-        } else if (this.replayStep === 4) {
-          if (typeof MenuNav !== 'undefined') MenuNav.go('single', { silent: true });
-        }
-        SFX.play('ui');
-        this.refresh();
+    const shopOpen = !!(ui.shopModal && ui.shopModal.classList.contains('open'));
+    const upgOpen = !!(ui.upgradeModal && ui.upgradeModal.classList.contains('show'));
+    const stakeOpen = !!(ui.stakePick && ui.stakePick.classList.contains('show'));
+    if (s === 1) {
+      if (!shopOpen) { openShop(); return; }
+      closeShop({ quiet: true });
+      this.replayStep = 2;
+      if (typeof MenuNav !== 'undefined') MenuNav.go('garage', { silent: true });
+    } else if (s === 2) {
+      if (Career.getActiveEntry()) {
+        this.replayStep = 3;
+        UpgradeBay.open();
+      } else {
+        this.replayStep = 4;
+        if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
+      }
+    } else if (s === 3) {
+      this.justUpgraded = false;
+      if (upgOpen) UpgradeBay.close();
+      this.replayStep = 4;
+      if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
+    } else if (s === 4) {
+      this.replayStep = 5;
+      if (typeof MenuNav !== 'undefined') MenuNav.go('single', { silent: true });
+    } else if (s === 5) {
+      if (ui.startBtn && !ui.startBtn.disabled) {
+        this.replayStep = 6;
+        ui.startBtn.click();
       } else {
         this.complete();
       }
-      return;
+    } else {
+      if (stakeOpen) closeStakePick();
+      this.complete();
     }
-    if (s === 2 && Career.data.tutorialHullDone) {
-      this.justUpgraded = false;
-      UpgradeBay.close();
-      if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
-      SFX.play('ui');
-      this.refresh();
-    }
+    SFX.play('ui');
+    this.refresh();
   },
 
   dismiss() {
@@ -53580,9 +53539,7 @@ const Tutorial = {
       Career.data.tutorialDone = true;
       Career.save();
     }
-    hideWelcomeGuide();
-    this.clearPulses();
-    this.refresh();
+    this.hide();
   },
 
   complete() {
@@ -53594,8 +53551,7 @@ const Tutorial = {
       Career.data.tutorialDone = true;
       Career.save();
     }
-    this.clearPulses();
-    this.refresh();
+    this.hide();
   },
 
   startReplay() {
@@ -53613,207 +53569,386 @@ const Tutorial = {
     this.replayStep = 1;
     this.justUpgraded = false;
     if (typeof MenuNav !== 'undefined') MenuNav.go('hub', { silent: true });
-    this.showWelcome(true);
     this.refresh();
   },
 
-  showWelcome(force) {
-    if (!ui.welcomeGuide || !Career.data) return;
-    if (!force) {
-      if (Career.data.seenGuide || Career.data.tutorialDone || Career.data.tipDismissed) return;
-      const races = (Career.data.stats && Career.data.stats.races) || 0;
-      if (Career.data.garage.length > 0 || races > 0) {
-        markGuideSeen();
-        return;
+  resolve() {
+    const step = this.step();
+    if (!step) return null;
+    const view = (typeof MenuNav !== 'undefined' && MenuNav.view) || 'hub';
+    const shopOpen = !!(ui.shopModal && ui.shopModal.classList.contains('open'));
+    const upgOpen = !!(ui.upgradeModal && ui.upgradeModal.classList.contains('show'));
+    const stakeOpen = !!(ui.stakePick && ui.stakePick.classList.contains('show'));
+    const backBtn = document.getElementById('menuBackBtn');
+
+    if (step === 1) {
+      if (shopOpen) {
+        const picked = !!shopInspectOfferId;
+        if (!picked) {
+          const offerBtn = ui.shopOffers && ui.shopOffers.querySelector('button.sitem:not(.sold):not(.locked)');
+          return {
+            phase: 1, el: offerBtn || ui.shopRollBtn, prefSides: ['right', 'bottom', 'top'],
+            title: 'Pick a starter ship',
+            copy: 'Tap a stock craft to preview its hull and stats.',
+          };
+        }
+        return {
+          phase: 1, el: ui.shopBuyConfirmBtn, prefSides: ['top', 'left', 'right'],
+          title: 'Buy this vehicle',
+          copy: 'Hit <b>Buy</b> to add this craft to your Garage.',
+        };
+      }
+      if (view === 'hub') {
+        return {
+          phase: 1, el: document.querySelector('#hubMenu .nav-item.shop'), prefSides: ['right', 'bottom', 'top'],
+          title: 'Open the Shop',
+          copy: 'Tap <b>Shop</b> to buy your first vehicle (<em>10,000 CR</em> ready).',
+        };
+      }
+      if (view === 'garage' && ui.shopOpenBtn && ui.shopOpenBtn.offsetParent) {
+        return {
+          phase: 1, el: ui.shopOpenBtn, prefSides: ['top', 'left', 'bottom'],
+          title: 'Open the Shop',
+          copy: 'Tap <b>Shop</b> to buy your first vehicle.',
+        };
+      }
+      return {
+        phase: 1, el: backBtn, prefSides: ['bottom', 'right'],
+        title: 'Return to Hub',
+        copy: 'Tap <b>Back</b>, then open <b>Shop</b> to buy your first ship.',
+      };
+    }
+
+    if (step === 2) {
+      if (shopOpen) {
+        return {
+          phase: 2, el: ui.shopCloseBtn, prefSides: ['bottom', 'left'],
+          title: 'Close the Shop',
+          copy: 'Tap <b>Close</b>, then head to your <b>Garage</b>.',
+        };
+      }
+      if (view === 'hub') {
+        return {
+          phase: 2, el: document.querySelector('#hubMenu .nav-item.garage'), prefSides: ['right', 'bottom', 'top'],
+          title: 'Open your Garage',
+          copy: 'Upgrade your <b>Hull</b> before Race 1 for extra energy &amp; boost fuel.',
+        };
+      }
+      if (view === 'garage') {
+        return {
+          phase: 2, el: ui.upgradeOpenBtn, prefSides: ['bottom', 'left', 'top'],
+          title: 'Open Upgrade Bay',
+          copy: 'Tap <b>Upgrade</b> to install your first hull upgrade.',
+        };
+      }
+      if (view === 'single') {
+        return {
+          phase: 2, el: document.querySelector('.single-view [data-nav="garage"]'), prefSides: ['top', 'left'],
+          title: 'Open your Garage',
+          copy: 'Tap <b>Garage · Upgrade</b> to strengthen your hull before Race 1.',
+        };
+      }
+      return {
+        phase: 2, el: backBtn, prefSides: ['bottom', 'right'],
+        title: 'Head to Garage',
+        copy: 'Tap <b>Back</b> to open your <b>Garage</b>.',
+      };
+    }
+
+    if (step === 3) {
+      if (!upgOpen) {
+        return {
+          phase: 2, el: view === 'garage' ? ui.upgradeOpenBtn : document.querySelector('#hubMenu .nav-item.garage') || backBtn,
+          prefSides: ['bottom', 'right', 'top'],
+          title: 'Open Upgrade Bay',
+          copy: 'Open <b>Garage → Upgrade</b> to upgrade your <em>Hull Cap</em>.',
+        };
+      }
+      if (this.justUpgraded) {
+        return {
+          phase: 3, done: true, el: ui.upgradeCloseBtn, prefSides: ['left', 'bottom'],
+          title: 'Hull upgraded!',
+          copy: 'Tap <b>Close</b> to head to Race 1 (Powertrain boosts speed; Shield soaks hits).',
+        };
+      }
+      if (upgradeBayGroup !== 'surv') {
+        const survTab = ui.upgradeTabs && ui.upgradeTabs.querySelector('[data-upg-group="surv"]');
+        return {
+          phase: 3, el: survTab, prefSides: ['bottom', 'top'],
+          title: 'Survivability tab',
+          copy: 'Tap <b>Survivability</b> for Hull Cap, Shield &amp; Pit Coil.',
+        };
+      }
+      const hullBtn = ui.upgradePanel && ui.upgradePanel.querySelector('.upg[data-upg="hull"]');
+      if (pendingUpgradeKey === 'hull') {
+        return {
+          phase: 3, el: hullBtn, prefSides: ['right', 'bottom', 'top'],
+          title: 'Confirm Hull Cap',
+          copy: 'Tap <b>Hull Cap</b> again to buy <em>+20 max energy &amp; boost fuel</em>!',
+        };
+      }
+      return {
+        phase: 3, el: hullBtn, prefSides: ['right', 'bottom', 'top'],
+        title: 'Arm Hull Cap',
+        copy: 'Tap <b>Hull Cap</b> once to arm (<em>+20 max energy &amp; boost fuel</em>).',
+      };
+    }
+
+    if (step === 4) {
+      if (shopOpen) {
+        return { phase: 4, el: ui.shopCloseBtn, prefSides: ['bottom', 'left'], title: 'Close Shop', copy: 'Tap <b>Close</b> to head to <b>Race</b>.' };
+      }
+      if (upgOpen) {
+        return { phase: 4, el: ui.upgradeCloseBtn, prefSides: ['left', 'bottom'], title: 'Close Upgrade Bay', copy: 'Tap <b>Close</b> to head to <b>Race</b>.' };
+      }
+      if (view === 'hub') {
+        return {
+          phase: 4, el: document.querySelector('#hubMenu .nav-item.race'), prefSides: ['right', 'bottom', 'top'],
+          title: 'Head to Race',
+          copy: 'Tap <b>Race</b> to choose Single Race or a multi-round Cup.',
+        };
+      }
+      if (view === 'race') {
+        return {
+          phase: 4, el: document.getElementById('modeQuickBtn'), prefSides: ['top', 'bottom', 'right'],
+          title: 'Pick Single Race',
+          copy: 'Tap <b>Single Race</b> for Race 1 (<em>Cup Race</em> is a trophy series).',
+        };
+      }
+      return {
+        phase: 4, el: backBtn, prefSides: ['bottom', 'right'],
+        title: 'Back to Hub',
+        copy: 'Tap <b>Back</b> to head to <b>Race</b>.',
+      };
+    }
+
+    if (step === 5) {
+      if (view !== 'single') {
+        return {
+          phase: 4, el: document.getElementById('modeQuickBtn') || document.querySelector('#hubMenu .nav-item.race') || backBtn,
+          prefSides: ['right', 'top', 'bottom'],
+          title: 'Open Single Race',
+          copy: 'Open <b>Race → Single Race</b> to check your track and launch.',
+        };
+      }
+      return {
+        phase: 5, el: ui.startBtn, prefSides: ['top', 'right', 'left'],
+        title: 'Ready to launch!',
+        copy: 'Check circuit class &amp; fee (roll <b>New</b> to change track), then hit <b>Launch</b>.',
+        keys: true,
+      };
+    }
+
+    if (stakeOpen) {
+      return {
+        phase: 6, el: ui.stakeConfirmBtn, prefSides: ['right', 'bottom', 'top'],
+        title: 'Confirm stake & race',
+        copy: 'Pick <b>x1</b> for a safe first race (<em>x2–x5</em> scale prizes), then tap <b>Confirm</b>!',
+      };
+    }
+    return {
+      phase: 5, el: ui.startBtn, prefSides: ['top', 'right', 'left'],
+      title: 'Hit Launch',
+      copy: 'Tap <b>Launch</b> to choose your stake and start Race 1.',
+      keys: true,
+    };
+  },
+
+  viewportBounds() {
+    const vv = window.visualViewport;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const pad = vh <= 520 ? 8 : 12;
+    return { left: pad, top: pad, right: vw - pad, bottom: vh - pad, vw, vh };
+  },
+
+  positionOverlay() {
+    const ov = ui.tutOverlay, spot = ui.tutSpot, card = ui.tutCard, arrow = ui.tutArrow;
+    if (!ov || !spot || !card || !arrow) return;
+    if (!this.isActive() || this.isBlocked() || !this._target || !this._target.isConnected) {
+      ov.classList.remove('show');
+      ov.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    const r = this._target.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) {
+      ov.classList.remove('show');
+      ov.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    const b = this.viewportBounds();
+    if (this._scrolledTarget !== this._target) {
+      this._scrolledTarget = this._target;
+      if (r.top < b.top || r.bottom > b.bottom || r.left < b.left || r.right > b.right) {
+        try { this._target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* ignore */ }
       }
     }
-    if (ui.welcomeKeys) ui.welcomeKeys.innerHTML = this.flightKeysHtml(false);
-    ui.welcomeGuide.classList.add('show');
-    ui.welcomeGuide.setAttribute('aria-hidden', 'false');
+
+    if (!ov.classList.contains('show')) {
+      ov.classList.add('show');
+      ov.setAttribute('aria-hidden', 'false');
+    }
+
+    const spPad = 4;
+    const sLeft = clamp(r.left - spPad, 2, b.vw - 4);
+    const sTop = clamp(r.top - spPad, 2, b.vh - 4);
+    const sW = clamp(r.width + spPad * 2, 8, b.vw - sLeft - 2);
+    const sH = clamp(r.height + spPad * 2, 8, b.vh - sTop - 2);
+    spot.style.left = sLeft.toFixed(1) + 'px';
+    spot.style.top = sTop.toFixed(1) + 'px';
+    spot.style.width = sW.toFixed(1) + 'px';
+    spot.style.height = sH.toFixed(1) + 'px';
+
+    const cw = card.offsetWidth || 280;
+    const ch = card.offsetHeight || 96;
+    const gap = b.vh <= 520 ? 11 : 14;
+    const tcx = r.left + r.width * 0.5;
+    const tcy = r.top + r.height * 0.5;
+
+    const pref = (this._prefSides || ['right', 'top', 'bottom', 'left']);
+    const order = [];
+    for (const s of [...pref, 'top', 'bottom', 'right', 'left']) {
+      if (!order.includes(s)) order.push(s);
+    }
+
+    const trySide = (side) => {
+      let x = 0, y = 0;
+      if (side === 'right') {
+        x = r.right + gap;
+        y = clamp(tcy - ch * 0.5, b.top, Math.max(b.top, b.bottom - ch));
+        if (x + cw <= b.right) return { side, x, y };
+      } else if (side === 'left') {
+        x = r.left - gap - cw;
+        y = clamp(tcy - ch * 0.5, b.top, Math.max(b.top, b.bottom - ch));
+        if (x >= b.left) return { side, x, y };
+      } else if (side === 'top') {
+        y = r.top - gap - ch;
+        x = clamp(tcx - cw * 0.5, b.left, Math.max(b.left, b.right - cw));
+        if (y >= b.top) return { side, x, y };
+      } else if (side === 'bottom') {
+        y = r.bottom + gap;
+        x = clamp(tcx - cw * 0.5, b.left, Math.max(b.left, b.right - cw));
+        if (y + ch <= b.bottom) return { side, x, y };
+      }
+      return null;
+    };
+
+    let placed = null;
+    for (const s of order) {
+      placed = trySide(s);
+      if (placed) break;
+    }
+    if (!placed) {
+      const spaces = [
+        { side: 'top', sp: r.top - b.top },
+        { side: 'bottom', sp: b.bottom - r.bottom },
+        { side: 'right', sp: b.right - r.right },
+        { side: 'left', sp: r.left - b.left },
+      ].sort((a, z) => z.sp - a.sp);
+      const side = spaces[0].side;
+      let x = clamp(tcx - cw * 0.5, b.left, Math.max(b.left, b.right - cw));
+      let y = clamp(tcy - ch * 0.5, b.top, Math.max(b.top, b.bottom - ch));
+      if (side === 'top') y = clamp(r.top - gap - ch, b.top, Math.max(b.top, b.bottom - ch));
+      else if (side === 'bottom') y = clamp(r.bottom + gap, b.top, Math.max(b.top, b.bottom - ch));
+      else if (side === 'right') x = clamp(r.right + gap, b.left, Math.max(b.left, b.right - cw));
+      else x = clamp(r.left - gap - cw, b.left, Math.max(b.left, b.right - cw));
+      placed = { side, x, y };
+    }
+
+    card.dataset.side = placed.side;
+    card.style.left = placed.x.toFixed(1) + 'px';
+    card.style.top = placed.y.toFixed(1) + 'px';
+
+    if (placed.side === 'top' || placed.side === 'bottom') {
+      arrow.style.left = clamp(tcx - placed.x, 16, Math.max(16, cw - 16)).toFixed(1) + 'px';
+      arrow.style.top = '';
+    } else {
+      arrow.style.top = clamp(tcy - placed.y, 16, Math.max(16, ch - 16)).toFixed(1) + 'px';
+      arrow.style.left = '';
+    }
+  },
+
+  startTrack() {
+    if (!this._bound) {
+      this._bound = true;
+      const onMove = () => { if (this._target) this.positionOverlay(); };
+      addEventListener('resize', onMove, { passive: true });
+      addEventListener('scroll', onMove, true);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', onMove, { passive: true });
+    }
+    if (this._raf) return;
+    const tick = () => {
+      if (!this.isActive() || G.state !== 'menu') {
+        this._raf = 0;
+        this.hide();
+        return;
+      }
+      this.positionOverlay();
+      this._raf = requestAnimationFrame(tick);
+    };
+    this._raf = requestAnimationFrame(tick);
+  },
+
+  stopTrack() {
+    if (this._raf) {
+      cancelAnimationFrame(this._raf);
+      this._raf = 0;
+    }
+  },
+
+  hide() {
+    this._target = null;
+    this._scrolledTarget = null;
+    this.stopTrack();
+    this.clearPulses();
+    if (ui.tutOverlay) {
+      ui.tutOverlay.classList.remove('show', 'done');
+      ui.tutOverlay.setAttribute('aria-hidden', 'true');
+    }
   },
 
   refreshModals() {
-    const active = this.isActive() && G.state === 'menu';
-    const step = active ? this.step() : 0;
-
-    // 1. Shop modal coach strip
-    const shopOpen = !!(ui.shopModal && ui.shopModal.classList.contains('open'));
-    if (ui.shopTutBar) {
-      const showShop = active && shopOpen && step === 1;
-      ui.shopTutBar.classList.toggle('show', showShop);
-      ui.shopTutBar.classList.remove('done');
-      if (showShop) {
-        const picked = !!shopInspectOfferId;
-        if (ui.shopTutTag) ui.shopTutTag.textContent = 'STEP 1/4';
-        if (ui.shopTutMsg) {
-          ui.shopTutMsg.innerHTML = picked
-            ? 'Looks good — hit <em>Buy</em> below to put this machine in your Garage.'
-            : 'Pick any stock ship on the left to inspect its stats, then hit <em>Buy</em>.';
-        }
-        if (ui.shopTutNextBtn) {
-          const canSkipBuy = this.replay && !!Career.getActiveMachine();
-          ui.shopTutNextBtn.hidden = !canSkipBuy;
-        }
-        if (ui.shopBuyConfirmBtn) ui.shopBuyConfirmBtn.classList.toggle('guide-pulse', picked && !ui.shopBuyConfirmBtn.disabled);
-        const firstOffer = ui.shopOffers && ui.shopOffers.querySelector('button.sitem:not(.sold):not(.locked)');
-        if (firstOffer) firstOffer.classList.toggle('guide-pulse', !picked);
-      } else if (ui.shopBuyConfirmBtn) {
-        ui.shopBuyConfirmBtn.classList.remove('guide-pulse');
-      }
-    }
-
-    // 2. Upgrade modal coach strip
-    const upgOpen = !!(ui.upgradeModal && ui.upgradeModal.classList.contains('show'));
-    if (ui.upgradeTutBar) {
-      const showUpg = active && upgOpen && step === 2;
-      ui.upgradeTutBar.classList.toggle('show', showUpg);
-      const done = this.justUpgraded;
-      ui.upgradeTutBar.classList.toggle('done', done);
-      const survTab = ui.upgradeTabs && ui.upgradeTabs.querySelector('[data-upg-group="surv"]');
-      const hullBtn = ui.upgradePanel && ui.upgradePanel.querySelector('.upg[data-upg="hull"]');
-      if (survTab) survTab.classList.remove('guide-pulse');
-      if (hullBtn) hullBtn.classList.remove('guide-pulse');
-      if (ui.upgradeCloseBtn) ui.upgradeCloseBtn.classList.remove('guide-pulse');
-      if (showUpg) {
-        if (ui.upgradeTutTag) ui.upgradeTutTag.textContent = done ? '✓ STEP 2 DONE' : 'STEP 2/4';
-        if (done) {
-          if (ui.upgradeTutMsg) {
-            ui.upgradeTutMsg.innerHTML = '<b>Hull upgraded!</b> Powertrain boosts speed/grip · Shield absorbs hits. Hit <em>Next: Race</em> when ready.';
-          }
-          if (ui.upgradeTutNextBtn) {
-            ui.upgradeTutNextBtn.hidden = false;
-            ui.upgradeTutNextBtn.classList.add('guide-pulse');
-          }
-          if (ui.upgradeCloseBtn) ui.upgradeCloseBtn.classList.add('guide-pulse');
-        } else {
-          if (ui.upgradeTutNextBtn) {
-            ui.upgradeTutNextBtn.hidden = !this.replay;
-            ui.upgradeTutNextBtn.classList.remove('guide-pulse');
-          }
-          const onSurv = upgradeBayGroup === 'surv';
-          const hullArmed = pendingUpgradeKey === 'hull';
-          if (!onSurv) {
-            if (ui.upgradeTutMsg) {
-              ui.upgradeTutMsg.innerHTML = 'Switch to <b>Survivability</b> for <em>Hull Cap</em> (+20 max energy) &amp; Shield.';
-            }
-            this.pulse(survTab);
-          } else if (hullArmed) {
-            if (ui.upgradeTutMsg) {
-              ui.upgradeTutMsg.innerHTML = 'Armed! Click <em>Hull Cap</em> a second time to confirm your upgrade.';
-            }
-            this.pulse(hullBtn);
-          } else {
-            if (ui.upgradeTutMsg) {
-              ui.upgradeTutMsg.innerHTML = 'Click <em>Hull Cap</em> once to arm, then click again to buy (+20 max energy &amp; boost fuel).';
-            }
-            this.pulse(hullBtn);
-          }
-        }
-      } else if (ui.upgradeTutNextBtn) {
-        ui.upgradeTutNextBtn.classList.remove('guide-pulse');
-      }
-    }
-
-    // 3. Stake modal coach strip
-    const stakeOpen = !!(ui.stakePick && ui.stakePick.classList.contains('show'));
-    if (ui.stakeTutBar) {
-      const showStake = active && stakeOpen && (step === 4 || step === 3);
-      ui.stakeTutBar.classList.toggle('show', showStake);
-      if (showStake) {
-        if (ui.stakeTutTag) ui.stakeTutTag.textContent = 'STEP 4/4';
-        if (ui.stakeTutMsg) {
-          ui.stakeTutMsg.innerHTML = 'Pick <b>x1</b> for a safe first race (x2–x5 scale entry &amp; prizes), then hit <em>Confirm</em>.';
-        }
-        if (ui.stakeConfirmBtn) ui.stakeConfirmBtn.classList.toggle('guide-pulse', !ui.stakeConfirmBtn.disabled);
-      } else if (ui.stakeConfirmBtn) {
-        ui.stakeConfirmBtn.classList.remove('guide-pulse');
-      }
-    }
+    this.refresh();
   },
 
   refresh() {
-    if (!ui.menuGuide) return;
-    const active = this.isActive() && G.state === 'menu';
-    ui.menuGuide.classList.toggle('show', active);
-    this.clearPulses();
-    if (!active) {
-      this.refreshModals();
+    if (!ui.tutOverlay) return;
+    if (!this.isActive() || this.isBlocked()) {
+      this.hide();
       return;
     }
+    const spec = this.resolve();
+    if (!spec || !spec.el) {
+      this.hide();
+      return;
+    }
+    this._target = spec.el;
+    this._prefSides = spec.prefSides || ['right', 'top', 'bottom', 'left'];
 
-    const step = this.step();
-    const view = (typeof MenuNav !== 'undefined' && MenuNav.view) || 'hub';
-    const hasMach = !!Career.getActiveMachine();
-
-    if (ui.guideStep) ui.guideStep.textContent = 'STEP ' + step + '/4';
-    if (ui.guideDots) {
-      ui.guideDots.querySelectorAll('i').forEach((dot, idx) => {
-        dot.classList.toggle('done', idx + 1 < step);
-        dot.classList.toggle('cur', idx + 1 === step);
+    ui.tutOverlay.classList.toggle('done', !!spec.done);
+    if (ui.tutStep) ui.tutStep.textContent = spec.done ? '✓ ' + spec.phase + ' / 6' : (spec.phase + ' / 6');
+    if (ui.tutDots) {
+      ui.tutDots.querySelectorAll('i').forEach((dot, idx) => {
+        dot.classList.toggle('done', idx + 1 < spec.phase || (!!spec.done && idx + 1 === spec.phase));
+        dot.classList.toggle('cur', !spec.done && idx + 1 === spec.phase);
       });
     }
-
-    let copy = '';
-    let actLabel = '';
-    let actCode = '';
-    let showKeys = false;
-
-    if (step === 1) {
-      copy = 'Open <b>Shop</b> — pick a starter machine and hit <em>Buy</em> (you start with 10,000 CR).';
-      actLabel = 'Open Shop';
-      actCode = 'shop';
-      this.pulse(document.querySelector('#hubMenu .nav-item.shop'));
-      this.pulse(ui.shopOpenBtn);
-    } else if (step === 2) {
-      if (view === 'garage') {
-        copy = 'Hit <b>Upgrade</b> → <em>Hull Cap</em> (click once to arm, twice to buy) for extra energy &amp; boost fuel.';
-        actLabel = 'Open Upgrade';
-        actCode = 'upgrade';
-        this.pulse(ui.upgradeOpenBtn);
-      } else {
-        copy = 'Open <b>Garage</b> to upgrade your <em>Hull Cap</em> before Race 1 — more hull means more energy &amp; boost.';
-        actLabel = 'Open Garage';
-        actCode = 'garage';
-        this.pulse(document.querySelector('#hubMenu .nav-item.garage'));
-        if (view === 'single') this.pulse(document.querySelector('.single-view [data-nav="garage"]'));
-      }
-    } else if (step === 3) {
-      if (view === 'race') {
-        copy = 'Choose <b>Single Race</b> for your first run (or <em>Cup Race</em> for a multi-round trophy series).';
-        actLabel = 'Single Race';
-        actCode = 'single';
-        this.pulse(document.getElementById('modeQuickBtn'));
-      } else {
-        copy = 'Head to <b>Race</b> → <em>Single Race</em> to pick a circuit and inspect its class &amp; entry fee.';
-        actLabel = 'Open Race';
-        actCode = 'race';
-        this.pulse(document.querySelector('#hubMenu .nav-item.race'));
-      }
-    } else {
-      showKeys = true;
-      copy = 'Check circuit class &amp; fee (roll <b>New</b> for another seed), then hit <em>Launch</em> → Stake (x1–x5) → Confirm.';
-      actLabel = 'Launch';
-      actCode = 'launch';
-      if (view === 'single') this.pulse(ui.startBtn);
-      else this.pulse(document.querySelector('#hubMenu .nav-item.race'));
+    if (ui.tutTitle) ui.tutTitle.textContent = spec.title || '';
+    if (ui.tutCopy) ui.tutCopy.innerHTML = spec.copy || '';
+    if (ui.tutKeys) {
+      const showKeys = !!spec.keys;
+      ui.tutKeys.hidden = !showKeys;
+      if (showKeys) ui.tutKeys.innerHTML = this.flightKeysHtml();
+    }
+    if (ui.tutNextBtn) {
+      ui.tutNextBtn.hidden = !this.replay;
+      ui.tutNextBtn.textContent = spec.phase >= 6 ? 'Finish' : 'Next';
     }
 
-    if (ui.guideCopy) ui.guideCopy.innerHTML = copy;
-    if (ui.guideKeys) {
-      ui.guideKeys.classList.toggle('show', showKeys);
-      if (showKeys) ui.guideKeys.innerHTML = this.flightKeysHtml(false);
-    }
-    if (ui.guideActionBtn) {
-      ui.guideActionBtn.textContent = actLabel;
-      ui.guideActionBtn.dataset.action = actCode;
-      ui.guideActionBtn.disabled = (actCode === 'upgrade' || actCode === 'launch') && !hasMach;
-    }
-    if (ui.guideNextBtn) {
-      const showNext = this.replay && step < 4;
-      ui.guideNextBtn.hidden = !showNext;
-    }
-
-    this.refreshModals();
+    this.clearPulses();
+    if (spec.el && !spec.el.disabled) spec.el.classList.add('guide-pulse');
+    this.positionOverlay();
+    this.startTrack();
   },
 };
 
@@ -53832,15 +53967,12 @@ function markGuideSeen() {
 }
 
 function showWelcomeGuide() {
-  Tutorial.showWelcome(false);
+  Tutorial.refresh();
 }
 
 function hideWelcomeGuide() {
-  if (!ui.welcomeGuide) return;
-  blurInside(ui.welcomeGuide);
-  ui.welcomeGuide.classList.remove('show');
-  ui.welcomeGuide.setAttribute('aria-hidden', 'true');
   markGuideSeen();
+  Tutorial.refresh();
 }
 
 function refreshMachineBay(playSfx) {
@@ -56709,11 +56841,13 @@ const StartScreen = {
       this.root.setAttribute('aria-hidden', 'true');
     }
     if (typeof MenuBackdrop !== 'undefined') MenuBackdrop.sync();
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     const wait = this.reduce ? 0 : 560;
     setTimeout(() => {
       if (this.root) this.root.classList.remove('show', 'hide');
       this.teardown();
       if (typeof MenuBackdrop !== 'undefined') MenuBackdrop.sync();
+      if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     }, wait);
   },
 
@@ -59066,56 +59200,11 @@ async function boot() {
   MenuNav.init();
   refreshCareerUI();
 
-  if (ui.guideActionBtn) {
-    ui.guideActionBtn.addEventListener('click', () => {
-      const act = ui.guideActionBtn.dataset.action || 'shop';
-      if (act === 'shop') {
-        openShop();
-      } else if (act === 'garage') {
-        MenuNav.go('garage');
-      } else if (act === 'upgrade') {
-        UpgradeBay.open();
-      } else if (act === 'race') {
-        MenuNav.go('race');
-      } else if (act === 'single') {
-        MenuNav.go('single');
-      } else if (act === 'launch') {
-        if (MenuNav.view !== 'single') MenuNav.go('single', { silent: true });
-        MenuMode.set('quick', { silent: true });
-        if (ui.startBtn && !ui.startBtn.disabled) ui.startBtn.click();
-        else SFX.play('deny');
-      }
-    });
+  if (ui.tutNextBtn) {
+    ui.tutNextBtn.addEventListener('click', () => Tutorial.advanceStep());
   }
-  if (ui.guideNextBtn) {
-    ui.guideNextBtn.addEventListener('click', () => Tutorial.advanceStep());
-  }
-  if (ui.guideDismissBtn) {
-    ui.guideDismissBtn.addEventListener('click', () => {
-      Tutorial.dismiss();
-      SFX.play('ui');
-    });
-  }
-  if (ui.shopTutNextBtn) {
-    ui.shopTutNextBtn.addEventListener('click', () => Tutorial.advanceStep());
-  }
-  if (ui.shopTutSkipBtn) {
-    ui.shopTutSkipBtn.addEventListener('click', () => {
-      Tutorial.dismiss();
-      SFX.play('ui');
-    });
-  }
-  if (ui.upgradeTutNextBtn) {
-    ui.upgradeTutNextBtn.addEventListener('click', () => Tutorial.advanceStep());
-  }
-  if (ui.upgradeTutSkipBtn) {
-    ui.upgradeTutSkipBtn.addEventListener('click', () => {
-      Tutorial.dismiss();
-      SFX.play('ui');
-    });
-  }
-  if (ui.stakeTutSkipBtn) {
-    ui.stakeTutSkipBtn.addEventListener('click', () => {
+  if (ui.tutSkipBtn) {
+    ui.tutSkipBtn.addEventListener('click', () => {
       Tutorial.dismiss();
       SFX.play('ui');
     });
@@ -59130,28 +59219,6 @@ async function boot() {
     ui.howToReplayBtn.addEventListener('click', () => {
       SFX.play('ui');
       Tutorial.startReplay();
-    });
-  }
-  if (ui.welcomeSkipBtn) {
-    ui.welcomeSkipBtn.addEventListener('click', () => {
-      Tutorial.dismiss();
-      SFX.play('ui');
-    });
-  }
-  if (ui.welcomeShopBtn) {
-    ui.welcomeShopBtn.addEventListener('click', () => {
-      hideWelcomeGuide();
-      SFX.play('ui');
-      openShop();
-      Tutorial.refresh();
-    });
-  }
-  if (ui.welcomeGuide) {
-    ui.welcomeGuide.addEventListener('click', e => {
-      if (e.target === ui.welcomeGuide) {
-        hideWelcomeGuide();
-        Tutorial.refresh();
-      }
     });
   }
 

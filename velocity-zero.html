@@ -181,46 +181,79 @@ sup{font-size:.55em;letter-spacing:0}
 
 .menu-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
   gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;min-height:0}
-.menu-guide{grid-column:1/-1;display:none;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:10px 12px;border:1px solid rgba(77,226,255,.35);
-  background:linear-gradient(96deg,rgba(77,226,255,.12),rgba(255,47,109,.06));
+.menu-guide{grid-column:1/-1;display:none;align-items:center;gap:10px 12px;flex-wrap:wrap;
+  padding:8px 12px;border:1px solid rgba(77,226,255,.42);border-radius:10px;
+  background:linear-gradient(96deg,rgba(10,20,44,.94),rgba(14,16,38,.88) 65%,rgba(36,12,28,.82));
+  box-shadow:0 6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
   position:relative;overflow:hidden}
 .menu-guide.show{display:flex}
-.menu-guide .guide-step{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;
-  color:var(--ion);border:1px solid var(--line);padding:5px 8px;white-space:nowrap;flex-shrink:0}
-.menu-guide .guide-copy{flex:1;min-width:180px;font-size:12px;letter-spacing:.03em;line-height:1.45;
-  color:rgba(196,210,236,.72);font-style:italic;font-weight:400}
-.menu-guide .guide-copy b{color:var(--ion);font-weight:500;font-style:italic}
-.menu-guide .guide-copy em{font-style:italic;font-weight:500;color:var(--sulphur)}
-.menu-guide .guide-actions{display:flex;gap:6px;flex-shrink:0}
-.menu-guide .guide-actions .btn{padding:7px 12px;font-size:10px;letter-spacing:.14em}
-.guide-pulse{animation:guidePulse 1.4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(77,226,255,.45)!important}
+.menu-guide .guide-head{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.menu-guide .guide-step{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;
+  color:#04121a;background:var(--ion);border:1px solid var(--ion);border-radius:5px;padding:4px 8px;white-space:nowrap;flex-shrink:0}
+.menu-guide .guide-dots{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.menu-guide .guide-dots i{display:block;width:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);transition:background .2s,box-shadow .2s}
+.menu-guide .guide-dots i.done{background:#2dff9a;box-shadow:0 0 8px rgba(45,255,154,.45)}
+.menu-guide .guide-dots i.cur{background:var(--ion);box-shadow:0 0 10px rgba(77,226,255,.65)}
+.menu-guide .guide-main{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+.menu-guide .guide-copy{font-size:12px;letter-spacing:.03em;line-height:1.38;color:#dce8ff;font-style:normal;font-weight:500}
+.menu-guide .guide-copy b{color:var(--ion);font-weight:700;font-style:normal}
+.menu-guide .guide-copy em{font-style:normal;font-weight:700;color:var(--sulphur)}
+.menu-guide .guide-keys{display:none;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.menu-guide .guide-keys.show{display:flex}
+.guide-key-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;
+  border:1px solid rgba(77,226,255,.24);background:rgba(4,8,20,.72);
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;color:#c9dcff;white-space:nowrap}
+.guide-key-pill b{color:var(--sulphur);font-weight:700}
+.menu-guide .guide-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.menu-guide .guide-actions .btn{padding:7px 12px;font-size:10px;letter-spacing:.14em;width:auto;margin:0}
+.tut-bar{display:none;align-items:center;gap:10px;padding:7px 11px;border-radius:8px;flex-shrink:0;
+  border:1px solid rgba(77,226,255,.45);
+  background:linear-gradient(96deg,rgba(77,226,255,.16),rgba(14,18,40,.92) 60%,rgba(255,216,77,.1));
+  box-shadow:0 0 18px rgba(77,226,255,.14);text-align:left}
+.tut-bar.show{display:flex}
+.tut-bar.done{border-color:rgba(45,255,154,.55);background:linear-gradient(96deg,rgba(45,255,154,.18),rgba(8,22,20,.92))}
+.tut-bar .tut-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
+  color:#04121a;background:var(--ion);border-radius:4px;padding:3px 7px;white-space:nowrap;flex-shrink:0}
+.tut-bar.done .tut-tag{background:#2dff9a}
+.tut-bar .tut-msg{flex:1;min-width:0;font-size:11px;line-height:1.35;letter-spacing:.03em;color:#e6f0ff}
+.tut-bar .tut-msg b{color:var(--ion);font-weight:700}
+.tut-bar .tut-msg em{font-style:normal;color:var(--sulphur);font-weight:700}
+.tut-bar .tut-acts{display:flex;gap:6px;flex-shrink:0}
+.tut-bar .tut-acts .btn{padding:5px 10px;font-size:9px;letter-spacing:.14em;width:auto;margin:0}
+#upgradeModal .tut-bar{margin:8px 16px 0}
+#stakePick .tut-bar{margin:0 0 10px}
+.howto-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.guide-pulse{animation:guidePulse 1.4s ease-in-out infinite;box-shadow:0 0 0 0 rgba(77,226,255,.45)!important;border-color:var(--ion)!important}
 @keyframes guidePulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(77,226,255,.15)}
-  50%{box-shadow:0 0 0 6px rgba(77,226,255,.22),0 0 18px rgba(77,226,255,.35)}
+  0%,100%{box-shadow:0 0 0 0 rgba(77,226,255,.18)}
+  50%{box-shadow:0 0 0 6px rgba(77,226,255,.26),0 0 20px rgba(77,226,255,.45)}
 }
 #welcomeGuide{display:none;position:fixed;inset:0;z-index:72;align-items:center;justify-content:center;
-  background:rgba(4,6,16,.82);backdrop-filter:blur(8px);pointer-events:auto}
+  padding:clamp(10px,2.5vh,24px);
+  background:rgba(4,6,16,.84);backdrop-filter:blur(8px);pointer-events:auto}
 #welcomeGuide.show{display:flex}
-.welcome-card{width:min(460px,92vw);padding:26px 24px 20px;text-align:left;position:relative}
-.welcome-card .lbl{margin-bottom:6px}
-#welcomeTitle{font-size:22px;font-weight:700;letter-spacing:.28em;margin-bottom:8px;
+.welcome-card{width:min(520px,94vw);max-height:92vh;overflow-y:auto;padding:22px 22px 18px;text-align:left;position:relative}
+.welcome-card .lbl{margin-bottom:4px}
+#welcomeTitle{font-size:21px;font-weight:700;letter-spacing:.24em;margin-bottom:6px;
   background:linear-gradient(96deg,#fff,var(--ion) 55%,var(--plasma));
   -webkit-background-clip:text;background-clip:text;color:transparent}
-#welcomeLead{font-size:12px;letter-spacing:.08em;color:var(--mist);line-height:1.55;margin-bottom:16px}
-.welcome-steps{list-style:none;display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
-.welcome-steps li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;
-  border:1px solid rgba(255,255,255,.08);background:rgba(7,10,28,.65);
+#welcomeLead{font-size:12px;letter-spacing:.05em;color:var(--mist);line-height:1.45;margin-bottom:14px}
+.welcome-steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.welcome-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;
+  border:1px solid rgba(255,255,255,.09);background:rgba(7,10,28,.72);
   border-radius:8px}
-.welcome-steps .n{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--ion);
-  min-width:28px;height:28px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;border-radius:6px;background:rgba(77,226,255,.04)}
-.welcome-steps .t{font-size:12px;letter-spacing:.06em;line-height:1.45;color:#eaf2ff}
+.welcome-steps .n{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:var(--ion);
+  min-width:24px;height:24px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;border-radius:6px;background:rgba(77,226,255,.08)}
+.welcome-steps .t{font-size:11px;letter-spacing:.05em;line-height:1.35;color:#eaf2ff}
 .welcome-steps .t b{color:#fff}
-.welcome-steps .t span{display:block;margin-top:4px;font-size:11px;letter-spacing:.02em;
-  color:rgba(159,176,216,.58);font-style:italic;font-weight:400;text-transform:none}
-.welcome-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.welcome-actions .btn{min-width:110px;padding:10px 14px}
+.welcome-steps .t span{display:block;margin-top:3px;font-size:10px;letter-spacing:.02em;
+  color:rgba(176,196,232,.72);font-style:normal;font-weight:400;text-transform:none}
+.welcome-keys{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;margin:0 0 14px;border-radius:8px;
+  border:1px solid rgba(77,226,255,.22);background:rgba(6,12,28,.72)}
+.welcome-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:nowrap}
+.welcome-actions .btn{min-width:100px;padding:10px 14px;width:auto;margin:0}
+.welcome-actions .btn.go{flex:1}
 @media(prefers-reduced-motion:reduce){
   .guide-pulse{animation:none}
 }
@@ -1588,6 +1621,47 @@ body.ap-look.ap-look-drag #view canvas{cursor:grabbing}
   100%{transform:scale(1.22);filter:drop-shadow(0 0 10px currentColor)}
 }
 
+/* ---------- overhead track strip & track-type warning callout ---------- */
+#trackWarn{position:absolute;left:50%;top:18px;transform:translateX(-50%) translateY(-10px) scale(.94);
+  pointer-events:none;opacity:0;z-index:8;display:flex;align-items:center;gap:11px;
+  min-width:min(350px,86vw);max-width:min(500px,90vw);padding:8px 16px 10px;
+  --tw-col:#4de2ff;--tw-bg:rgba(6,14,28,.86);
+  border:1px solid var(--tw-col);background:linear-gradient(180deg,rgba(12,20,38,.92),var(--tw-bg));
+  box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 22px rgba(77,226,255,.22);backdrop-filter:blur(8px);
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+  transition:opacity .18s ease,transform .22s cubic-bezier(.19,1.25,.4,1)}
+#trackWarn.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+#trackWarn.slow{--tw-col:#ff9a2e;--tw-bg:rgba(28,14,4,.92);box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 26px rgba(255,154,46,.35)}
+#trackWarn.slow.urgent{animation:twUrgent .45s ease-in-out infinite alternate}
+#trackWarn.heal{--tw-col:#2dff9a;--tw-bg:rgba(4,24,14,.90);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(45,255,154,.28)}
+#trackWarn.danger{--tw-col:#ff3b4d;--tw-bg:rgba(30,6,10,.92);box-shadow:0 8px 28px rgba(0,0,0,.48),0 0 26px rgba(255,59,77,.35)}
+#trackWarn.jump{--tw-col:#4de2ff;--tw-bg:rgba(6,18,30,.90);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(77,226,255,.30)}
+#trackWarn.half{--tw-col:#4de2ff;--tw-bg:rgba(6,18,30,.90)}
+#trackWarn.pipe{--tw-col:#ff4fa0;--tw-bg:rgba(28,8,20,.92);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(255,79,160,.30)}
+#trackWarn.cyl{--tw-col:#ffc247;--tw-bg:rgba(26,18,6,.92);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(255,194,71,.30)}
+#trackWarn.loop{--tw-col:#ffe14d;--tw-bg:rgba(26,22,6,.92);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(255,225,77,.30)}
+#trackWarn.twist{--tw-col:#b48aff;--tw-bg:rgba(16,10,32,.92);box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(180,138,255,.30)}
+#trackWarn.tunnel{--tw-col:#7af0ff;--tw-bg:rgba(6,20,28,.90)}
+#trackWarn.dash{--tw-col:#6ef5ff;--tw-bg:rgba(6,20,30,.90)}
+#trackWarn .tw-ico{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;
+  border-radius:6px;border:1px solid var(--tw-col);background:rgba(0,0,0,.38);
+  font-size:16px;line-height:1;color:var(--tw-col);text-shadow:0 0 10px var(--tw-col)}
+#trackWarn .tw-body{flex:1;min-width:0;text-align:left}
+#trackWarn .tw-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#trackWarn .tw-title{font-family:'Chakra Petch','Orbitron',system-ui,sans-serif;
+  font-size:clamp(12px,1.7vw,15px);font-weight:700;letter-spacing:.14em;color:#fff;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trackWarn .tw-dist{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;
+  color:#041018;background:var(--tw-col);padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0}
+#trackWarn .tw-tip{margin-top:2px;font-size:10px;font-weight:600;letter-spacing:.08em;color:rgba(235,244,255,.9);
+  text-transform:uppercase;line-height:1.25}
+#trackWarn .tw-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#trackWarn .tw-fill{height:100%;width:100%;background:var(--tw-col);transition:width .08s linear}
+@keyframes twUrgent{
+  0%{filter:brightness(1)}
+  100%{filter:brightness(1.22);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 34px rgba(255,154,46,.55)}
+}
+
 /* ---------- upgrade-system HUD chips (radar / strip scan / draft) ---------- */
 .sys-alerts{position:absolute;left:22px;top:132px;z-index:6;pointer-events:none;
   display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(300px,44vw)}
@@ -1610,8 +1684,8 @@ body.ap-look.ap-look-drag #view canvas{cursor:grabbing}
 .sys-chip.draft .sys-kind{color:#c4b0ff}
 
 @media(prefers-reduced-motion:reduce){
-  #wrongWay.show,#boostTag.pulse,.item-slot.pop,#boostTip.show,#hazardAlert.show,#lapCall.show,#celebrate.show{animation:none}
-  #wrongWay.show,#boostTip.show,#hazardAlert.show,#lapCall.show,#celebrate.show{opacity:1}
+  #wrongWay.show,#boostTag.pulse,.item-slot.pop,#boostTip.show,#hazardAlert.show,#trackWarn.show,#trackWarn.urgent,#lapCall.show,#celebrate.show{animation:none}
+  #wrongWay.show,#boostTip.show,#hazardAlert.show,#trackWarn.show,#lapCall.show,#celebrate.show{opacity:1}
   #speedStreaks{display:none}
 }
 .mapwrap{position:absolute;right:18px;bottom:18px;padding:8px 8px 6px;z-index:4;
@@ -2428,6 +2502,32 @@ body.touch-device #hud #segType {
   font-size: 8px !important;
   padding: 3px 12px !important;
 }
+body.touch-device #hud #trackWarn {
+  top: calc(46px + env(safe-area-inset-top, 0px)) !important;
+  min-width: 0 !important;
+  width: clamp(200px, calc(100vw - 410px), 360px) !important;
+  max-width: min(380px, 64vw) !important;
+  padding: 5px 10px 7px !important;
+  gap: 8px !important;
+}
+body.touch-device #hud #trackWarn .tw-ico {
+  width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 22px !important;
+  font-size: 12px !important;
+}
+body.touch-device #hud #trackWarn .tw-title {
+  font-size: 11px !important;
+  letter-spacing: .1em !important;
+}
+body.touch-device #hud #trackWarn .tw-dist {
+  font-size: 8px !important;
+  padding: 1px 5px !important;
+}
+body.touch-device #hud #trackWarn .tw-tip {
+  font-size: 8px !important;
+  letter-spacing: .05em !important;
+}
 /* Pause button on HUD */
 #hud-pause-btn {
   display: none;
@@ -2869,13 +2969,14 @@ body.touch-device #hud-pause-btn:active {
   
   /* Welcome / Onboarding Card */
   .welcome-card {
-    width: min(520px, 96vw) !important;
+    width: min(560px, 96vw) !important;
+    max-height: calc(var(--vvh, 100dvh) - 20px) !important;
     padding: 12px 16px !important;
   }
   
   #welcomeTitle {
-    font-size: 18px !important;
-    margin-bottom: 4px !important;
+    font-size: 16px !important;
+    margin-bottom: 3px !important;
   }
   
   #welcomeLead {
@@ -2884,22 +2985,82 @@ body.touch-device #hud-pause-btn:active {
   }
   
   .welcome-steps {
-    gap: 6px !important;
-    margin-bottom: 10px !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 5px !important;
+    margin-bottom: 8px !important;
   }
   
   .welcome-steps li {
-    padding: 6px 8px !important;
+    padding: 5px 8px !important;
+    gap: 7px !important;
   }
   
   .welcome-steps .n {
-    min-width: 22px !important;
-    height: 22px !important;
-    font-size: 11px !important;
+    min-width: 20px !important;
+    height: 20px !important;
+    font-size: 10px !important;
   }
   
   .welcome-steps .t {
     font-size: 10px !important;
+  }
+  .welcome-steps .t span {
+    font-size: 9px !important;
+    margin-top: 2px !important;
+  }
+  .welcome-keys {
+    padding: 5px 8px !important;
+    margin-bottom: 8px !important;
+    gap: 4px !important;
+  }
+  .welcome-actions .btn {
+    padding: 7px 12px !important;
+    font-size: 10px !important;
+  }
+  .menu-guide {
+    padding: 5px 8px !important;
+    gap: 6px 8px !important;
+  }
+  .menu-guide .guide-step {
+    font-size: 8px !important;
+    padding: 3px 6px !important;
+  }
+  .menu-guide .guide-dots i {
+    width: 9px !important;
+    height: 3px !important;
+  }
+  .menu-guide .guide-copy {
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+  .menu-guide .guide-keys.show {
+    gap: 3px !important;
+  }
+  .guide-key-pill {
+    font-size: 8px !important;
+    padding: 1px 5px !important;
+  }
+  .menu-guide .guide-actions .btn {
+    padding: 5px 8px !important;
+    font-size: 9px !important;
+  }
+  .tut-bar {
+    padding: 5px 8px !important;
+    gap: 6px !important;
+  }
+  .tut-bar .tut-tag {
+    font-size: 8px !important;
+    padding: 2px 5px !important;
+  }
+  .tut-bar .tut-msg {
+    font-size: 9px !important;
+  }
+  .tut-bar .tut-acts .btn {
+    padding: 4px 7px !important;
+    font-size: 8px !important;
+  }
+  #upgradeModal .tut-bar {
+    margin: 5px 10px 0 !important;
   }
   
   /* Fee Modal */
@@ -3707,6 +3868,17 @@ html.mobile-fs .res {
     </div>
     <div class="hazard-meter"><div class="hazard-fill" id="hazardFill"></div></div>
   </div>
+  <div id="trackWarn" aria-hidden="true" role="status" aria-live="polite">
+    <div class="tw-ico" id="trackWarnIcon">⚠</div>
+    <div class="tw-body">
+      <div class="tw-top">
+        <div class="tw-title" id="trackWarnTitle">SLOW STRIP AHEAD</div>
+        <span class="tw-dist" id="trackWarnDist">120m</span>
+      </div>
+      <div class="tw-tip" id="trackWarnTip">STEER TO LEFT OR RIGHT EDGE — CENTER DRAINS SPEED</div>
+    </div>
+    <div class="tw-bar"><div class="tw-fill" id="trackWarnFill"></div></div>
+  </div>
   <div class="tl">
     <div class="stat hud-pos"><span class="lbl">Rank</span><b id="place">1<sup>st</sup></b></div>
     <div class="hud-telem">
@@ -3911,6 +4083,11 @@ html.mobile-fs .res {
     <div class="lbl">Confirm entry</div>
     <div id="stakeTrack">—</div>
     <div id="stakeTitle">PICK STAKE</div>
+    <div class="tut-bar" id="stakeTutBar" aria-live="polite">
+      <span class="tut-tag" id="stakeTutTag">STEP 4/4</span>
+      <div class="tut-msg" id="stakeTutMsg">Pick <b>x1</b> for a safe first race (higher = bigger prize), then hit <em>Confirm</em>.</div>
+      <div class="tut-acts"><button class="btn ghost" type="button" id="stakeTutSkipBtn">Skip</button></div>
+    </div>
     <div id="stakeMeta">Stake <b class="cr-stake">0</b> CR<br>1st <b class="cr-prize1">0</b> · 2nd <b class="cr-prize2">0</b> · 3rd <b class="cr-prize3">0</b></div>
     <div id="stakePickBtns">
       <button class="btn on" type="button" data-mult="1">x1</button>
@@ -3985,17 +4162,25 @@ html.mobile-fs .res {
             <button class="gear-item danger" id="wipeDataBtn" type="button" role="menuitem" tabindex="-1" title="Clear local save data">Wipe</button>
             <button class="gear-item" id="controlsBtn" type="button" role="menuitem" tabindex="-1" title="Remap race controls">Controls</button>
             <button class="gear-item" id="howToBtn" type="button" role="menuitem" tabindex="-1" title="How to play">How to Play</button>
+            <button class="gear-item" id="replayTutBtn" type="button" role="menuitem" tabindex="-1" title="Replay step-by-step pre-race tutorial">Replay Tutorial</button>
           </div>
         </div>
       </div>
     </header>
 
     <div class="menu-guide" id="menuGuide" aria-live="polite">
-      <span class="guide-step" id="guideStep">STEP 1</span>
-      <div class="guide-copy" id="guideCopy">Buy a machine in the <b>Shop</b>, then hit <em>Launch</em> to race.</div>
+      <div class="guide-head">
+        <span class="guide-step" id="guideStep">STEP 1/4</span>
+        <span class="guide-dots" id="guideDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="guide-main">
+        <div class="guide-copy" id="guideCopy">Open the <b>Shop</b> and buy your first vehicle.</div>
+        <div class="guide-keys" id="guideKeys"></div>
+      </div>
       <div class="guide-actions">
-        <button class="btn" type="button" id="guideActionBtn">Open shop</button>
-        <button class="btn ghost" type="button" id="guideDismissBtn" title="Hide tip">Hide</button>
+        <button class="btn go" type="button" id="guideActionBtn">Open shop</button>
+        <button class="btn" type="button" id="guideNextBtn" hidden>Next</button>
+        <button class="btn ghost" type="button" id="guideDismissBtn" title="Skip tutorial">Skip</button>
       </div>
     </div>
 
@@ -4284,6 +4469,14 @@ html.mobile-fs .res {
         <button class="btn ghost" type="button" id="upgradeCloseBtn">Close</button>
       </div>
     </div>
+    <div class="tut-bar" id="upgradeTutBar" aria-live="polite">
+      <span class="tut-tag" id="upgradeTutTag">STEP 2/4</span>
+      <div class="tut-msg" id="upgradeTutMsg">Open <b>Survivability</b> and click <em>Hull Cap</em> twice (arm, then buy).</div>
+      <div class="tut-acts">
+        <button class="btn go" type="button" id="upgradeTutNextBtn" hidden>Next: Race</button>
+        <button class="btn ghost" type="button" id="upgradeTutSkipBtn">Skip</button>
+      </div>
+    </div>
     <div class="upg-tabs" id="upgradeTabs" role="tablist">
       <button class="btn on" type="button" data-upg-group="power" role="tab" aria-selected="true">Powertrain</button>
       <button class="btn" type="button" data-upg-group="surv" role="tab" aria-selected="false">Survivability</button>
@@ -4348,7 +4541,10 @@ html.mobile-fs .res {
   <div class="howto-card panel" role="dialog" aria-labelledby="howToTitle">
     <div class="howto-head">
       <div class="howto-title" id="howToTitle">HOW TO PLAY</div>
-      <button class="btn ghost" type="button" id="howToCloseBtn">Close</button>
+      <div class="howto-head-actions">
+        <button class="btn" type="button" id="howToReplayBtn">Replay Tutorial</button>
+        <button class="btn ghost" type="button" id="howToCloseBtn">Close</button>
+      </div>
     </div>
     <div class="howto-body" id="howToBody"></div>
   </div>
@@ -4510,32 +4706,39 @@ html.mobile-fs .res {
 
 <div id="welcomeGuide" aria-hidden="true">
   <div class="welcome-card panel">
-    <div class="lbl">First launch</div>
-    <div id="welcomeTitle">HOW TO PLAY</div>
-    <p id="welcomeLead">You start with credits but no machine. Follow these steps to get on the grid.</p>
+    <div class="lbl">Quick start · 4 steps</div>
+    <div id="welcomeTitle">PRE-RACE SETUP</div>
+    <p id="welcomeLead">You start with 10,000 CR. Get track-ready step by step before your first launch.</p>
     <ol class="welcome-steps">
       <li>
         <span class="n">1</span>
         <div class="t"><b>Buy a vehicle</b>
-          <span>Open Shop → pick a machine → Buy</span>
+          <span>Shop → pick a ship → Buy</span>
         </div>
       </li>
       <li>
         <span class="n">2</span>
-        <div class="t"><b>Scan a circuit</b>
-          <span>Race → Single Race, then New for a fresh seed or keep the current one</span>
+        <div class="t"><b>Upgrade hull</b>
+          <span>Garage → Upgrade → Hull Cap</span>
         </div>
       </li>
       <li>
         <span class="n">3</span>
-        <div class="t"><b>Launch &amp; race</b>
-          <span>Hit Launch → choose stake (x1–x5) → Confirm</span>
+        <div class="t"><b>Pick race &amp; track</b>
+          <span>Race → Single Race or Cup</span>
+        </div>
+      </li>
+      <li>
+        <span class="n">4</span>
+        <div class="t"><b>Stake &amp; launch</b>
+          <span>Launch → pick x1–x5 → Confirm</span>
         </div>
       </li>
     </ol>
+    <div class="welcome-keys" id="welcomeKeys"></div>
     <div class="welcome-actions">
-      <button class="btn ghost" type="button" id="welcomeSkipBtn">Got it</button>
-      <button class="btn go" type="button" id="welcomeShopBtn">Open shop</button>
+      <button class="btn ghost" type="button" id="welcomeSkipBtn">Skip</button>
+      <button class="btn go" type="button" id="welcomeShopBtn">Start tutorial</button>
     </div>
   </div>
 </div>
@@ -4549,6 +4752,14 @@ html.mobile-fs .res {
         <button class="btn ghost shop-mode-btn" id="shopBuildBtn" type="button" aria-pressed="false">Build 0/10 wins</button>
       </div>
       <button class="btn ghost" id="shopCloseBtn" type="button">Close</button>
+    </div>
+    <div class="tut-bar" id="shopTutBar" aria-live="polite">
+      <span class="tut-tag" id="shopTutTag">STEP 1/4</span>
+      <div class="tut-msg" id="shopTutMsg">Pick any stock ship on the left, then hit <b>Buy</b> to add it to your Garage.</div>
+      <div class="tut-acts">
+        <button class="btn" type="button" id="shopTutNextBtn" hidden>Next: Upgrade</button>
+        <button class="btn ghost" type="button" id="shopTutSkipBtn">Skip</button>
+      </div>
     </div>
     <div class="shop-layout">
       <aside class="shop-rail">
@@ -13059,6 +13270,8 @@ const Career = {
       seenGuide: false,
       firstShopBuy: false,
       tipDismissed: false,
+      tutorialDone: false,
+      tutorialHullDone: false,
       championships: [],
       champOffer: null,
       activeChampionship: null,
@@ -13144,6 +13357,18 @@ const Career = {
       d.firstShopBuy = d.garage.length > 0 || races > 0;
     }
     if (typeof d.tipDismissed !== 'boolean') d.tipDismissed = false;
+    if (typeof d.tutorialDone !== 'boolean') {
+      const races = (d.stats && d.stats.races) | 0;
+      d.tutorialDone = !!(d.tipDismissed || races > 0);
+    }
+    if (typeof d.tutorialHullDone !== 'boolean') {
+      d.tutorialHullDone = d.garage.some(e => {
+        const u = e && e.upgrades;
+        return !!(u && ((u.hull | 0) > 0 || (u.armor | 0) > 0 || (u.efficiency | 0) > 0 ||
+          (u.regen | 0) > 0 || (u.shield | 0) > 1 || (u.body | 0) > 0 ||
+          (u.boost | 0) > 0 || (u.grip | 0) > 0 || (u.top | 0) > 0));
+      });
+    }
     d.championships = Array.isArray(d.championships)
       ? d.championships.map(normalizeChampRecord).filter(Boolean).slice(0, CHAMP_RECORD_CAP)
       : [];
@@ -44092,6 +44317,7 @@ function endRaceScene() {
   G.boostTipShown = false;
   G.boostTipPending = false;
   G.lapCallT = 0;
+  if (typeof TrackWarn !== 'undefined') TrackWarn.reset();
   if (typeof FX !== 'undefined' && FX.list) {
     for (const fx of FX.list) if (fx.group && scene) scene.remove(fx.group);
     FX.list.length = 0;
@@ -44665,6 +44891,7 @@ function closeStakePick() {
   blurInside(ui.stakePick);
   ui.stakePick.classList.remove('show');
   ui.stakePick.setAttribute('aria-hidden', 'true');
+  if (typeof Tutorial !== 'undefined') Tutorial.refresh();
 }
 
 function refreshStakePickUI() {
@@ -44704,6 +44931,7 @@ function refreshStakePickUI() {
     ui.stakeHint.classList.toggle('err', !canPay);
   }
   if (ui.stakeConfirmBtn) ui.stakeConfirmBtn.disabled = !canPay;
+  if (typeof Tutorial !== 'undefined') Tutorial.refreshModals();
 }
 
 function openStakePick(seedStr) {
@@ -44954,6 +45182,7 @@ async function startRace(seedStr, opts) {
   }
 
   raceLoading = true;
+  if (typeof Tutorial !== 'undefined') Tutorial.complete();
   if (ui.startBtn) ui.startBtn.disabled = true;
   if (ui.retryBtn) ui.retryBtn.disabled = true;
   CupStage.close({ quiet: true });
@@ -45055,6 +45284,7 @@ async function startRace(seedStr, opts) {
     G.boostTipPending = false;
     G.lapCallT = 0;
     hideLapCall();
+    if (typeof TrackWarn !== 'undefined') TrackWarn.reset();
     G.ptsPopT = 0; G.ptsPopN = 0; G.ptsPopKind = ''; G.ptsPopGen = 0;
     G._hudPtsGen = 0;
     G.careerLogged = false;
@@ -47016,6 +47246,280 @@ function updateSysAlerts(p) {
   el.setAttribute('aria-hidden', chips.length ? 'false' : 'true');
 }
 
+const TRACK_WARN_DEFS = {
+  slow: {
+    pri: 100, cls: 'slow', icon: '▼',
+    title: 'SLOW STRIP AHEAD',
+    activeTitle: 'ON SLOW STRIP',
+    tip: 'STEER TO LEFT OR RIGHT EDGE — CENTER DRAINS SPEED',
+    activeTip: 'GET OFF CENTER PAINT — HUG LEFT OR RIGHT EDGE',
+    dur: 3.1,
+  },
+  gauntlet: {
+    pri: 96, cls: 'danger', icon: '◎',
+    title: 'PIPE GAUNTLET AHEAD',
+    tip: 'SOLID BARRIER WALLS — ROLL AROUND TUBE TO THREAD GAPS',
+    dur: 3.2,
+  },
+  hazard: {
+    pri: 92, cls: 'danger', icon: '⚠',
+    title: 'HAZARD FIELD AHEAD',
+    tip: 'DODGE PILLARS — HITS DRAIN SHIELD, SPIN & CUT SPEED',
+    dur: 3.0,
+  },
+  gap: {
+    pri: 88, cls: 'jump', icon: '▲',
+    title: 'JUMP GAP AHEAD',
+    tip: 'KEEP SPEED UP & LINE UP STRAIGHT — STEER IN AIR',
+    dur: 2.8,
+  },
+  loop: {
+    pri: 78, cls: 'loop', icon: '⟳',
+    title: 'VERTICAL LOOP AHEAD',
+    tip: 'HOLD FULL THROTTLE & STAY CENTERED OVER THE APEX',
+    dur: 2.8,
+  },
+  twist: {
+    pri: 76, cls: 'twist', icon: '↻',
+    title: 'CORKSCREW TWIST AHEAD',
+    tip: '360° BARREL ROLL — KEEP SPEED HIGH & STEER SMOOTHLY',
+    dur: 2.8,
+  },
+  pipe_in: {
+    pri: 72, cls: 'pipe', icon: '◯',
+    title: 'INTERIOR PIPE AHEAD',
+    tip: '360° TUBE — KEEP SPEED UP TO RIDE WALLS & CEILING',
+    dur: 2.8,
+  },
+  pipe_out: {
+    pri: 72, cls: 'cyl', icon: '◉',
+    title: 'OUTER CYLINDER AHEAD',
+    tip: 'RIDING OUTSIDE TUBE — NO WALLS, STEER SMOOTHLY',
+    dur: 2.8,
+  },
+  half: {
+    pri: 68, cls: 'half', icon: '◡',
+    title: 'HALF-PIPE AHEAD',
+    tip: 'CURVED WALLS — STAY BELOW TOP LIP OR YOU LAUNCH OFF',
+    dur: 2.8,
+  },
+  tunnel: {
+    pri: 60, cls: 'tunnel', icon: '⊓',
+    title: 'TUNNEL AHEAD',
+    tip: 'ENCLOSED DECK — HOLD A CLEAN LINE OFF THE WALLS',
+    dur: 2.5,
+  },
+  heal: {
+    pri: 56, cls: 'heal', icon: '✚',
+    title: 'HEAL STRIP AHEAD',
+    tip: 'MOVE TO LEFT GREEN LANE TO RECHARGE HULL ENERGY',
+    lowTip: 'LOW ENERGY — HUG LEFT GREEN LANE TO RECHARGE',
+    dur: 2.8,
+  },
+  descent: {
+    pri: 64, cls: 'jump', icon: '⇣',
+    title: 'PLANETARY DESCENT',
+    tip: 'DROPPING TO SURFACE — DODGE ASTEROIDS & HOLD RIBBON',
+    dur: 3.0,
+  },
+  dash: {
+    pri: 40, cls: 'dash', icon: '⚡',
+    title: 'DASH PADS AHEAD',
+    tip: 'HIT GLOWING PADS — CHAIN UP TO 3 FOR FREE BOOST',
+    dur: 2.4,
+  },
+};
+
+const TrackWarn = {
+  active: null,
+  seen: new Set(),
+  lastDashAt: -99,
+  onSlowT: 0,
+
+  reset() {
+    this.active = null;
+    this.seen.clear();
+    this.lastDashAt = -99;
+    this.onSlowT = 0;
+    this.hideDom();
+  },
+
+  hideDom() {
+    const el = ui.trackWarn;
+    if (!el) return;
+    el.className = '';
+    el.setAttribute('aria-hidden', 'true');
+  },
+
+  scanAhead(p, tr) {
+    if (!tr || !tr.N || !tr.segs || !tr.segAt) return null;
+    const step = (tr.length || 1) / tr.N;
+    const lookAhead = clamp(Math.max(150, (p.speed || 0) * 2.7), 150, 480);
+    const minAhead = 18;
+    const startIdx = ((Math.round(p.fi()) % tr.N) + tr.N) % tr.N;
+    const curSegIdx = tr.segAt[startIdx];
+    const curSeg = tr.segs[curSegIdx];
+    const curType = tr.blend[startIdx] < 0.5 ? tr.typeA[startIdx] : tr.typeB[startIdx];
+    const curSlow = !!(tr.slowF && tr.slowF[startIdx]);
+    const curPit = !!(tr.pitF && tr.pitF[startIdx]);
+    const curHaz = !!((tr.hazF && tr.hazF[startIdx]) || (curSeg && curSeg.hazard));
+    const curGap = !!(tr.gapF && tr.gapF[startIdx]);
+    const curLoop = !!((tr.loopF && tr.loopF[startIdx]) || (curSeg && curSeg.loop));
+    const curTwist = !!(curSeg && curSeg.twist);
+    const curGauntlet = !!(tr.tunF && tr.tunF[startIdx] && curSeg && curSeg.tunnelGauntlet);
+    const curTun = !!(tr.tunF && tr.tunF[startIdx] && !(curSeg && curSeg.tunnelGauntlet));
+    const curDescent = !!(curSeg && curSeg.transfer === 'down');
+    const lap = p.lap | 0;
+
+    const maxK = Math.max(12, Math.ceil(lookAhead / Math.max(0.5, step)));
+    const found = {};
+    const record = (kind, segIdx, dist, sampleI) => {
+      if (found[kind]) return;
+      const key = lap + ':' + kind + ':' + segIdx;
+      if (this.seen.has(key)) return;
+      found[kind] = { kind, segIdx, dist, sampleI, key };
+    };
+
+    for (let k = 1; k <= maxK; k++) {
+      const dist = k * step;
+      if (dist > lookAhead) break;
+      if (dist < minAhead) continue;
+      const i = (startIdx + k) % tr.N;
+      const segIdx = tr.segAt[i];
+      const sk = tr.segs[segIdx];
+      const t = tr.blend[i] < 0.5 ? tr.typeA[i] : tr.typeB[i];
+
+      if (tr.slowF && tr.slowF[i] && (!curSlow || segIdx !== curSegIdx)) record('slow', segIdx, dist, i);
+      if (tr.tunF && tr.tunF[i] && sk && sk.tunnelGauntlet && (!curGauntlet || segIdx !== curSegIdx)) record('gauntlet', segIdx, dist, i);
+      if (((tr.hazF && tr.hazF[i]) || (sk && sk.hazard)) && (!curHaz || segIdx !== curSegIdx)) record('hazard', segIdx, dist, i);
+      if (tr.gapF && tr.gapF[i] && (!curGap || segIdx !== curSegIdx)) record('gap', segIdx, dist, i);
+      if (((tr.loopF && tr.loopF[i]) || (sk && sk.loop)) && (!curLoop || segIdx !== curSegIdx)) record('loop', segIdx, dist, i);
+      if (sk && sk.twist && (!curTwist || segIdx !== curSegIdx)) record('twist', segIdx, dist, i);
+      if (t === TYPE.PIPE_IN && !(sk && sk.tunnelGauntlet) && (curType !== TYPE.PIPE_IN || segIdx !== curSegIdx)) record('pipe_in', segIdx, dist, i);
+      if (t === TYPE.PIPE_OUT && (curType !== TYPE.PIPE_OUT || segIdx !== curSegIdx)) record('pipe_out', segIdx, dist, i);
+      if (t === TYPE.HALF && (curType !== TYPE.HALF || segIdx !== curSegIdx)) record('half', segIdx, dist, i);
+      if (tr.tunF && tr.tunF[i] && !(sk && sk.tunnelGauntlet) && (!curTun || segIdx !== curSegIdx)) record('tunnel', segIdx, dist, i);
+      if (tr.pitF && tr.pitF[i] && (!curPit || segIdx !== curSegIdx)) record('heal', segIdx, dist, i);
+      if (sk && sk.transfer === 'down' && (!curDescent || segIdx !== curSegIdx)) record('descent', segIdx, dist, i);
+    }
+
+    // Pick closest urgent candidate, prioritizing closer items and higher-priority threats
+    let best = null, bestScore = -1e9;
+    const keys = Object.keys(found);
+    for (let j = 0; j < keys.length; j++) {
+      const c = found[keys[j]];
+      const def = TRACK_WARN_DEFS[c.kind];
+      if (!def) continue;
+      // Favor nearer features strongly while keeping safety threats (slow/hazard/gauntlet/gap) prioritized
+      const score = def.pri - c.dist * 0.22;
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+
+    // Throttled dash-pad chain tip when nothing else is queued
+    if (!best && tr.dash && tr.dash.length && (G.raceTime - this.lastDashAt) > 22) {
+      const len = tr.length || 1;
+      let nearD = 1e9, nearIdx = -1;
+      for (let di = 0; di < tr.dash.length; di++) {
+        const d = tr.dash[di];
+        const dd = trackDistDelta(d.s, p.dist, len);
+        if (dd >= 40 && dd <= 210 && dd < nearD) { nearD = dd; nearIdx = di; }
+      }
+      if (nearIdx >= 0) {
+        const key = lap + ':dash:' + Math.floor(tr.dash[nearIdx].s / 350);
+        if (!this.seen.has(key)) {
+          best = { kind: 'dash', segIdx: nearIdx, dist: nearD, sampleI: tr.dash[nearIdx].i, key };
+        }
+      }
+    }
+    return best;
+  },
+
+  trigger(cand, p, urgent) {
+    const def = TRACK_WARN_DEFS[cand.kind];
+    if (!def) return;
+    if (cand.key) this.seen.add(cand.key);
+    if (cand.kind === 'dash') this.lastDashAt = G.raceTime || 0;
+    const tr = G.track;
+    const targetS = (tr && tr.cum && cand.sampleI != null) ? tr.cum[cand.sampleI] : null;
+    const lowEnergy = p && p.maxEnergy > 0 && (p.energy / p.maxEnergy) < 0.55;
+    this.active = {
+      kind: cand.kind,
+      pri: def.pri + (urgent ? 20 : 0),
+      cls: def.cls,
+      icon: def.icon,
+      title: (urgent && def.activeTitle) ? def.activeTitle : def.title,
+      tip: (urgent && def.activeTip) ? def.activeTip : (cand.kind === 'heal' && lowEnergy && def.lowTip ? def.lowTip : def.tip),
+      urgent: !!urgent,
+      targetS,
+      dist: cand.dist || 0,
+      t: def.dur,
+      dur: def.dur,
+      shown: 0,
+    };
+  },
+
+  update(dt) {
+    const el = ui.trackWarn;
+    if (!el) return;
+    const p = G.player, tr = G.track;
+    const blocked = !p || !tr || G.state !== 'race' || G.paused || p.exploded || p.destroyed || p.finished ||
+      p.warpCine || p.wrongWay || (ui.hazardAlert && ui.hazardAlert.classList.contains('show'));
+    if (blocked) {
+      if (this.active && G.state !== 'race') this.active = null;
+      this.hideDom();
+      return;
+    }
+
+    if (p.inSlow) this.onSlowT += dt;
+    else this.onSlowT = 0;
+
+    if (this.active) {
+      this.active.t -= dt;
+      this.active.shown += dt;
+      if (this.active.t <= 0) this.active = null;
+    }
+
+    // Immediate active reminder if player drives onto sticky center paint of a slow strip
+    if (p.inSlow && this.onSlowT >= 0.16) {
+      if (!this.active || this.active.kind !== 'slow' || !this.active.urgent) {
+        this.trigger({ kind: 'slow', dist: 0, key: null }, p, true);
+      } else {
+        this.active.t = Math.max(this.active.t, 1.35);
+      }
+    }
+
+    // Look ahead for upcoming strips & track types
+    const cand = this.scanAhead(p, tr);
+    if (cand) {
+      const def = TRACK_WARN_DEFS[cand.kind];
+      const canPreempt = !this.active ||
+        (this.active.shown >= 1.0 && def && def.pri > this.active.pri) ||
+        (this.active.shown >= 1.6 && cand.dist < 110 && def && def.pri >= this.active.pri);
+      if (canPreempt) this.trigger(cand, p, false);
+    }
+
+    if (!this.active) {
+      this.hideDom();
+      return;
+    }
+
+    const a = this.active;
+    let distTxt = 'NOW';
+    if (!a.urgent && a.targetS != null && tr.length) {
+      const dd = trackDistDelta(a.targetS, p.dist, tr.length);
+      if (dd > 12 && dd < 600) distTxt = Math.round(dd) + 'm';
+    }
+    const cls = 'show ' + a.cls + (a.urgent ? ' urgent' : '');
+    if (el.className !== cls) el.className = cls;
+    el.setAttribute('aria-hidden', 'false');
+    if (ui.trackWarnIcon && ui.trackWarnIcon.textContent !== a.icon) ui.trackWarnIcon.textContent = a.icon;
+    if (ui.trackWarnTitle && ui.trackWarnTitle.textContent !== a.title) ui.trackWarnTitle.textContent = a.title;
+    if (ui.trackWarnTip && ui.trackWarnTip.textContent !== a.tip) ui.trackWarnTip.textContent = a.tip;
+    if (ui.trackWarnDist && ui.trackWarnDist.textContent !== distTxt) ui.trackWarnDist.textContent = distTxt;
+    if (ui.trackWarnFill) ui.trackWarnFill.style.width = (clamp(a.t / Math.max(0.1, a.dur), 0, 1) * 100).toFixed(1) + '%';
+  }
+};
+
 function updateHUD() {
   const p = G.player, tr = G.track;
   const kmh = Math.round(p.speed * 6.7);
@@ -48175,6 +48679,7 @@ function frame(now) {
   }
 
   updateHUD();
+  if (typeof TrackWarn !== 'undefined') TrackWarn.update(dt);
   SPEED_FX.tick(dt);
   drawMinimap();
   renderWorld();
@@ -49014,11 +49519,13 @@ function buildInstructionsHtml() {
       '<li>Stay airborne longer than <b>1 s</b> and terrain gravity takes over — you fall toward the landscape. The higher and longer you fly, the harder gravity pulls you back. On a planet, gravity is normal 1g toward the core while you are in the atmosphere. Off the ribbon for more than <b>3 s</b> resets you.</li>' +
       '</ul></section>' +
 
-      '<section class="help-sec"><h4>Track</h4>' +
+      '<section class="help-sec"><h4>Track &amp; Overhead Warnings</h4>' +
       '<ul>' +
-      '<li><b>Heal</b> strips recharge energy · <b>Slow</b> strips kill speed · <b>Hazard</b> pillars damage on hit (shield soaks walls, pillars, debris, meteors, hazard strikes, and item attacks until it breaks).</li>' +
-      '<li>Dash pads give a burst of speed — chain up to <b>three</b> for a bigger kick. Loops, pipes, and jumps rewrite the racing line.</li>' +
-      '<li><b>A / S</b> circuits hide a long interior pipe with full-height hazard walls — spaced out, set at random angles, solid (you cannot pass through). AI threads the openings.</li>' +
+      '<li><b>Slow strips</b> paint sticky amber down the center — <b>hug the left or right outer edges</b> to keep full speed.</li>' +
+      '<li><b>Heal strips</b> paint pulsing green on the <b>left lane</b> — drive over them to recharge hull energy.</li>' +
+      '<li><b>Hazard fields</b> hold solid pillars that spin you and cut speed (shield absorbs damage first). <b>Half-pipes</b> launch you airborne if you climb over the top lip. <b>Pipes</b> and <b>cylinders</b> wrap 360° — keep speed high to hold the surface.</li>' +
+      '<li><b>Overhead warnings</b> call out approaching strips, loops, corkscrews, jumps, pipes, and gauntlets ahead of time with what to do.</li>' +
+      '<li>Dash pads give a free speed burst — chain up to <b>three</b>. <b>A / S</b> circuits hide an interior <b>Pipe Gauntlet</b> with solid angled walls; roll around the tube to thread openings.</li>' +
       '<li>Item crates grant loot — hold up to <b>3</b> (oldest used first).</li>' +
       '</ul></section>' +
 
@@ -49074,6 +49581,7 @@ const HowTo = {
     if (typeof About !== 'undefined') About.close();
     if (typeof CareerHistory !== 'undefined') CareerHistory.close();
     refreshInstructions();
+    if (ui.howToReplayBtn) ui.howToReplayBtn.hidden = (G.state !== 'menu');
     const modal = document.getElementById('howToModal');
     if (!modal) return;
     modal.classList.add('show');
@@ -50685,11 +51193,15 @@ const MenuNav = {
     if (raceItem) raceItem.classList.toggle('live', !!live);
     const guide = guideNeedsTip();
     const shopItem = document.querySelector('#hubMenu .nav-item.shop');
-    if (shopItem) shopItem.classList.toggle('guide-pulse', guide && !active);
-    if (raceItem) raceItem.classList.toggle('guide-pulse', guide && !!active);
+    const garageItem = document.querySelector('#hubMenu .nav-item.garage');
+    const step = (typeof Tutorial !== 'undefined' && guide) ? Tutorial.step() : 0;
+    if (shopItem) shopItem.classList.toggle('guide-pulse', guide && step === 1);
+    if (garageItem) garageItem.classList.toggle('guide-pulse', guide && step === 2);
+    if (raceItem) raceItem.classList.toggle('guide-pulse', guide && (step === 3 || step === 4));
     if (G.state !== 'menu') return;
     if (this.view === 'hub') this.renderShowcase(active, garage.length, live);
     if (this.view === 'single') VehCarousel.render();
+    if (typeof Tutorial !== 'undefined') Tutorial.syncView(this.view);
   },
   renderShowcase(active, count, live) {
     const slot = document.getElementById('hubShowSlot');
@@ -51243,11 +51755,15 @@ const UpgradeBay = {
       return;
     }
     pendingUpgradeKey = null;
+    if (typeof Tutorial !== 'undefined' && Tutorial.isActive() && Tutorial.step() === 2) {
+      upgradeBayGroup = 'surv';
+    }
     renderUpgradePanel();
     const modal = ui.upgradeModal || document.getElementById('upgradeModal');
     if (!modal) return;
     modal.classList.add('show');
     modal.setAttribute('aria-hidden', 'false');
+    if (typeof Tutorial !== 'undefined') Tutorial.refresh();
     SFX.play('ui');
   },
   close() {
@@ -51257,6 +51773,10 @@ const UpgradeBay = {
     blurInside(modal);
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
+    if (typeof Tutorial !== 'undefined') {
+      Tutorial.justUpgraded = false;
+      Tutorial.refresh();
+    }
   },
   isOpen() {
     const modal = ui.upgradeModal || document.getElementById('upgradeModal');
@@ -51741,8 +52261,13 @@ function grab() {
     'shopModal', 'shopOpenBtn', 'shopCloseBtn', 'shopSummarySub',
     'shopCraftPreview', 'shopCraftHint', 'shopBuyName', 'shopBuyArch', 'shopBuyStats',
     'shopBuyPrice', 'shopBuyConfirmBtn', 'shopModifyBtn',
-    'menuGuide', 'guideStep', 'guideCopy', 'guideActionBtn', 'guideDismissBtn',
-    'welcomeGuide', 'welcomeSkipBtn', 'welcomeShopBtn',
+    'menuGuide', 'guideStep', 'guideDots', 'guideCopy', 'guideKeys', 'guideActionBtn', 'guideNextBtn', 'guideDismissBtn',
+    'welcomeGuide', 'welcomeKeys', 'welcomeSkipBtn', 'welcomeShopBtn',
+    'replayTutBtn', 'howToReplayBtn',
+    'shopTutBar', 'shopTutTag', 'shopTutMsg', 'shopTutNextBtn', 'shopTutSkipBtn',
+    'upgradeTutBar', 'upgradeTutTag', 'upgradeTutMsg', 'upgradeTutNextBtn', 'upgradeTutSkipBtn',
+    'stakeTutBar', 'stakeTutTag', 'stakeTutMsg', 'stakeTutSkipBtn',
+    'trackWarn', 'trackWarnIcon', 'trackWarnTitle', 'trackWarnDist', 'trackWarnTip', 'trackWarnFill',
     'startLoadBtn', 'startHowToBtn', 'startLoadFile', 'startPlaque', 'startRibbon'
   ].forEach(id => ui[id] = document.getElementById(id));
 }
@@ -52469,11 +52994,13 @@ function renderUpgradePanel() {
       const res = btn.dataset.kind === 'vehicle' ? Career.upgradeVehicle(key) : Career.upgradeActive(key);
       if (!res.ok) { SFX.play('deny'); return; }
       pendingUpgradeKey = null;
+      if (typeof Tutorial !== 'undefined') Tutorial.onUpgradeBought(key);
       SFX.play(res.promoted ? 'classup' : 'buy');
       refreshMachineBay(false);
       refreshCareerUI();
     });
   });
+  if (typeof Tutorial !== 'undefined') Tutorial.refreshModals();
 }
 
 function renderGarageList() {
@@ -52715,6 +53242,7 @@ function selectShopOffer(offerId, opts) {
     });
   }
   if (switched && !(opts && opts.silent)) SFX.play('select');
+  if (typeof Tutorial !== 'undefined') Tutorial.refreshModals();
 }
 
 function confirmShopBuy() {
@@ -52738,6 +53266,7 @@ function confirmShopBuy() {
   SFX.play('buy');
   setShopStatus('Purchased ' + res.entry.machine.id + ' — equip it in Garage', 'ok');
   clearShopInspect();
+  if (typeof Tutorial !== 'undefined') Tutorial.onMachineBought();
   refreshMachineBay(false);
   refreshCareerUI();
   finishFirstMachineBuy();
@@ -52831,6 +53360,7 @@ function openShop() {
   ui.shopModal.classList.add('open');
   syncShopBuildLock();
   renderShopOffers();
+  if (typeof Tutorial !== 'undefined') Tutorial.refresh();
   requestAnimationFrame(() => {
     ShopPreview.resize();
     if (shopInspectOfferId) {
@@ -52851,6 +53381,7 @@ function closeShop(opts) {
   ui.shopModal.classList.remove('open');
   clearShopInspect();
   refreshShopSummary();
+  if (typeof Tutorial !== 'undefined') Tutorial.refresh();
   if (!(opts && opts.quiet)) SFX.play('menu');
 }
 
@@ -52924,34 +53455,374 @@ function refreshCareerUI() {
   MenuNav.refresh();
 }
 
+const Tutorial = {
+  replay: false,
+  replayStep: 1,
+  justUpgraded: false,
+
+  isActive() {
+    if (!Career.data) return false;
+    if (this.replay) return true;
+    if (Career.data.tutorialDone || Career.data.tipDismissed) return false;
+    const races = (Career.data.stats && Career.data.stats.races) || 0;
+    return races < 1;
+  },
+
+  step() {
+    if (!this.isActive()) return 0;
+    if (this.replay) return clamp(this.replayStep | 0, 1, 4);
+    const hasMach = !!Career.getActiveMachine();
+    if (!hasMach) return 1;
+    if (!Career.data.tutorialHullDone || this.justUpgraded) return 2;
+    if (typeof MenuNav !== 'undefined' && MenuNav.view !== 'single') return 3;
+    return 4;
+  },
+
+  flightKeysHtml(compact) {
+    const touch = document.body.classList.contains('touch-device');
+    const pills = touch
+      ? [
+          ['GAS', 'Drive'],
+          ['BOOST', 'Lap 2+ (uses energy)'],
+          ['◀ ▶', 'Steer'],
+          ['ITEM', 'Use pickup'],
+          ['LEFT GREEN', 'Heal'],
+          ['OUTER EDGE', 'Dodge slow'],
+        ]
+      : [
+          [Controls.primaryLabel('throttle') + '/' + Controls.primaryLabel('steerLeft') + '/' + Controls.primaryLabel('steerRight'), 'Drive'],
+          [Controls.primaryLabel('slide'), 'Drift'],
+          [Controls.primaryLabel('boost'), 'Boost Lap 2+ (uses energy)'],
+          [Controls.primaryLabel('item'), 'Item'],
+          ['2× ' + Controls.primaryLabel('steerLeft') + '/' + Controls.primaryLabel('steerRight'), 'Barge'],
+          ['LEFT GREEN', 'Heal · Edges dodge slow'],
+        ];
+    const list = compact ? pills.slice(0, 5) : pills;
+    return list.map(([k, v]) =>
+      '<span class="guide-key-pill"><b>' + escHtml(k) + '</b> ' + escHtml(v) + '</span>'
+    ).join('');
+  },
+
+  clearPulses() {
+    document.querySelectorAll('.guide-pulse').forEach(el => el.classList.remove('guide-pulse'));
+  },
+
+  pulse(el) {
+    if (el && !el.disabled) el.classList.add('guide-pulse');
+  },
+
+  syncView(view) {
+    if (!this.isActive()) return;
+    if (this.replay && this.replayStep === 3 && view === 'single') {
+      this.replayStep = 4;
+    }
+    this.refresh();
+  },
+
+  onMachineBought() {
+    if (!Career.data) return;
+    if (this.replay && this.replayStep === 1) {
+      this.replayStep = 2;
+      closeShop({ quiet: true });
+    }
+  },
+
+  onUpgradeBought(key) {
+    if (!Career.data) return;
+    const wasStep2 = this.isActive() && this.step() === 2;
+    if (key === 'hull' || !Career.data.tutorialHullDone) {
+      Career.data.tutorialHullDone = true;
+      Career.save();
+    }
+    if (wasStep2) {
+      this.justUpgraded = true;
+    }
+  },
+
+  advanceStep() {
+    if (!this.isActive()) return;
+    const s = this.step();
+    if (this.replay) {
+      if (s < 4) {
+        this.replayStep = s + 1;
+        this.justUpgraded = false;
+        if (this.replayStep === 2) {
+          closeShop({ quiet: true });
+          if (typeof MenuNav !== 'undefined') MenuNav.go('garage', { silent: true });
+        } else if (this.replayStep === 3) {
+          UpgradeBay.close();
+          if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
+        } else if (this.replayStep === 4) {
+          if (typeof MenuNav !== 'undefined') MenuNav.go('single', { silent: true });
+        }
+        SFX.play('ui');
+        this.refresh();
+      } else {
+        this.complete();
+      }
+      return;
+    }
+    if (s === 2 && Career.data.tutorialHullDone) {
+      this.justUpgraded = false;
+      UpgradeBay.close();
+      if (typeof MenuNav !== 'undefined') MenuNav.go('race', { silent: true });
+      SFX.play('ui');
+      this.refresh();
+    }
+  },
+
+  dismiss() {
+    this.replay = false;
+    this.justUpgraded = false;
+    if (Career.data) {
+      Career.data.seenGuide = true;
+      Career.data.tipDismissed = true;
+      Career.data.tutorialDone = true;
+      Career.save();
+    }
+    hideWelcomeGuide();
+    this.clearPulses();
+    this.refresh();
+  },
+
+  complete() {
+    this.replay = false;
+    this.justUpgraded = false;
+    if (Career.data) {
+      Career.data.seenGuide = true;
+      Career.data.tipDismissed = true;
+      Career.data.tutorialDone = true;
+      Career.save();
+    }
+    this.clearPulses();
+    this.refresh();
+  },
+
+  startReplay() {
+    if (!Career.data) return;
+    if (typeof StartScreen !== 'undefined' && StartScreen.root && StartScreen.root.classList.contains('show')) {
+      StartScreen.dismiss();
+    }
+    if (typeof HowTo !== 'undefined') HowTo.close();
+    if (typeof About !== 'undefined') About.close();
+    if (typeof CareerHistory !== 'undefined') CareerHistory.close();
+    if (typeof UpgradeBay !== 'undefined') UpgradeBay.close();
+    if (ui.shopModal && ui.shopModal.classList.contains('open')) closeShop({ quiet: true });
+    closeStakePick();
+    this.replay = true;
+    this.replayStep = 1;
+    this.justUpgraded = false;
+    if (typeof MenuNav !== 'undefined') MenuNav.go('hub', { silent: true });
+    this.showWelcome(true);
+    this.refresh();
+  },
+
+  showWelcome(force) {
+    if (!ui.welcomeGuide || !Career.data) return;
+    if (!force) {
+      if (Career.data.seenGuide || Career.data.tutorialDone || Career.data.tipDismissed) return;
+      const races = (Career.data.stats && Career.data.stats.races) || 0;
+      if (Career.data.garage.length > 0 || races > 0) {
+        markGuideSeen();
+        return;
+      }
+    }
+    if (ui.welcomeKeys) ui.welcomeKeys.innerHTML = this.flightKeysHtml(false);
+    ui.welcomeGuide.classList.add('show');
+    ui.welcomeGuide.setAttribute('aria-hidden', 'false');
+  },
+
+  refreshModals() {
+    const active = this.isActive() && G.state === 'menu';
+    const step = active ? this.step() : 0;
+
+    // 1. Shop modal coach strip
+    const shopOpen = !!(ui.shopModal && ui.shopModal.classList.contains('open'));
+    if (ui.shopTutBar) {
+      const showShop = active && shopOpen && step === 1;
+      ui.shopTutBar.classList.toggle('show', showShop);
+      ui.shopTutBar.classList.remove('done');
+      if (showShop) {
+        const picked = !!shopInspectOfferId;
+        if (ui.shopTutTag) ui.shopTutTag.textContent = 'STEP 1/4';
+        if (ui.shopTutMsg) {
+          ui.shopTutMsg.innerHTML = picked
+            ? 'Looks good — hit <em>Buy</em> below to put this machine in your Garage.'
+            : 'Pick any stock ship on the left to inspect its stats, then hit <em>Buy</em>.';
+        }
+        if (ui.shopTutNextBtn) {
+          const canSkipBuy = this.replay && !!Career.getActiveMachine();
+          ui.shopTutNextBtn.hidden = !canSkipBuy;
+        }
+        if (ui.shopBuyConfirmBtn) ui.shopBuyConfirmBtn.classList.toggle('guide-pulse', picked && !ui.shopBuyConfirmBtn.disabled);
+        const firstOffer = ui.shopOffers && ui.shopOffers.querySelector('button.sitem:not(.sold):not(.locked)');
+        if (firstOffer) firstOffer.classList.toggle('guide-pulse', !picked);
+      } else if (ui.shopBuyConfirmBtn) {
+        ui.shopBuyConfirmBtn.classList.remove('guide-pulse');
+      }
+    }
+
+    // 2. Upgrade modal coach strip
+    const upgOpen = !!(ui.upgradeModal && ui.upgradeModal.classList.contains('show'));
+    if (ui.upgradeTutBar) {
+      const showUpg = active && upgOpen && step === 2;
+      ui.upgradeTutBar.classList.toggle('show', showUpg);
+      const done = this.justUpgraded;
+      ui.upgradeTutBar.classList.toggle('done', done);
+      const survTab = ui.upgradeTabs && ui.upgradeTabs.querySelector('[data-upg-group="surv"]');
+      const hullBtn = ui.upgradePanel && ui.upgradePanel.querySelector('.upg[data-upg="hull"]');
+      if (survTab) survTab.classList.remove('guide-pulse');
+      if (hullBtn) hullBtn.classList.remove('guide-pulse');
+      if (ui.upgradeCloseBtn) ui.upgradeCloseBtn.classList.remove('guide-pulse');
+      if (showUpg) {
+        if (ui.upgradeTutTag) ui.upgradeTutTag.textContent = done ? '✓ STEP 2 DONE' : 'STEP 2/4';
+        if (done) {
+          if (ui.upgradeTutMsg) {
+            ui.upgradeTutMsg.innerHTML = '<b>Hull upgraded!</b> Powertrain boosts speed/grip · Shield absorbs hits. Hit <em>Next: Race</em> when ready.';
+          }
+          if (ui.upgradeTutNextBtn) {
+            ui.upgradeTutNextBtn.hidden = false;
+            ui.upgradeTutNextBtn.classList.add('guide-pulse');
+          }
+          if (ui.upgradeCloseBtn) ui.upgradeCloseBtn.classList.add('guide-pulse');
+        } else {
+          if (ui.upgradeTutNextBtn) {
+            ui.upgradeTutNextBtn.hidden = !this.replay;
+            ui.upgradeTutNextBtn.classList.remove('guide-pulse');
+          }
+          const onSurv = upgradeBayGroup === 'surv';
+          const hullArmed = pendingUpgradeKey === 'hull';
+          if (!onSurv) {
+            if (ui.upgradeTutMsg) {
+              ui.upgradeTutMsg.innerHTML = 'Switch to <b>Survivability</b> for <em>Hull Cap</em> (+20 max energy) &amp; Shield.';
+            }
+            this.pulse(survTab);
+          } else if (hullArmed) {
+            if (ui.upgradeTutMsg) {
+              ui.upgradeTutMsg.innerHTML = 'Armed! Click <em>Hull Cap</em> a second time to confirm your upgrade.';
+            }
+            this.pulse(hullBtn);
+          } else {
+            if (ui.upgradeTutMsg) {
+              ui.upgradeTutMsg.innerHTML = 'Click <em>Hull Cap</em> once to arm, then click again to buy (+20 max energy &amp; boost fuel).';
+            }
+            this.pulse(hullBtn);
+          }
+        }
+      } else if (ui.upgradeTutNextBtn) {
+        ui.upgradeTutNextBtn.classList.remove('guide-pulse');
+      }
+    }
+
+    // 3. Stake modal coach strip
+    const stakeOpen = !!(ui.stakePick && ui.stakePick.classList.contains('show'));
+    if (ui.stakeTutBar) {
+      const showStake = active && stakeOpen && (step === 4 || step === 3);
+      ui.stakeTutBar.classList.toggle('show', showStake);
+      if (showStake) {
+        if (ui.stakeTutTag) ui.stakeTutTag.textContent = 'STEP 4/4';
+        if (ui.stakeTutMsg) {
+          ui.stakeTutMsg.innerHTML = 'Pick <b>x1</b> for a safe first race (x2–x5 scale entry &amp; prizes), then hit <em>Confirm</em>.';
+        }
+        if (ui.stakeConfirmBtn) ui.stakeConfirmBtn.classList.toggle('guide-pulse', !ui.stakeConfirmBtn.disabled);
+      } else if (ui.stakeConfirmBtn) {
+        ui.stakeConfirmBtn.classList.remove('guide-pulse');
+      }
+    }
+  },
+
+  refresh() {
+    if (!ui.menuGuide) return;
+    const active = this.isActive() && G.state === 'menu';
+    ui.menuGuide.classList.toggle('show', active);
+    this.clearPulses();
+    if (!active) {
+      this.refreshModals();
+      return;
+    }
+
+    const step = this.step();
+    const view = (typeof MenuNav !== 'undefined' && MenuNav.view) || 'hub';
+    const hasMach = !!Career.getActiveMachine();
+
+    if (ui.guideStep) ui.guideStep.textContent = 'STEP ' + step + '/4';
+    if (ui.guideDots) {
+      ui.guideDots.querySelectorAll('i').forEach((dot, idx) => {
+        dot.classList.toggle('done', idx + 1 < step);
+        dot.classList.toggle('cur', idx + 1 === step);
+      });
+    }
+
+    let copy = '';
+    let actLabel = '';
+    let actCode = '';
+    let showKeys = false;
+
+    if (step === 1) {
+      copy = 'Open <b>Shop</b> — pick a starter machine and hit <em>Buy</em> (you start with 10,000 CR).';
+      actLabel = 'Open Shop';
+      actCode = 'shop';
+      this.pulse(document.querySelector('#hubMenu .nav-item.shop'));
+      this.pulse(ui.shopOpenBtn);
+    } else if (step === 2) {
+      if (view === 'garage') {
+        copy = 'Hit <b>Upgrade</b> → <em>Hull Cap</em> (click once to arm, twice to buy) for extra energy &amp; boost fuel.';
+        actLabel = 'Open Upgrade';
+        actCode = 'upgrade';
+        this.pulse(ui.upgradeOpenBtn);
+      } else {
+        copy = 'Open <b>Garage</b> to upgrade your <em>Hull Cap</em> before Race 1 — more hull means more energy &amp; boost.';
+        actLabel = 'Open Garage';
+        actCode = 'garage';
+        this.pulse(document.querySelector('#hubMenu .nav-item.garage'));
+        if (view === 'single') this.pulse(document.querySelector('.single-view [data-nav="garage"]'));
+      }
+    } else if (step === 3) {
+      if (view === 'race') {
+        copy = 'Choose <b>Single Race</b> for your first run (or <em>Cup Race</em> for a multi-round trophy series).';
+        actLabel = 'Single Race';
+        actCode = 'single';
+        this.pulse(document.getElementById('modeQuickBtn'));
+      } else {
+        copy = 'Head to <b>Race</b> → <em>Single Race</em> to pick a circuit and inspect its class &amp; entry fee.';
+        actLabel = 'Open Race';
+        actCode = 'race';
+        this.pulse(document.querySelector('#hubMenu .nav-item.race'));
+      }
+    } else {
+      showKeys = true;
+      copy = 'Check circuit class &amp; fee (roll <b>New</b> for another seed), then hit <em>Launch</em> → Stake (x1–x5) → Confirm.';
+      actLabel = 'Launch';
+      actCode = 'launch';
+      if (view === 'single') this.pulse(ui.startBtn);
+      else this.pulse(document.querySelector('#hubMenu .nav-item.race'));
+    }
+
+    if (ui.guideCopy) ui.guideCopy.innerHTML = copy;
+    if (ui.guideKeys) {
+      ui.guideKeys.classList.toggle('show', showKeys);
+      if (showKeys) ui.guideKeys.innerHTML = this.flightKeysHtml(false);
+    }
+    if (ui.guideActionBtn) {
+      ui.guideActionBtn.textContent = actLabel;
+      ui.guideActionBtn.dataset.action = actCode;
+      ui.guideActionBtn.disabled = (actCode === 'upgrade' || actCode === 'launch') && !hasMach;
+    }
+    if (ui.guideNextBtn) {
+      const showNext = this.replay && step < 4;
+      ui.guideNextBtn.hidden = !showNext;
+    }
+
+    this.refreshModals();
+  },
+};
+
 function guideNeedsTip() {
-  if (!Career.data) return false;
-  if (Career.data.tipDismissed) return false;
-  const races = (Career.data.stats && Career.data.stats.races) || 0;
-  return races < 1;
+  return Tutorial.isActive();
 }
 
 function refreshGuideUI() {
-  if (!ui.menuGuide) return;
-  const need = guideNeedsTip();
-  ui.menuGuide.classList.toggle('show', need && G.state === 'menu');
-  if (ui.shopOpenBtn) ui.shopOpenBtn.classList.remove('guide-pulse');
-  if (ui.startBtn) ui.startBtn.classList.remove('guide-pulse');
-  if (!need) return;
-
-  const hasMach = !!Career.getActiveMachine();
-  if (ui.guideStep) ui.guideStep.textContent = hasMach ? 'STEP 2' : 'STEP 1';
-  if (ui.guideCopy) {
-    ui.guideCopy.innerHTML = hasMach
-      ? 'Machine ready — hit <em>Launch</em>, pick a stake, then race.'
-      : 'Open the <b>Shop</b>, buy a machine, then hit <em>Launch</em> to start a race.';
-  }
-  if (ui.guideActionBtn) {
-    ui.guideActionBtn.textContent = hasMach ? 'Launch' : 'Open shop';
-    ui.guideActionBtn.dataset.action = hasMach ? 'launch' : 'shop';
-  }
-  if (!hasMach && ui.shopOpenBtn) ui.shopOpenBtn.classList.add('guide-pulse');
-  if (hasMach && ui.startBtn && !ui.startBtn.disabled) ui.startBtn.classList.add('guide-pulse');
+  Tutorial.refresh();
 }
 
 function markGuideSeen() {
@@ -52961,16 +53832,7 @@ function markGuideSeen() {
 }
 
 function showWelcomeGuide() {
-  if (!ui.welcomeGuide || !Career.data) return;
-  if (Career.data.seenGuide) return;
-  // only guide brand-new careers (no garage, no races)
-  const races = (Career.data.stats && Career.data.stats.races) || 0;
-  if (Career.data.garage.length > 0 || races > 0) {
-    markGuideSeen();
-    return;
-  }
-  ui.welcomeGuide.classList.add('show');
-  ui.welcomeGuide.setAttribute('aria-hidden', 'false');
+  Tutorial.showWelcome(false);
 }
 
 function hideWelcomeGuide() {
@@ -57784,6 +58646,10 @@ async function boot() {
       // fresh career — show onboarding again
       Career.data.seenGuide = false;
       Career.data.tipDismissed = false;
+      Career.data.tutorialDone = false;
+      Career.data.tutorialHullDone = false;
+      Tutorial.replay = false;
+      Tutorial.justUpgraded = false;
       Career.save();
       const seed = TRACK_A[(Math.random() * TRACK_A.length) | 0] + '-' + Math.floor(Math.random() * 9000 + 1000);
       if (ui.shopSeed) ui.shopSeed.value = seed;
@@ -58203,30 +59069,73 @@ async function boot() {
   if (ui.guideActionBtn) {
     ui.guideActionBtn.addEventListener('click', () => {
       const act = ui.guideActionBtn.dataset.action || 'shop';
-      if (act === 'launch') {
+      if (act === 'shop') {
+        openShop();
+      } else if (act === 'garage') {
+        MenuNav.go('garage');
+      } else if (act === 'upgrade') {
+        UpgradeBay.open();
+      } else if (act === 'race') {
+        MenuNav.go('race');
+      } else if (act === 'single') {
+        MenuNav.go('single');
+      } else if (act === 'launch') {
+        if (MenuNav.view !== 'single') MenuNav.go('single', { silent: true });
         MenuMode.set('quick', { silent: true });
         if (ui.startBtn && !ui.startBtn.disabled) ui.startBtn.click();
         else SFX.play('deny');
-      } else {
-        openShop();
       }
     });
   }
+  if (ui.guideNextBtn) {
+    ui.guideNextBtn.addEventListener('click', () => Tutorial.advanceStep());
+  }
   if (ui.guideDismissBtn) {
     ui.guideDismissBtn.addEventListener('click', () => {
-      if (Career.data) {
-        Career.data.tipDismissed = true;
-        Career.save();
-      }
+      Tutorial.dismiss();
       SFX.play('ui');
-      refreshGuideUI();
+    });
+  }
+  if (ui.shopTutNextBtn) {
+    ui.shopTutNextBtn.addEventListener('click', () => Tutorial.advanceStep());
+  }
+  if (ui.shopTutSkipBtn) {
+    ui.shopTutSkipBtn.addEventListener('click', () => {
+      Tutorial.dismiss();
+      SFX.play('ui');
+    });
+  }
+  if (ui.upgradeTutNextBtn) {
+    ui.upgradeTutNextBtn.addEventListener('click', () => Tutorial.advanceStep());
+  }
+  if (ui.upgradeTutSkipBtn) {
+    ui.upgradeTutSkipBtn.addEventListener('click', () => {
+      Tutorial.dismiss();
+      SFX.play('ui');
+    });
+  }
+  if (ui.stakeTutSkipBtn) {
+    ui.stakeTutSkipBtn.addEventListener('click', () => {
+      Tutorial.dismiss();
+      SFX.play('ui');
+    });
+  }
+  if (ui.replayTutBtn) {
+    ui.replayTutBtn.addEventListener('click', () => {
+      SFX.play('ui');
+      Tutorial.startReplay();
+    });
+  }
+  if (ui.howToReplayBtn) {
+    ui.howToReplayBtn.addEventListener('click', () => {
+      SFX.play('ui');
+      Tutorial.startReplay();
     });
   }
   if (ui.welcomeSkipBtn) {
     ui.welcomeSkipBtn.addEventListener('click', () => {
-      hideWelcomeGuide();
+      Tutorial.dismiss();
       SFX.play('ui');
-      refreshGuideUI();
     });
   }
   if (ui.welcomeShopBtn) {
@@ -58234,17 +59143,23 @@ async function boot() {
       hideWelcomeGuide();
       SFX.play('ui');
       openShop();
-      refreshGuideUI();
+      Tutorial.refresh();
     });
   }
   if (ui.welcomeGuide) {
     ui.welcomeGuide.addEventListener('click', e => {
       if (e.target === ui.welcomeGuide) {
         hideWelcomeGuide();
-        refreshGuideUI();
+        Tutorial.refresh();
       }
     });
   }
+
+  // Detect touch / coarse-pointer device and initialize touch controls
+  if (MobileFullscreen.active || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0) {
+    document.body.classList.add('touch-device');
+  }
+  initTouchControls();
 
   // first-time how-to + tip strip for new careers
   showWelcomeGuide();
@@ -58255,12 +59170,6 @@ async function boot() {
       if (!el.classList.contains('go') && !el.disabled) SFX.play('hover');
     });
   });
-
-  // Detect touch / coarse-pointer device and initialize touch controls
-  if (MobileFullscreen.active || ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0) {
-    document.body.classList.add('touch-device');
-  }
-  initTouchControls();
 
   requestAnimationFrame(frame);
   requestAnimationFrame(pollInput);
